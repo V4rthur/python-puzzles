@@ -51,14 +51,28 @@ export function summarize(quiz, subs) {
   return { first, best, finished };
 }
 
+// Longer than this, as JSON, and an answer set is not sent: the database takes a little more.
+export const MAX_ANSWERS = 15000;
+
 // What to send after checking one question: that level's questions checked so far, each with its latest answer and result.
-export function levelState(subs, part, qid, answer, result) {
+// `ids`: the level's question ids. The history may hold rows someone else sent under this name, so only what
+// the lesson page could have produced is carried over, or one such row could block every later check.
+export function levelState(subs, part, ids, qid, answer, result) {
   const answers = {}, results = {};
   for (const s of byTime(subs.filter(s => s.part === part))) {
-    Object.assign(answers, s.answers);
-    Object.assign(results, s.results);
+    for (const id of ids) {
+      const a = s.answers?.[id], r = s.results?.[id];
+      if (typeof a === 'string' && a.length <= 5000) answers[id] = a; // the field's maxLength
+      if (r === null || Number.isFinite(r)) results[id] = r;
+    }
   }
-  return { answers: { ...answers, [qid]: answer }, results: { ...results, [qid]: result } };
+  answers[qid] = answer;
+  results[qid] = result;
+  // Allowed answers can still be too long together: leave out the longest carried ones (earlier submissions keep them).
+  const size = id => JSON.stringify(answers[id]).length;
+  const carried = Object.keys(answers).filter(id => id !== qid).sort((a, b) => size(b) - size(a));
+  while (carried.length && JSON.stringify(answers).length > MAX_ANSWERS) delete answers[carried.shift()];
+  return { answers, results };
 }
 
 // `subs`: submissions for this quiz only, from any number of students.

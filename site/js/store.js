@@ -5,31 +5,107 @@ const STUDENT = 'pz:student';
 // The upper-case code keeps these apart from the lower-case pz:student and pz:queue: keys.
 export const dataKey = ({ code, name }, quizId) => `pz:${code.trim().toUpperCase()}:${nameKey(name)}:${quizId}`;
 
+export const showCode = key => `${key.slice(0, 3)}-${key.slice(3)}`;
+
+const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const texts = o => Object.fromEntries(Object.entries(o ?? {}).filter(([, v]) => typeof v === 'string'));
+// What history may put into an empty box: an empty or oversized answer would replace the starter code.
+const usable = o => Object.fromEntries(Object.entries(texts(o)).filter(([, v]) => v && v.length <= 5000));
+// History comes from the server. A quiz id with ':' or '~' could land on another student's keys or the retry run.
+const isSub = s => isObject(s) && typeof s.id === 'string' && typeof s.part === 'string' && isObject(s.results)
+  && typeof s.checked_at === 'string' && typeof s.quiz === 'string' && /^[^:~]+$/.test(s.quiz);
+const timeOf = s => Date.parse(s.checked_at) || 0;
+
 // `storage` is localStorage, or null when the browser blocks it: nothing here throws.
 export function createStore(storage) {
   const read = key => { try { return JSON.parse(storage.getItem(key)); } catch { return null; } };
   const write = (key, value) => { try { storage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
   const getStudent = () => {
     const s = read(STUDENT);
-    return typeof s?.code === 'string' && s.code && typeof s.name === 'string' && s.name ? { code: s.code, name: s.name } : null;
+    if (!(typeof s?.code === 'string' && s.code && typeof s.name === 'string' && s.name)) return null;
+    // `code` is the group code, `key` the student's personal code.
+    return { code: s.code, name: s.name, ...(typeof s.key === 'string' && s.key && { key: s.key }) };
   };
   const keyFor = quizId => { const s = getStudent(); return s && dataKey(s, quizId); };
+  const setStudent = ({ code, name, key }) => write(STUDENT, { code: code.trim().toUpperCase(),
+    name: name.trim().replace(/\s+/g, ' '), ...(typeof key === 'string' && key && { key }) });
+  // Another tab may sign in or out during any wait. `student` is null for "nobody signed in".
+  const same = student => {
+    const now = getStudent();
+    return now?.code === student?.code && now?.name === student?.name && now?.key === student?.key;
+  };
 
-  return {
+  // Only signs out. Each student's work and the queued submissions stay.
+  const clearStudent = () => { try { storage.removeItem(STUDENT); } catch { /* storage blocked */ } };
+  const load = quizId => {
+    const key = keyFor(quizId), data = key ? read(key) : null;
+    return {
+      answers: texts(data?.answers),
+      subs: Array.isArray(data?.subs) ? data.subs.filter(s => s && typeof s === 'object') : [],
+    };
+  };
+  const save = (quizId, data) => {
+    const key = keyFor(quizId);
+    return key ? write(key, data) : false;
+  };
+
+  const store = {
     getStudent,
-    setStudent: ({ code, name }) => write(STUDENT, { code: code.trim().toUpperCase(), name: name.trim().replace(/\s+/g, ' ') }),
-    // Only signs out. Each student's work and the queued submissions stay.
-    clearStudent() { try { storage.removeItem(STUDENT); } catch { /* storage blocked */ } },
-    load(quizId) {
-      const key = keyFor(quizId), data = key ? read(key) : null;
-      return {
-        answers: Object.fromEntries(Object.entries(data?.answers ?? {}).filter(([, v]) => typeof v === 'string')),
-        subs: Array.isArray(data?.subs) ? data.subs.filter(s => s && typeof s === 'object') : [],
-      };
+    setStudent,
+    same,
+    // One visit's check with the server; `api` has api.js claim and history. Calls changed(what, student) for each
+    // change: 'merged', 'dropped', 'code' or 'taken'. Rejects when the server cannot be asked.
+    async syncStudent(api, changed) {
+      let student = getStudent();
+      if (!student) return;
+      if (student.key) {
+        const reply = await api.history(student.code, student.name, student.key);
+        if (!same(student)) return;
+        if (reply.status === 'ok' && store.merge(reply.subs)) changed('merged');
+        if (reply.status !== 'bad') return;
+        // The teacher reset the code. Kept, it would count a wrong try on every visit and lock the name.
+        student = { code: student.code, name: student.name };
+        if (!setStudent(student)) return;
+        changed('dropped');
+      }
+      // A new code is not checked before the next visit, so this cannot loop.
+      const key = await api.claim(student.code, student.name);
+      if (key === undefined || !same(student)) return;
+      if (key === null) changed('taken', student);
+      else if (setStudent({ ...student, key })) changed('code', getStudent());
     },
-    save(quizId, data) {
-      const key = keyFor(quizId);
-      return key ? write(key, data) : false;
+    clearStudent,
+    load,
+    save,
+    // Adds the submissions this browser does not have. Returns how many were saved.
+    merge(subs) {
+      const quizzes = new Map();
+      for (const s of Array.isArray(subs) ? subs.filter(isSub) : []) {
+        if (!quizzes.has(s.quiz)) quizzes.set(s.quiz, []);
+        quizzes.get(s.quiz).push(s);
+      }
+      let added = 0;
+      for (const [quizId, incoming] of quizzes) {
+        const data = load(quizId), ids = new Set(data.subs.map(s => s.id));
+        const fresh = incoming.filter(s => !ids.has(s.id) && ids.add(s.id))
+          .map(s => ({ ...s, answers: isObject(s.answers) ? texts(s.answers) : {} }));
+        if (!fresh.length) continue;
+        const all = [...data.subs, ...fresh].sort((a, b) => timeOf(a) - timeOf(b));
+        // Later submissions win; an answer already here, even an empty one, is never replaced.
+        const answers = Object.assign({}, ...all.map(s => usable(s.answers)), data.answers);
+        if (save(quizId, { answers, subs: all })) added += fresh.length;
+      }
+      return added;
+    },
+    // Removes this student's saved lessons and signs out. Queued submissions stay.
+    forget() {
+      const prefix = keyFor('');
+      try {
+        const keys = Array.from({ length: storage.length }, (_, i) => storage.key(i));
+        // Names may hold ':', quiz ids never do: this leaves "ann:x" alone when "ann" is removed.
+        for (const key of keys) if (prefix && key.startsWith(prefix) && !key.slice(prefix.length).includes(':')) storage.removeItem(key);
+      } catch { /* storage blocked */ }
+      clearStudent();
     },
     // The questions of the current retry run. No quiz id starts with '~'.
     saveRun(items) {
@@ -41,10 +117,12 @@ export function createStore(storage) {
       return Array.isArray(items) ? items.filter(i => typeof i?.quiz === 'string' && typeof i.qid === 'string') : [];
     },
   };
+  return store;
 }
 
 export const storage = (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })();
-export const { getStudent, setStudent, clearStudent, load, save, saveRun, loadRun } = createStore(storage);
+export const { getStudent, setStudent, same, syncStudent, clearStudent, load, save, merge, forget, saveRun,
+  loadRun } = createStore(storage);
 
 // Every missed question, oldest lesson first. `quizzes`: loaded quiz objects by id.
 export const retryList = (lessons, quizzes, loadData) => lessons.filter(l => quizzes[l.quiz])

@@ -1,5 +1,6 @@
 // The teacher page's logic without the page. `subs` and `marks` are database rows of one group.
 import { pointsOf, autoMax, scoredParts, summarize, hardest, latestWritten, needsMarking, toCSV } from './core.js';
+import { showCode } from './store.js';
 
 export function cleanCode(text) {
   const code = text.trim().toUpperCase();
@@ -8,6 +9,26 @@ export function cleanCode(text) {
 
 // PostgREST equality filters; names are student text.
 export const where = values => Object.entries(values).map(([k, v]) => `${k}=eq.${encodeURIComponent(v)}`).join('&');
+
+// A database without db/student-codes.sql has no `students` table.
+export const noStudents = e => e.status === 404 && (e.code === 'PGRST205' || e.code === '42P01');
+
+// Reset claims at once, so the device holding the old code cannot claim the name first.
+// `send(path, options)` is rest() with the teacher's token. Returns what to tell the teacher.
+export async function newCode(send, group, { key, name }) {
+  await send(`students?${where({ group_code: group, name_key: key })}`, { method: 'DELETE' });
+  let made;
+  try {
+    made = await send('rpc/claim', { method: 'POST', body: { p_code: group, p_name: key } });
+  } catch (e) {
+    if (e.status === 401) throw e;
+    return { bad: true, text: e.message === 'bad_group'
+      ? `Code of ${name} (group ${group}) reset. Open the group to make a new code. Then press Reset again.`
+      : `Code of ${name} (group ${group}) reset, but no new code was made (${e.message}). Press Reset again.` };
+  }
+  return made ? { bad: false, text: `New code: ${showCode(made)}, give it to ${name} (group ${group}).` }
+    : { bad: true, text: `Code of ${name} (group ${group}) reset, but someone claimed the name first. Press Code to see their code.` };
+}
 
 // One entry per name key, shown with the most recently used spelling.
 export function students(subs) {

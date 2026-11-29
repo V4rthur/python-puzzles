@@ -234,7 +234,7 @@ async function start() {
       tx(feedback, UI.checking);
       try {
         const { results, messages } = await checkPart({ items: [q] }, { [q.id]: answer }, runner);
-        const state = levelState(load(id).subs, part.id, q.id, answer, results[q.id]);
+        const state = levelState(load(id).subs, part.id, part.items.map(i => i.id), q.id, answer, results[q.id]);
         if (tooLong(state.answers)) return void tx(feedback, UI.tooLong);
         const sub = { id: makeId(), group_code: student.code, name: student.name, quiz: quiz.id, part: part.id, ...state, checked_at };
         // Queued first, under the student who pressed Check, whatever happens to this page next.

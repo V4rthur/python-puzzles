@@ -1,6 +1,7 @@
 import { LESSONS, loadQuizzes } from './lessons.js';
-import { checkGroup } from './api.js';
-import { storage, getStudent, setStudent, clearStudent, load, progressRows, continueTarget, retryList, retryUrl, saveRun } from './store.js';
+import { checkGroup, claim, signInClaim, history } from './api.js';
+import { storage, getStudent, setStudent, same, syncStudent, clearStudent, load, merge, forget, showCode, progressRows,
+  continueTarget, retryList, retryUrl, saveRun } from './store.js';
 import { cover, tower, connector } from './figures.js';
 import { T, el, tx, configured, NOT_CONFIGURED, startSync, towersBuilt } from './ui.js';
 
@@ -16,9 +17,72 @@ const STATES = {
 // How far right each stop on the path sits, as a share of the width set in CSS; repeats.
 const OFFSETS = [0, 1, .35, .9, .2];
 
-startSync(document.getElementById('status'), storage);
+const queue = startSync(document.getElementById('status'), storage);
 
 const quizzes = loadQuizzes();
+
+const CLOSED = T('This group code is unknown or closed.', "Bu guruh kodi noma'lum yoki yopilgan.");
+const NO_SAVE = T('This browser does not allow saving. Leave private mode or allow site data.',
+  "Bu brauzer saqlashga ruxsat bermayapti. Maxfiy rejimdan chiqing yoki sayt ma'lumotlariga ruxsat bering.");
+const REMOVE = T('Remove your answers from this browser? Typing you have not checked will be lost.',
+  "Javoblaringiz bu brauzerdan o'chirilsinmi? Tekshirilmagan yozuvlar yo'qoladi.");
+const failure = e => e.message === 'bad_group' ? CLOSED
+  : T('Cannot connect. Check the internet connection and try again.', "Ulanib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.");
+
+// {screen: 'code' | 'enter', student}: shows the code or the code field, only while that student is signed in.
+let shown = null;
+// The signed-in student whose name already has a code that this browser does not know.
+let taken = null;
+
+// Asked before a code is claimed: a code that cannot be saved is lost.
+function canSave() {
+  try {
+    storage.setItem('pz:probe', '1');
+    storage.removeItem('pz:probe');
+    return true;
+  } catch { return false; }
+}
+
+function codeField() {
+  const input = el('input', { id: 'key', className: 'code', maxLength: 20, autocomplete: 'off', spellcheck: false });
+  input.setAttribute('autocapitalize', 'characters');
+  const box = el('div', {}, el('label', {}, tx(el('span'), T('Your code', 'Kodingiz')), input),
+    tx(el('p', { className: 'note' }), T('This name already has a code. Lost it? Ask your teacher.',
+      "Bu ismga kod berilgan. Yo'qotdingizmi? O'qituvchingizga ayting.")));
+  return { box, input };
+}
+
+// Checks a typed code; a right one signs the student in with their history. Resolves the problem to show, if any.
+async function useCode(student, typed, unchanged) {
+  const key = typed.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  // Not sent: the server would count it as a wrong try.
+  if (!key) return T('Write your code.', 'Kodingizni yozing.');
+  const reply = await history(student.code, student.name, key);
+  if (!unchanged()) return;
+  if (reply.status === 'bad') return T('Wrong code.', "Kod noto'g'ri.");
+  if (reply.status === 'locked') return T('Too many tries. Wait 15 minutes.', "Urinishlar ko'p. 15 daqiqa kuting.");
+  // 'off': the database has no codes, so sign in without one.
+  if (!setStudent(reply.status === 'ok' ? { ...student, key } : student)) return NO_SAVE;
+  merge(reply.subs);
+  shown = null;
+  render();
+}
+
+// Runs on each visit. Gets a code for a student who has none, or brings in work checked elsewhere.
+async function sync() {
+  if (!configured) return;
+  try {
+    await syncStudent({ claim, history }, (what, student) => {
+      if (what === 'taken') {
+        // The line is already there: drawing again would clear a code being typed.
+        if (taken && same(taken)) return;
+        taken = student;
+      }
+      if (what === 'code') shown = { screen: 'code', student };
+      render();
+    });
+  } catch { /* no connection or a closed group: the next visit asks again */ }
+}
 
 function signIn() {
   const code = el('input', { id: 'code', required: true, maxLength: 20, autocomplete: 'off', spellcheck: false });
@@ -27,41 +91,115 @@ function signIn() {
   const button = tx(el('button', { type: 'submit', className: 'go' }), T('Sign in', 'Kirish'));
   const message = el('p', { className: 'msg no' });
   message.setAttribute('role', 'alert');
+  const own = codeField();
+  own.box.hidden = true;
+  // A code belongs to one group and name.
+  code.oninput = name.oninput = () => { own.box.hidden = true; };
   const form = el('form', {},
     el('label', {}, tx(el('span'), T('Group code', 'Guruh kodi')), code),
     el('label', {}, tx(el('span'), T('Your name', 'Ismingiz')), name),
     tx(el('p', { className: 'note' }), T('If two students have the same name, add an initial.',
       "Ikki talabaning ismi bir xil bo'lsa, familiyaning bosh harfini qo'shing.")),
-    button, message);
+    own.box, button, message);
   if (!configured) {
     button.disabled = true;
     tx(message, NOT_CONFIGURED);
+  }
+
+  // Nobody is saved until the last step succeeds, so a lost connection leaves the form as typed.
+  async function enter(student) {
+    const unchanged = () => form.isConnected && same(null);
+    if (!own.box.hidden) return useCode(student, own.input.value, unchanged);
+    const open = await checkGroup(student.code);
+    if (!unchanged()) return;
+    if (!open) return CLOSED;
+    const key = await signInClaim(student.code, student.name);
+    if (!unchanged()) return;
+    if (key === null) {
+      // Typed over while waiting: the answer was about another group or name.
+      if (code.value.trim() !== student.code || name.value.trim() !== student.name) return;
+      own.box.hidden = false;
+      own.input.focus();
+      return;
+    }
+    // undefined: no codes in the database, or it answered with an error.
+    if (!setStudent({ ...student, key })) return NO_SAVE;
+    if (key) shown = { screen: 'code', student: getStudent() };
+    render();
   }
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const student = { code: code.value.trim(), name: name.value.trim() };
     if (!student.code || !student.name) return void tx(message, T('Write the group code and your name.', 'Guruh kodi va ismingizni yozing.'));
+    if (!canSave()) return void tx(message, NO_SAVE);
     button.disabled = true;
     message.textContent = '';
-    let open;
-    try { open = await checkGroup(student.code); } catch {
-      return void tx(message, T('Cannot connect. Check the internet connection and try again.',
-        "Ulanib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring."));
-    } finally { button.disabled = false; }
-    if (!open) return void tx(message, T('This group code is unknown or closed.', "Bu guruh kodi noma'lum yoki yopilgan."));
-    if (!setStudent(student)) return void tx(message, T('This browser does not allow saving. Leave private mode or allow site data.',
-      "Bu brauzer saqlashga ruxsat bermayapti. Maxfiy rejimdan chiqing yoki sayt ma'lumotlariga ruxsat bering."));
-    render();
+    try {
+      const problem = await enter(student);
+      if (problem) tx(message, problem);
+    } catch (error) { tx(message, failure(error)); }
+    finally { button.disabled = false; }
   });
   return form;
+}
+
+function codeScreen(student) {
+  const go = tx(el('button', { type: 'button', className: 'go' }), T('Continue', 'Davom etish'));
+  go.onclick = () => { shown = null; render(); sync(); };
+  return el('div', { className: 'welcome' }, tx(el('h1'), T('Your code', 'Kodingiz')),
+    el('p', { className: 'mycode', textContent: showCode(student.key) }),
+    tx(el('p', { className: 'lead' }), T('Write it down: you need it on another device.',
+      "Yozib oling: boshqa qurilmada kerak bo'ladi.")), go);
+}
+
+// For a student already signed in here whose code this browser does not know.
+function codeEntry(student) {
+  const own = codeField();
+  const button = tx(el('button', { type: 'submit', className: 'go' }), T('Sign in', 'Kirish'));
+  const back = tx(el('button', { type: 'button', className: 'link' }), T('Back', 'Orqaga'));
+  back.onclick = () => { shown = null; render(); };
+  const message = el('p', { className: 'msg no' });
+  message.setAttribute('role', 'alert');
+  const form = el('form', {}, own.box, button, message, back);
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    button.disabled = true;
+    message.textContent = '';
+    try {
+      const problem = await useCode(student, own.input.value, () => form.isConnected && same(student));
+      if (problem) tx(message, problem);
+    } catch (error) { tx(message, failure(error)); }
+    finally { button.disabled = false; }
+  });
+  return el('div', { className: 'welcome' }, tx(el('h1'), T('Sign in with your code', 'Kodingiz bilan kiring')),
+    el('p', { className: 'lead', textContent: `${student.name} · ${student.code}` }), form);
 }
 
 function lessonList(student, loaded, heading) {
   const { rows, done, total } = progressRows(LESSONS, loaded, load);
   const target = continueTarget(rows, load);
   const out = tx(el('button', { type: 'button', className: 'link' }), T('Not you?', 'Bu siz emasmisiz?'));
-  out.onclick = () => { clearStudent(); render(); };
+  out.onclick = () => {
+    // Saved answers are removed only when nothing is still waiting to be sent. Both are asked again after the dialog.
+    const removable = () => Boolean(student.key) && !queue.status().waiting;
+    if (removable()) {
+      if (!confirm(REMOVE[document.documentElement.dataset.lang === 'uz' ? 'uz' : 'en'])) return;
+      if (same(student)) removable() ? forget() : clearStudent();
+    } else if (same(student)) clearStudent();
+    render();
+  };
+  // A quiet button that opens the code screen or the code field.
+  const opens = (screen, text) => {
+    const button = tx(el('button', { type: 'button', className: 'link' }), text);
+    button.onclick = () => { shown = { screen, student }; render(); };
+    return button;
+  };
+  const mine = student.key ? [opens('code', T('My code', 'Mening kodim'))] : [];
+  const again = !student.key && taken && same(taken) ? [el('p', { className: 'note' },
+    tx(el('span'), T('Sign in again with your code to see your progress on other devices.',
+      "Boshqa qurilmadagi natijalarni ko'rish uchun kodingiz bilan qayta kiring.")),
+    opens('enter', T('Enter my code', 'Kodimni kiritish')))] : [];
   const title = row => T(row.no ? `${row.no}. ${row.title.en}` : row.title.en, row.no ? `${row.no}. ${row.title.uz}` : row.title.uz);
   const href = row => `lesson.html?q=${row.quiz}`;
   // Puzzles that are ready are stops on the path; the rest wait in a short list. Both keep the teaching order.
@@ -107,7 +245,7 @@ function lessonList(student, loaded, heading) {
     T(`Retry ${misses.length} missed`, `Xatolarni takrorlash (${misses.length})`));
   retry.onclick = () => { if (saveRun(misses)) location.href = retryUrl(misses[0]); };
   return el('div', {},
-    el('p', { className: 'who' }, el('strong', { textContent: student.name }), ` · ${student.code} `, out),
+    el('p', { className: 'who' }, el('strong', { textContent: student.name }), ` · ${student.code} `, ...mine, out), ...again,
     el('div', { className: 'cols' },
       el('div', {}, heading, ...(next ? [next] : []),
         tx(el('p', { className: 'progress' }), towersBuilt(done, total)),
@@ -119,7 +257,9 @@ async function render() {
   const loaded = await quizzes, student = getStudent();
   app.textContent = '';
   const heading = tx(el('h1'), T('Python puzzles', 'Python boshqotirmalari'));
-  app.append(student ? lessonList(student, loaded, heading) : welcome(loaded, heading));
+  if (!student) return void app.append(welcome(loaded, heading));
+  const screen = shown && same(shown.student) ? shown.screen : null;
+  app.append(screen === 'code' ? codeScreen(student) : screen === 'enter' ? codeEntry(student) : lessonList(student, loaded, heading));
 }
 
 // The first screen: a finished tower, what students will do, and the sign-in form.
@@ -133,6 +273,7 @@ function welcome(loaded, heading) {
 }
 
 render();
+sync();
 // Coming back with the Back button, or signing in or out in another tab.
-addEventListener('pageshow', e => { if (e.persisted) render(); });
+addEventListener('pageshow', e => { if (e.persisted) { render(); sync(); } });
 addEventListener('storage', e => { if (e.key === 'pz:student') render(); });

@@ -1,9 +1,10 @@
 // Teacher page. English only. Database text only ever goes in as text (el, textContent).
 import { signIn, rest, fetchAll } from './api.js';
-import { hardest } from './core.js';
+import { hardest, nameKey } from './core.js';
 import { LESSONS } from './lessons.js';
 import { el, configured } from './ui.js';
-import { cleanCode, where, students, studentRow, markItems, markRows, csvText, createDrafts, overview } from './report.js';
+import { cleanCode, where, students, studentRow, markItems, markRows, csvText, createDrafts, overview, noStudents, newCode } from './report.js';
+import { showCode } from './store.js';
 
 const KEY = 'pz:teacher-token';
 const app = document.getElementById('app'), message = document.getElementById('message');
@@ -13,6 +14,8 @@ let group = '', lessonId = '', openKey = null, tab = 'class';
 let view = 0;
 // In memory only, so it outlives redraws and a new sign-in, not a reload.
 const drafts = createDrafts();
+// Loads the open list of student codes again; each dashboard redraw replaces it.
+let reloadCodes = async () => {};
 addEventListener('beforeunload', e => {
   if (!drafts.size) return;
   e.preventDefault();
@@ -155,6 +158,7 @@ function showDashboard() {
         await loadGroups();
         say(`Group ${gone} deleted.`, false);
       }, { className: 'danger' })),
+    studentCodes(group),
     el('h2', { textContent: 'Results' }),
     el('p', { className: 'actions tabs' }, ...[['class', 'Class overview'], ['lesson', 'One lesson']].map(([id, text]) => {
       const node = button(text, async () => { tab = id; openKey = null; showDashboard(); await loadReport(); });
@@ -262,6 +266,7 @@ function showOverview(box, { students: list, toMark, reteach }) {
 }
 
 function showReport(box, quiz, subs, marks) {
+  const code = group;
   const list = students(subs).map(s => ({ ...s, row: studentRow(quiz, s, marks) }));
   if (!list.length) return box.append(el('p', { textContent: 'No answers for this lesson yet.' }));
   const count = test => list.filter(s => test(s.row)).length;
@@ -297,6 +302,8 @@ function showReport(box, quiz, subs, marks) {
           showPanel(panel, quiz, student, marks);
           panel.querySelector('h3').focus();
         }),
+        button('Code', () => tellCode(student)),
+        button('Reset code', () => resetCode(code, student)),
         button('Delete', () => deleteStudent(student), { className: 'danger' })));
   });
   box.append(el('h3', { textContent: 'Students' }),
@@ -359,16 +366,89 @@ function showPanel(panel, quiz, student, marks) {
   clear(panel).append(title, form, button('Close', () => { openKey = null; clear(panel); }));
 }
 
+const codeRow = (code, student) => `students?${where({ group_code: code, name_key: student.key })}`;
+const needScript = error => {
+  if (!noStudents(error)) throw error;
+  say('Run db/student-codes.sql first.');
+};
+
+// Always asked again: another device may have claimed or replaced it.
+async function tellCode(student) {
+  const code = group;
+  let rows;
+  try { rows = await rest(codeRow(code, student), {}, token); } catch (error) { return needScript(error); }
+  // Signed out while waiting: the sign-in form must not show a code.
+  if (!token) return;
+  say(rows.length ? `Code of ${student.name} (group ${code}): ${showCode(rows[0].code)}`
+    : `${student.name} (group ${code}): No code yet.`, false);
+}
+
+async function resetCode(code, student) {
+  if (!confirm(`Reset the code of ${student.name} in group ${code}?\n\nThe old code stops working and a new one is made for you to give to the student. Answers and marks stay.`)) return;
+  let told;
+  try { told = await newCode((path, options) => rest(path, options, token), code, student); } catch (error) { return needScript(error); }
+  // A list that fails to reload says so itself and must not hide the new code.
+  await reloadCodes().catch(() => {});
+  // Signed out while waiting: the sign-in form must not show a code.
+  if (token) say(told.text, told.bad);
+}
+
+// Closed until asked for, so a projector does not show codes. Also reaches students who have sent nothing.
+function studentCodes(code) {
+  const list = el('div');
+  const name = el('input', { id: 'code-name', required: true, maxLength: 60, autocomplete: 'off', spellcheck: false });
+  const reset = el('button', { type: 'submit', textContent: 'Reset this name' });
+  const form = el('form', {}, el('label', {}, 'A name that is not in the list', name), reset);
+  form.onsubmit = e => {
+    e.preventDefault();
+    run(reset, async () => {
+      const key = nameKey(name.value);
+      if (!key) return say('Type a name first.');
+      await resetCode(code, { key, name: key });
+    });
+  };
+  const box = el('details', {}, el('summary', { textContent: 'Student codes' }), list, form);
+  // Only the newest load may draw.
+  let asked = 0;
+  const load = async () => {
+    if (!box.open) return;
+    const mine = ++asked;
+    clear(list).append(el('p', { textContent: 'Loading…' }));
+    let rows;
+    try { rows = await fetchAll(`students?${where({ group_code: code })}&order=name_key`, token); } catch (e) {
+      if (mine === asked) clear(list).append(el('p', { textContent: 'The codes did not load. Close this list and open it again.' }));
+      return needScript(e);
+    }
+    if (mine !== asked || !box.open) return;
+    const lines = rows.map(row => {
+      const node = button('Reset', () => resetCode(code, { key: row.name_key, name: row.name_key }));
+      node.setAttribute('aria-label', `Reset code of ${row.name_key}`);
+      return el('tr', {}, el('th', { scope: 'row', textContent: row.name_key }),
+        el('td', { textContent: showCode(row.code) }), el('td', {}, node));
+    });
+    clear(list).append(lines.length ? el('div', { className: 'scroll' }, el('table', {},
+      el('thead', {}, el('tr', {}, ...['Name', 'Code', 'Actions'].map(text => el('th', { scope: 'col', textContent: text })))),
+      el('tbody', {}, ...lines))) : el('p', { textContent: 'No codes in this group yet.' }));
+  };
+  box.ontoggle = () => box.open ? run(null, load) : clear(list);
+  reloadCodes = load;
+  return box;
+}
+
 async function deleteStudent(student) {
   const code = group;
-  if (!confirm(`Delete ${student.name} from group ${code}?\n\nThis removes all of this student's answers and marks, in every lesson. It cannot be undone. Close the group first to stop new answers.`)) return;
+  if (!confirm(`Delete ${student.name} from group ${code}?\n\nThis removes all of this student's answers, marks and code, in every lesson. It cannot be undone. Close the group first to stop new answers.`)) return;
   const filter = where({ group_code: code, name_key: student.key });
-  // Marks first: if the second request fails, the student is still listed and can be deleted again.
+  // Submissions last: if a request fails, the student is still listed and can be deleted again.
   await rest(`marks?${filter}`, { method: 'DELETE' }, token);
+  try { await rest(codeRow(code, student), { method: 'DELETE' }, token); } catch (error) {
+    if (!noStudents(error)) throw error;
+  }
   await rest(`submissions?${filter}`, { method: 'DELETE' }, token);
   drafts.drop([code, student.key]);
   if (openKey === student.key) openKey = null;
   await loadReport();
+  await reloadCodes().catch(() => {});
   say(`${student.name} deleted.`, false);
 }
 

@@ -47,6 +47,24 @@ export async function submit(s) {
   }
 }
 
+// A database without db/student-codes.sql answers 404 PGRST202: `missing` then stands in for the reply.
+const optional = (name, args, missing) => rpc(name, args).catch(e => {
+  if (e.status === 404 && e.code === 'PGRST202') return missing;
+  throw e;
+});
+
+// The new code, null when the name already has one, undefined without the function.
+export const claim = (group, name) => optional('claim', { p_code: group, p_name: name });
+
+// At sign-in a server that answers with an error must not lock students out: they go on without a code.
+export const signInClaim = (group, name) => claim(group, name).catch(e => {
+  if (e.status && e.message !== 'bad_group') return undefined;
+  throw e;
+});
+
+export const history = (group, name, studentCode) =>
+  optional('history', { p_code: group, p_name: name, p_student: studentCode }, { status: 'off' });
+
 export const signIn = async (email, password) =>
   (await call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } })).access_token;
 

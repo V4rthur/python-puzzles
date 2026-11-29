@@ -1,4 +1,4 @@
-import { pointsOf } from './core.js';
+import { pointsOf, MAX_ANSWERS } from './core.js';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 import { submit } from './api.js';
 import { createQueue } from './queue.js';
@@ -53,11 +53,11 @@ export function startSync(node, storage) {
   };
   addEventListener('online', () => flush());
   flush();
-  return { add: queue.add, flush };
+  return { add: queue.add, flush, status: queue.status };
 }
 
 // The server refuses a level over 20000 characters of JSON for good (db/setup.sql), so stop well before that.
-export const tooLong = answers => JSON.stringify(answers).length > 15000;
+export const tooLong = answers => JSON.stringify(answers).length > MAX_ANSWERS;
 
 export const towersBuilt = (done, total) => T(`${done} of ${total} towers built`, `${total} ta minoradan ${done} tasi qurildi`);
 

@@ -14,7 +14,8 @@ const question = name => T(`Before you step: what will ${name} be after this lin
   `Qadam bosishdan oldin: bu qatordan keyin ${name} nechaga teng bo'ladi?`);
 const has = (vars, name) => Object.prototype.hasOwnProperty.call(vars, name);
 
-export function runView(q, steps) {
+// onEnd() is called each time the last step is shown.
+export function runView(q, steps, onEnd) {
   const { ask: asked, row } = q.trace, run = createRun(steps, asked);
   const button = (text, className = '') => tx(el('button', { type: 'button', className }), text);
   const step = button(UI.step, 'go'), back = button(UI.back), again = button(UI.again);
@@ -69,6 +70,7 @@ export function runView(q, steps) {
     // Never to the guess box: that opens a phone keyboard over the values.
     if (held === step && step.disabled) back.focus();
     if (held === back && back.disabled) step.focus();
+    if (onEnd && at === steps.length - 1) onEnd();
   };
 
   step.onclick = () => { run.step(); paint(); };

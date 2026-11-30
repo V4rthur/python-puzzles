@@ -31,15 +31,17 @@ const tile = (char, x, y) => {
   return node;
 };
 const place = (node, x, y) => { node.style.transform = `translate(${x}px, ${y}px)`; };
-const word = (text, y, left = 40) => [...text].map((char, i) => tile(char, left + i * 46, y));
+const word = (text, y, left = 40, gap = 46) => [...text].map((char, i) => tile(char, left + i * gap, y));
 // The items a loop walks over, for "See it run". `current` lifts and earlier ones fade; -1 leaves them plain.
+// Long labels (15px Consolas, about 8.5px a character) push the tiles apart so they never touch.
 export function itemRow(values) {
-  const tiles = word(values, 0, 0), middle = (values.length - 1) * 23, width = Math.max(260, values.length * 46 + 20);
+  const gap = Math.max(46, Math.max(...values.map(v => v.length)) * 8.5 + 8);
+  const tiles = word(values, 0, 0, gap), middle = (values.length - 1) * gap / 2, width = Math.max(260, values.length * gap + 20);
   const set = (current, finished) => tiles.forEach((node, i) => {
     const now = !finished && i === current;
     node.classList.toggle('lit', now);
     node.classList.toggle('ghost', finished ? i <= current : i < current);
-    place(node, i * 46, now ? -14 : 0);
+    place(node, i * gap, now ? -14 : 0);
   });
   return { svg: canvas(`${middle - width / 2} -48 ${width} 80`, ...tiles), set };
 }

@@ -388,5 +388,325 @@ export const TRACES = {
     "out": "1 a\n2 b\n"
    }
   ]
+ },
+ "learn/lesson-06": {
+  "for": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "fruit": "'apple'"
+    },
+    "out": ""
+   },
+   {
+    "line": 1,
+    "vars": {
+     "fruit": "'apple'"
+    },
+    "out": "apple\n"
+   },
+   {
+    "line": 2,
+    "vars": {
+     "fruit": "'fig'"
+    },
+    "out": "apple\n"
+   },
+   {
+    "line": 1,
+    "vars": {
+     "fruit": "'fig'"
+    },
+    "out": "apple\nfig\n"
+   },
+   {
+    "line": 3,
+    "vars": {
+     "fruit": "'fig'"
+    },
+    "out": "apple\nfig\n"
+   },
+   {
+    "line": null,
+    "vars": {
+     "fruit": "'fig'"
+    },
+    "out": "apple\nfig\ndone\n"
+   }
+  ],
+  "range": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "n": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 1,
+    "vars": {
+     "n": "1"
+    },
+    "out": "10\n"
+   },
+   {
+    "line": 2,
+    "vars": {
+     "n": "2"
+    },
+    "out": "10\n"
+   },
+   {
+    "line": 1,
+    "vars": {
+     "n": "2"
+    },
+    "out": "10\n20\n"
+   },
+   {
+    "line": 2,
+    "vars": {
+     "n": "3"
+    },
+    "out": "10\n20\n"
+   },
+   {
+    "line": 1,
+    "vars": {
+     "n": "3"
+    },
+    "out": "10\n20\n30\n"
+   },
+   {
+    "line": null,
+    "vars": {
+     "n": "3"
+    },
+    "out": "10\n20\n30\n"
+   }
+  ],
+  "total": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "total": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "total": "0",
+     "price": "5"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "total": "5",
+     "price": "5"
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "total": "5",
+     "price": "5"
+    },
+    "out": "5\n"
+   },
+   {
+    "line": 3,
+    "vars": {
+     "total": "5",
+     "price": "2"
+    },
+    "out": "5\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "total": "7",
+     "price": "2"
+    },
+    "out": "5\n"
+   },
+   {
+    "line": 2,
+    "vars": {
+     "total": "7",
+     "price": "2"
+    },
+    "out": "5\n7\n"
+   },
+   {
+    "line": 3,
+    "vars": {
+     "total": "7",
+     "price": "4"
+    },
+    "out": "5\n7\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "total": "11",
+     "price": "4"
+    },
+    "out": "5\n7\n"
+   },
+   {
+    "line": 2,
+    "vars": {
+     "total": "11",
+     "price": "4"
+    },
+    "out": "5\n7\n11\n"
+   },
+   {
+    "line": null,
+    "vars": {
+     "total": "11",
+     "price": "4"
+    },
+    "out": "5\n7\n11\n"
+   }
+  ],
+  "while": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "n": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "n": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "n": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "n": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "n": "9"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "n": "9"
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "n": "27"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "n": "27"
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "n": "27"
+    },
+    "out": "27\n"
+   }
+  ],
+  "break": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "word": "'hi'"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "word": "'hi'"
+    },
+    "out": ""
+   },
+   {
+    "line": 1,
+    "vars": {
+     "word": "'hi'"
+    },
+    "out": "hi\n"
+   },
+   {
+    "line": 2,
+    "vars": {
+     "word": "'stop'"
+    },
+    "out": "hi\n"
+   },
+   {
+    "line": 3,
+    "vars": {
+     "word": "'stop'"
+    },
+    "out": "hi\n"
+   },
+   {
+    "line": null,
+    "vars": {
+     "word": "'stop'"
+    },
+    "out": "hi\n"
+   }
+  ]
  }
 };

@@ -116,13 +116,22 @@ export function createStore(storage) {
       const key = keyFor('~retry'), items = key ? read(key) : null;
       return Array.isArray(items) ? items.filter(i => typeof i?.quiz === 'string' && typeof i.qid === 'string') : [];
     },
+    // A learning lesson's progress (learn.html). '~' keeps it apart from quiz data; merge never writes it.
+    saveLearn(quizId, progress) {
+      const key = keyFor(`learn~${quizId}`);
+      return key ? write(key, progress) : false;
+    },
+    loadLearn(quizId) {
+      const key = keyFor(`learn~${quizId}`), data = key ? read(key) : null;
+      return isObject(data) ? data : null;
+    },
   };
   return store;
 }
 
 export const storage = (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })();
 export const { getStudent, setStudent, same, syncStudent, clearStudent, load, save, merge, forget, saveRun,
-  loadRun } = createStore(storage);
+  loadRun, saveLearn, loadLearn } = createStore(storage);
 
 // Every missed question, oldest lesson first. `quizzes`: loaded quiz objects by id.
 export const retryList = (lessons, quizzes, loadData) => lessons.filter(l => quizzes[l.quiz])

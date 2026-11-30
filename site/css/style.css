@@ -124,6 +124,9 @@ progress::-moz-progress-bar { background: var(--go); }
 .stop.done .figure .f { stroke: var(--go); }
 /* A finished stop only moves: the glow starts from grey and would blink its green edges. */
 .stop.done a:hover .wave .f { animation: none; }
+/* The Learn link: under the practice link on the path, beside the green button in the card. Quieter than that button. */
+a.study { padding: 9px 16px; border-radius: 12px; background: var(--surface-2); font-weight: 600; line-height: 22px; text-align: center; text-decoration: none; }
+.stop a.study { display: inline-block; margin: 8px 0 0 108px; scroll-margin-bottom: 100px; }
 /* Sign-in: centred under a finished tower. */
 .welcome { max-width: 340px; margin: 0 auto; text-align: center; }
 .welcome > .figure { height: 150px; margin: 16px 0; }
@@ -133,9 +136,13 @@ progress::-moz-progress-bar { background: var(--go); }
 .welcome input { padding: 11px; border-radius: 10px; }
 .welcome button.go { width: 100%; padding: 12px; }
 .mycode { margin: 20px 0 12px; font: 600 2.6rem/1.2 Consolas, ui-monospace, monospace; letter-spacing: .08em; -webkit-user-select: all; user-select: all; }
-/* The next lesson. Phone: only its button, fixed to the bottom, above the drawings and the theme animation. */
+/* The next lesson. Phone: only its links (practise, and learn if it has one), fixed to the bottom, above the drawings
+   and the theme animation. */
 .upnext { position: fixed; right: 0; bottom: 0; left: 0; z-index: 1002; padding: 12px 16px; background: var(--paper); }
 .upnext > :not(a) { display: none; }
+.upnext { display: flex; align-items: center; }
+.upnext > .go { flex: 1; }
+.upnext > .study { margin-left: 12px; }
 /* Room under the page for that button, also when keyboard focus scrolls to a stop. */
 body.home { padding-bottom: 100px; }
 .stop a { scroll-margin-bottom: 100px; }
@@ -147,6 +154,10 @@ body.home { padding-bottom: 100px; }
   .upnext > .figure { display: block; height: 140px; margin-bottom: 12px; }
   .upnext > p, .upnext > h2 { display: block; }
   .upnext h2 { margin: 0 0 16px; }
+  .upnext { display: block; }
+  .upnext > .study { display: block; margin: 12px 0 0; }
+  /* The path swings further here: the link moves right, clear of the line to the next stop. */
+  .stop a.study { margin-left: 160px; }
 }
 
 /* The next lesson stays in view while the path scrolls, unless the window is too short for the whole column. */
@@ -267,6 +278,62 @@ html.theme-fade, html.theme-fade * { transition: background-color .45s ease, bor
   .stage .panel .row button { flex: 1 1 30%; }
   .stage .panel .row button.go { flex-basis: 100%; order: -1; }
 }
+
+/* Learn page (learn.js): one screen at a time, the panel stuck to the bottom of the screen. */
+body.learn { display: flex; flex-direction: column; min-height: 100vh; max-width: 620px; padding-bottom: 0; }
+.learn header { margin-bottom: 8px; }
+.learn main { flex: 1 0 auto; padding-bottom: 12px; }
+.learn .bar { display: flex; margin: 8px 0 4px; }
+.learn .bar i { flex: 1; height: 8px; margin-right: 3px; border-radius: 4px; background: var(--surface-2); }
+.learn .bar i.gap { margin-left: 6px; }
+.learn .bar i.on { background: var(--go); }
+.learn .bar i.now { background: var(--ink-2); }
+.learn .kind { margin: 12px 0 0; color: var(--go); font-weight: 600; }
+.learn h1 { margin: 2px 0 14px; font-size: 1.45rem; line-height: 1.35; letter-spacing: 0; }
+.learn h1:focus { outline: none; }
+.learn .note { margin: 8px 0; }
+/* The question's code: a flat window with a file name. Answers below are raised, lettered cards. */
+.win { margin: 0 0 12px; border-radius: 12px; background: var(--surface); overflow: hidden; }
+.win .file { padding: 6px 14px; background: var(--surface-2); color: var(--ink-2); font-size: 13px; }
+.win pre { margin: 0; padding: 10px 14px; border-radius: 0; font-size: 16px; line-height: 1.8; }
+.win .ln { display: block; }
+.pick { margin: 18px 0 8px; color: var(--ink-2); font-size: 14px; }
+.choices.cols { display: flex; align-items: stretch; margin-right: -10px; }
+.choice { display: flex; align-items: center; width: 100%; margin: 0 0 14px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--paper); box-shadow: 0 4px 0 var(--line); text-align: left; }
+.choice b { flex: none; width: 28px; height: 28px; margin-right: 12px; border: 2px solid var(--line); border-radius: 50%; font-size: 13px; line-height: 24px; text-align: center; }
+.choice span { white-space: pre-line; }
+.cols .choice { flex: 1; min-width: 0; flex-direction: column; justify-content: flex-start; align-items: flex-start; margin-right: 10px; padding: 10px 8px; }
+.cols .choice b { margin: 0 0 8px; }
+.cols .choice span { font-family: Consolas, ui-monospace, monospace; }
+.choice:active:not(:disabled), .chips button:active:not(:disabled) { transform: translateY(4px); box-shadow: none; }
+.choice.picked { border-color: var(--go); box-shadow: 0 4px 0 var(--go-lip); }
+.choice.picked b { border-color: var(--go); background: var(--go); color: var(--go-ink); }
+.choice.wrong { border-color: var(--bad); box-shadow: 0 4px 0 var(--bad); }
+.choice.wrong b { border-color: var(--bad); background: var(--bad); color: var(--paper); }
+.choice.picked:disabled, .slot:disabled { opacity: 1; }
+.slot { min-width: 46px; height: 30px; margin: 0 2px; padding: 0 8px; border: 2px solid var(--ink-2); border-radius: 6px; background: var(--field); font: 15px/22px Consolas, ui-monospace, monospace; vertical-align: middle; }
+.slot.cur { border-color: var(--go); }
+.slot.wrong { border-color: var(--bad); background: var(--no-wash); }
+.chips { display: flex; flex-wrap: wrap; }
+.chips button { margin: 0 8px 8px 0; font-family: Consolas, ui-monospace, monospace; box-shadow: 0 3px 0 var(--line); }
+.idea { padding: 16px; border-radius: 16px; background: var(--surface); font-size: 17px; }
+.idea p { margin: 0 0 10px; }
+.idea p:last-child { margin: 0; }
+.learn .art { min-height: 0; margin: 0 0 12px; padding: 12px; }
+.learn .out { min-height: 3em; margin-top: 4px; }
+.learn .keys { margin-top: 8px; }
+.learn main button, .learn textarea, .learn .out { scroll-margin-bottom: calc(45vh + 12px); }
+.learn .panel { position: -webkit-sticky; position: sticky; bottom: 0; z-index: 1002; display: flex; flex-direction: column; max-height: 45vh; margin: 0 -16px; padding: 8px 8px 6px 16px; }
+.learn .panel:not(.right):not(.wrong) { background: var(--paper); }
+.learn .panel .fb { min-height: 0; overflow: auto; margin: 0 0 6px; font-weight: 400; }
+.learn .panel.right strong { color: var(--go); }
+.learn .panel.wrong strong { color: var(--bad); }
+.learn .panel .row { flex: none; margin-top: 0; }
+/* One line, the green button taking the rest; it moves to its own full line when the words do not fit. */
+.learn .panel .row { align-items: flex-start; }
+.learn .panel .row button { flex: none; }
+.learn .panel .row button.go { flex: 1 1 auto; }
+.learn .panel button[aria-disabled="true"] { opacity: .5; cursor: progress; }
 
 /* Lesson page on wide screens: the question beside the drawing */
 @media (min-width: 900px) {

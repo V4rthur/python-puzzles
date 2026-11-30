@@ -1,7 +1,7 @@
-import { LESSONS, loadQuizzes } from './lessons.js';
+import { LESSONS, LEARN, loadQuizzes } from './lessons.js';
 import { checkGroup, claim, signInClaim, history } from './api.js';
 import { storage, getStudent, setStudent, same, syncStudent, clearStudent, load, merge, forget, showCode, progressRows,
-  continueTarget, retryList, retryUrl, saveRun } from './store.js';
+  continueTarget, retryList, retryUrl, saveRun, loadLearn } from './store.js';
 import { cover, tower, connector } from './figures.js';
 import { T, el, tx, configured, NOT_CONFIGURED, startSync, towersBuilt } from './ui.js';
 
@@ -202,6 +202,19 @@ function lessonList(student, loaded, heading) {
     opens('enter', T('Enter my code', 'Kodimni kiritish')))] : [];
   const title = row => T(row.no ? `${row.no}. ${row.title.en}` : row.title.en, row.no ? `${row.no}. ${row.title.uz}` : row.title.uz);
   const href = row => `lesson.html?q=${row.quiz}`;
+  // The link to a lesson's learning screens, if it has them.
+  const study = row => {
+    if (!LEARN.includes(row.quiz)) return [];
+    const named = title(row);
+    const link = tx(el('a', { className: 'study', href: `learn.html?l=${row.quiz}` }), T('Learn', "O'rganish"));
+    link.append(tx(el('span', { className: 'vh' }), T(`: ${named.en}`, `: ${named.uz}`)));
+    if (loadLearn(row.quiz)?.done) {
+      const tick = el('span', { textContent: ' ✓' });
+      tick.setAttribute('aria-hidden', 'true');
+      link.append(tick, tx(el('span', { className: 'vh' }), T(', finished', ', tugallangan')));
+    }
+    return [link];
+  };
   // Puzzles that are ready are stops on the path; the rest wait in a short list. Both keep the teaching order.
   const ready = rows.filter(r => r.quiz), offset = i => OFFSETS[i % OFFSETS.length];
   const path = el('ol', { className: 'path' }, ...ready.map((row, i) => {
@@ -216,7 +229,7 @@ function lessonList(student, loaded, heading) {
     }
     const stop = el('li', { className: 'stop' }, ...(i < ready.length - 1 ? [connector(offset(i), offset(i + 1))] : []),
       el('a', { href: href(row) }, el('span', { className: 'disc' }, ...art),
-        el('span', { className: 'text' }, tx(el('span', { className: 'title' }), title(row)), info)));
+        el('span', { className: 'text' }, tx(el('span', { className: 'title' }), title(row)), info)), ...study(row));
     stop.style.setProperty('--o', offset(i));
     if (row.state === 'done') stop.classList.add('done');
     if (row === target?.row) stop.classList.add('now');
@@ -232,7 +245,7 @@ function lessonList(student, loaded, heading) {
     go.append(tx(el('span', { className: 'vh' }), T(`: ${named.en}`, `: ${named.uz}`)));
     next = el('div', { className: 'upnext' }, cover(row.quiz),
       tx(el('p', { className: 'crumb' }), T(`Lesson ${row.no} · ${row.best} of ${row.max} points`, `${row.no}-dars · ${row.max} balldan ${row.best} ball`)),
-      tx(el('h2'), row.title), go);
+      tx(el('h2'), row.title), go, ...study(row));
     next.setAttribute('data-ink-live', ''); // stays above the theme animation's snapshot
   }
   const soon = el('ol', { className: 'lessons' }, ...rows.filter(r => !r.quiz).map(row =>

@@ -32,6 +32,17 @@ const tile = (char, x, y) => {
 };
 const place = (node, x, y) => { node.style.transform = `translate(${x}px, ${y}px)`; };
 const word = (text, y, left = 40) => [...text].map((char, i) => tile(char, left + i * 46, y));
+// The items a loop walks over, for "See it run". `current` lifts and earlier ones fade; -1 leaves them plain.
+export function itemRow(values) {
+  const tiles = word(values, 0, 0), middle = (values.length - 1) * 23, width = Math.max(260, values.length * 46 + 20);
+  const set = (current, finished) => tiles.forEach((node, i) => {
+    const now = !finished && i === current;
+    node.classList.toggle('lit', now);
+    node.classList.toggle('ghost', finished ? i <= current : i < current);
+    place(node, i * 46, now ? -14 : 0);
+  });
+  return { svg: canvas(`${middle - width / 2} -48 ${width} 80`, ...tiles), set };
+}
 // Boxes [x, y, z, w, d, h], rising in turn. The frame is worked out from them, so every cover sits in its middle.
 // All frames are at least 240 by 190, which keeps small covers at one scale.
 const solids = list => {

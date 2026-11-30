@@ -238,6 +238,21 @@ html.theme-fade, html.theme-fade * { transition: background-color .45s ease, bor
 .out:has(.chart) { max-height: none; }
 .chart { display: block; max-width: 100%; height: auto; background: #ffffff; border-radius: 6px; }
 
+/* "See it run" (run-view.js), inside the picture area */
+.art .run-view pre { margin: 0 0 8px; background: var(--paper); }
+.art .run-view .run-code { padding: 8px 0; }
+.run-code span { display: block; position: relative; padding: 0 12px 0 30px; }
+.run-code span[aria-current] { background: var(--surface-2); }
+.run-code span[aria-current]::before { content: "\25B6\FE0E"; position: absolute; left: 10px; color: var(--go); font-size: 11px; }
+.run-view p { margin: 4px 0 8px; }
+.run-view form { max-width: none; }
+.run-view .out { min-height: 2.6em; }
+.vars { display: flex; flex-wrap: wrap; margin: 8px 0 0; padding: 0; list-style: none; font-family: Consolas, ui-monospace, monospace; }
+.vars li { flex: 1 1 80px; margin: 0 8px 8px 0; padding: 6px 10px; border: 2px solid transparent; border-radius: 10px; background: var(--paper); }
+.vars li.new { border-color: var(--go); }
+.vars small { display: block; color: var(--ink-2); }
+.vars b { display: block; font-size: 22px; }
+
 /* Lesson page on a phone: the panel sits at the bottom of the screen even under a short question. */
 @media (max-width: 899px) {
   body.lesson { display: flex; flex-direction: column; min-height: 100vh; padding-bottom: 0; }

@@ -1,0 +1,90 @@
+// "See it run": a recorded run of a question's code, one line at a time. Nothing here is scored, saved or sent.
+import { itemRow } from './figures.js';
+import { createRun, caption } from './run-model.js';
+import { T, el, tx, fill } from './ui.js';
+
+const UI = {
+  step: T('Step', 'Qadam'), back: T('Back', 'Orqaga'), again: T('Start again', 'Qaytadan'),
+  check: T('Check', 'Tekshirish'), output: T('Output', 'Natija'), unset: T('not set', 'berilmagan'),
+  right: T("Right. Now press Step.", "To'g'ri. Endi Qadam tugmasini bosing."),
+  wrong: T('Not yet. Look at the values now.', 'Hali emas. Hozirgi qiymatlarga qarang.'),
+  unlocked: T('Press Step to see the answer.', "Javobni ko'rish uchun Qadam tugmasini bosing."),
+};
+const question = name => T(`Before you step: what will ${name} be after this line?`,
+  `Qadam bosishdan oldin: bu qatordan keyin ${name} nechaga teng bo'ladi?`);
+const has = (vars, name) => Object.prototype.hasOwnProperty.call(vars, name);
+
+export function runView(q, steps) {
+  const { ask: asked, row } = q.trace, run = createRun(steps, asked);
+  const button = (text, className = '') => tx(el('button', { type: 'button', className }), text);
+  const step = button(UI.step, 'go'), back = button(UI.back), again = button(UI.again);
+  const lines = q.code.split('\n').map(textContent => el('span', { textContent }));
+  const say = el('p');
+  say.setAttribute('aria-live', 'polite');
+
+  const input = el('input', { className: 'code', maxLength: 200, autocomplete: 'off', spellcheck: false });
+  for (const a of ['autocapitalize', 'autocorrect']) input.setAttribute(a, 'off');
+  const check = tx(el('button', { type: 'submit' }), UI.check);
+  const verdict = el('p', { className: 'fb' });
+  verdict.setAttribute('role', 'status');
+  const form = el('form', {}, el('label', {}, asked ? tx(el('span'), question(asked)) : '', input), check, verdict);
+
+  const items = row && itemRow(row.values);
+  // One card for every variable the run ever has, so cards do not appear and move while stepping.
+  const names = [...new Set(steps.flatMap(s => Object.keys(s.vars)))];
+  const cards = el('ul', { className: 'vars' });
+  const out = el('pre', { className: 'out' });
+
+  let shownAt;
+  const paint = () => {
+    const { at, now, before, ask, canStep, canBack } = run.view(), held = document.activeElement;
+    lines.forEach((line, i) => {
+      if (now.line === i + 1) line.setAttribute('aria-current', 'step');
+      else line.removeAttribute('aria-current');
+    });
+    step.disabled = !canStep;
+    back.disabled = !canBack;
+    tx(say, caption(before, now));
+
+    form.hidden = !ask;
+    if (at !== shownAt) input.value = '';
+    shownAt = at;
+    input.disabled = check.disabled = ask?.status !== 'waiting';
+    const result = ask && (ask.status !== 'waiting' ? ask.status : ask.wrong ? 'wrong' : null);
+    verdict.className = `fb ${result === 'right' ? 'ok' : 'no'}`;
+    if (result) tx(verdict, UI[result]);
+    else verdict.textContent = '';
+
+    if (items) items.set(has(now.vars, row.name) ? row.values.indexOf(now.vars[row.name]) : -1, now.line === null);
+    fill(cards, ...names.map(name => {
+      const set = has(now.vars, name), value = el('b');
+      if (set) value.textContent = now.vars[name];
+      else tx(value, UI.unset);
+      const changed = set && before && before.vars[name] !== now.vars[name];
+      return el('li', { className: changed ? 'new' : '' }, el('small', { textContent: name }), value);
+    }));
+    out.textContent = now.out;
+
+    // A button that turns off would take the keyboard focus with it.
+    // Never to the guess box: that opens a phone keyboard over the values.
+    if (held === step && step.disabled) back.focus();
+    if (held === back && back.disabled) step.focus();
+  };
+
+  step.onclick = () => { run.step(); paint(); };
+  back.onclick = () => { run.back(); paint(); };
+  again.onclick = () => { run.restart(); shownAt = undefined; paint(); };
+  form.onsubmit = e => {
+    e.preventDefault();
+    run.guess(input.value);
+    paint();
+    const status = run.view().ask?.status;
+    if (status && status !== 'waiting') step.focus();
+    // On a phone the sticky panel can cover the verdict. 'nearest' fails before Safari 14.1.
+    if (innerWidth < 900 && verdict.textContent) verdict.scrollIntoView({ block: 'center' });
+  };
+  paint();
+  return el('div', { className: 'run-view' }, el('pre', { className: 'run-code' }, ...lines),
+    el('div', { className: 'row' }, step, back, again), say, ...(items ? [items.svg] : []), cards, form,
+    tx(el('span'), UI.output), out);
+}

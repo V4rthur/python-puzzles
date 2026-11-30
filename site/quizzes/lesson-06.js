@@ -13,12 +13,12 @@ export default {
       { id: 'w2', type: 'predict', points: 0, code: 'print(list(range(2, 8, 2)))', answer: '[2, 4, 6]' },
     ]},
     { id: 'l1', title: T('Level 1: go round (4 points)', "1-bosqich: aylanib chiqing (4 ball)"), cls: 'c1', items: [
-      { id: 'p1', type: 'predict', code: 'total = 0\nfor n in [1, 2, 3, 4]:\n    total += n\nprint(total)', answer: '10',
+      { id: 'p1', type: 'predict', code: 'total = 0\nfor n in [1, 2, 3, 4]:\n    total += n\nprint(total)', answer: '10', trace: { ask: 'total', row: { name: 'n', values: ['1', '2', '3', '4'] } },
         show: 'total', why: T('total keeps its value between rounds: 1, 3, 6, 10.', "total aylanishlar orasida qiymatini saqlaydi: 1, 3, 6, 10.") },
-      { id: 'p2', type: 'predict', code: 'n = 20\nsteps = 0\nwhile n > 1:\n    n //= 2\n    steps += 1\nprint(n, steps)', answer: '1 4',
+      { id: 'p2', type: 'predict', code: 'n = 20\nsteps = 0\nwhile n > 1:\n    n //= 2\n    steps += 1\nprint(n, steps)', answer: '1 4', trace: { ask: 'n' },
         show: 'halve', why: T('20 becomes 10, 5, 2 and 1: four rounds.', "20 avval 10, keyin 5, 2 va 1 bo'ladi: to'rtta aylanish.") },
-      { id: 'p3', type: 'predict', code: 'for i in range(5):\n    if i == 1:\n        continue\n    if i == 3:\n        break\n    print(i)', answer: '0 2' },
-      { id: 'p4', type: 'predict', code: 'for i, letter in enumerate("ab", 1):\n    print(i, letter)', answer: '1 a 2 b' },
+      { id: 'p3', type: 'predict', code: 'for i in range(5):\n    if i == 1:\n        continue\n    if i == 3:\n        break\n    print(i)', answer: '0 2', trace: { row: { name: 'i', values: ['0', '1', '2', '3', '4'] } } },
+      { id: 'p4', type: 'predict', code: 'for i, letter in enumerate("ab", 1):\n    print(i, letter)', answer: '1 a 2 b', trace: { row: { name: 'letter', values: ["'a'", "'b'"] } } },
     ]},
     { id: 'l2', title: T('Level 2: the broken average (3 points)', "2-bosqich: buzilgan o'rtacha qiymat (3 ball)"), cls: 'c2', items: [
       { id: 'why', type: 'written',

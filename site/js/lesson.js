@@ -2,6 +2,8 @@ import { LESSONS, loadQuizzes } from './lessons.js';
 import { isFilled, pointsOf, levelState, summarize, autoMax, earned } from './core.js';
 import { tower, EXPLAIN } from './figures.js';
 import { createRunner, checkPart, runCode } from './checker.js';
+import { TRACES } from './traces.js';
+import { runView } from './run-view.js';
 import { storage, getStudent, load, save, progressRows, continueTarget, loadRun, retryUrl } from './store.js';
 import { T, el, tx, tabLabel, indentAfter, makeId, startSync, tooLong, heading, panelState, panelText, towersBuilt, fill, CODE_KEYS, typeKey } from './ui.js';
 
@@ -9,6 +11,7 @@ const UI = {
   predict: T('Output', 'Natija'), written: T('Your answer', 'Javobingiz'), code: T('Your code', 'Kodingiz'),
   check: T('Check', 'Tekshirish'), // the quiz intros name this button
   next: T('Next', 'Keyingisi'), finish: T('See my tower', "Minoramni ko'rish"), why: T('Show me why', "Sababini ko'rsating"),
+  watch: T('See it run', "Qanday ishlashini ko'ring"),
   again: T('Try again', 'Qayta urinish'), more: T('Show hint', "Maslahatni ko'rsatish"),
   complete: T('Tower complete', 'Minora tayyor'), missing: T('The faint blocks are still missing.', 'Xira bloklar hali yetishmayapti.'),
   all: T('Every block is in place.', 'Hamma bloklar joyida.'), back: T('Back to lessons', 'Darslarga qaytish'),
@@ -110,6 +113,9 @@ async function start() {
     let run;
     const check = tx(el('button', { type: 'button', className: 'go check' }), UI.check);
     const why = tx(el('button', { type: 'button', hidden: true }), UI.why);
+    const trace = q.trace && TRACES[quiz.id]?.[q.id];
+    const watch = tx(el('button', { type: 'button', hidden: true }), UI.watch);
+    let pending; // the picture that follows a correct answer
     const next = tx(el('button', { type: 'button', className: 'next' }), index === questions.length - 1 ? UI.finish : UI.next);
     next.onclick = () => {
       if (!retrying) return void (location.hash = questions[index + 1]?.q.id ?? 'done');
@@ -152,10 +158,21 @@ async function start() {
     const explain = () => {
       panel.revealed = true;
       why.hidden = true;
+      watch.hidden = !trace;
       fill(art, EXPLAIN[q.show](), tx(el('p'), q.why));
       reveal(art, 'nearest');
     };
     why.onclick = explain;
+    watch.onclick = () => {
+      clearTimeout(pending);
+      panel.revealed = true;
+      watch.hidden = true;
+      why.hidden = !q.show;
+      const view = runView(q, trace);
+      fill(art, view);
+      view.querySelector('button.go').focus(); // the pressed button is gone
+      reveal(art, 'start');
+    };
 
     field.addEventListener('input', () => {
       if (!isMe()) return;
@@ -206,7 +223,7 @@ async function start() {
       task.append(keys, out); // outside the label, which would pass taps on to the field
     }
     // One fixed order that puts the green button first in every result.
-    row.append(again, more, ...(run ? [run] : []), check, next, why);
+    row.append(again, more, ...(run ? [run] : []), check, next, why, watch);
 
     // Each hint appears once the one before it has been opened.
     const hints = (q.hints || []).map((hint, i) => el('details', { hidden: i > 0 },
@@ -250,12 +267,17 @@ async function start() {
         if (pressed && [check, document.body].includes(document.activeElement)) (again.hidden ? next : again).focus();
         if (results[q.id] === pointsOf(q) && scored.some(x => x.q === q)) { // the block lands first, then the picture
           why.hidden = true;
+          watch.hidden = !trace;
           panel.revealed = false;
           fill(art, tower(quiz, built(), q.id));
           reveal(art, 'nearest');
-          if (q.show) setTimeout(explain, 1400);
+          clearTimeout(pending);
+          if (q.show) pending = setTimeout(explain, 1400);
         } else {
-          if (q.show && results[q.id] != null) why.hidden = false;
+          if (results[q.id] != null) {
+            why.hidden = !q.show;
+            if (!art.querySelector('.run-view')) watch.hidden = !trace;
+          }
           reveal(field, 'nearest'); // the panel may have grown over the answer
         }
       } finally { checks.forEach(b => { b.disabled = false; }); }

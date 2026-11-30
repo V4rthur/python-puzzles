@@ -4,6 +4,7 @@ import { createLesson, mergeProgress } from './learn-model.js';
 import { createRunner, runCode } from './checker.js';
 import { TRACES } from './traces.js';
 import { runView } from './run-view.js';
+import { playRun } from './play-run.js';
 import { getStudent, loadLearn, saveLearn } from './store.js';
 import { T, el, tx, fill, indentAfter, CODE_KEYS, typeKey } from './ui.js';
 
@@ -26,6 +27,8 @@ const UI = {
   why: T('Why?', 'Nega?'), back: T('Previous', 'Oldingi'), show: T('Show answer', "Javobni ko'rsatish"),
   skip: T('Skip', "O'tkazib yuborish"), practise: T('Practise now', 'Mashq qilish'), all: T('All lessons', 'Barcha darslar'),
   right: T('✓ Correct', "✓ To'g'ri"), wrong: T('Not quite', 'Hali emas'),
+  busy: T('Running…', 'Ishlamoqda…'), over: T('↺ Start over', '↺ Boshidan'),
+  tooLong: T('It ran too long.', 'Kod juda uzoq ishladi.'),
   noLoad: T('This lesson could not load. Check the internet connection and reload the page.',
     'Dars yuklanmadi. Internetni tekshirib, sahifani qayta yuklang.'),
 };
@@ -33,6 +36,9 @@ const UI = {
 const NO_DATA = { data: [{ before: '' }] };
 // Presses on the main button this soon after it changes are taps meant for the button before.
 const SETTLE_MS = 400;
+const SLIDE_MS = 400; // each half of the move to the next screen, as in style.css
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const wait = ms => new Promise(done => { if (still.matches) done(); else setTimeout(done, ms); });
 
 const $ = id => document.getElementById(id);
 const id = new URLSearchParams(location.search).get('l');
@@ -51,9 +57,12 @@ function isMe() {
 }
 
 async function start() {
+  // Every build filling's recorded run; without it Check judges at once.
+  const runsLoad = import(`../learn/runs-${id}.js`).then(m => m.default, () => null);
   let data;
   try { data = (await import(`../learn/${id}.js`)).default; } catch { return void tx($('app'), UI.noLoad); }
   const lesson = createLesson(data, loadLearn(id)), runner = createRunner();
+  const runs = await runsLoad;
   const traces = TRACES[`learn/${id}`] || {}, no = LESSONS.find(l => l.quiz === id).no;
   document.title = data.title.en;
   $('who').textContent = `${student.name} · ${student.code}`;
@@ -65,14 +74,18 @@ async function start() {
   fb.setAttribute('role', 'status');
   const panel = el('div', { className: 'panel' }, fb, el('div', { className: 'row' }, back, why, show, skip, go, all));
   panel.setAttribute('data-ink-live', ''); // stays above the theme animation's snapshot
-  document.body.append(panel);
+  // A run's finished output, said once; the output panel itself is not live.
+  const said = el('p', { className: 'vh' });
+  said.setAttribute('role', 'status');
+  document.body.append(panel, said);
 
   const total = lesson.view().total;
   const segments = Array.from({ length: total }, (_, i) => el('i', { className: i && i % 6 === 0 ? 'gap' : '' }));
   $('bar').append(...segments);
 
   const typed = {}; // each write screen's code, kept only while the page is open
-  let screen = {}, token = null, goKey = '', settled = 0, action = () => {};
+  let screen = {}, token = null, goKey = '', settled = 0, moving = null, action = () => {};
+  const next = () => lesson.next();
   const reveal = node => { if (innerWidth < 900) node.scrollIntoView({ block: 'center' }); };
   const act = change => () => { change(); render(); };
   // Back to answering: no verdict and no explanation left over from the last try.
@@ -94,26 +107,89 @@ async function start() {
     }))];
   };
 
+  // A run's printed lines, then its error; a run stopped for going on too long says so in the chosen language.
+  const printed = ({ out, error }) => {
+    const text = out.replace(/\n$/, '');
+    return error ? [text, text ? '\n' : '', error === 'TooLong' ? tx(el('span'), UI.tooLong) : error] : [text];
+  };
+  const NOTHING = T('(nothing)', '(hech narsa)');
+  const announce = ({ out, error }) => {
+    const words = lang => [out.replace(/\n$/, ''), error === 'TooLong' ? UI.tooLong[lang] : error].filter(Boolean).join('\n') || NOTHING[lang];
+    tx(said, T(`Output: ${words('en')}`, `Natija: ${words('uz')}`));
+  };
+  // The output and the arrow in sight above the bottom panel, which covers the lower part of a phone screen.
+  const fit = () => {
+    const box = $('app').querySelector('.runbox');
+    if (!box) return;
+    const r = box.getBoundingClientRect(), room = panel.getBoundingClientRect().top;
+    if (r.top < 0 || r.bottom > room) scrollBy(0, r.top < 0 ? r.top - 8 : Math.min(r.top - 8, r.bottom - room + 8));
+  };
+
   const build = (v, idea) => {
-    const solved = v.status === 'right' || v.status === 'shown', cur = v.slots.indexOf(null);
+    const s = screen, solved = v.status === 'right' || v.status === 'shown', cur = v.slots.indexOf(null);
+    const locked = solved || s.running;
+    if (v.status === 'open' && !s.running) { // a changed box, Try again or Start over closes the panel
+      s.ran = null;
+      said.textContent = '';
+    }
+    const anim = s.anim || ''; // plays once: drawing again must not replay it
+    s.anim = '';
     let k = 0;
     const slot = i => {
       const chip = v.slots[i], wrong = v.status === 'wrong' && chip !== idea.build.answer[i];
-      const box = el('button', { type: 'button', className: `slot${wrong ? ' wrong' : i === cur ? ' cur' : ''}`, textContent: chip || '', disabled: solved });
+      const box = el('button', { type: 'button', className: `slot${wrong ? ' wrong' : i === cur ? ' cur' : ''}`, textContent: chip || '', disabled: locked });
       box.setAttribute('aria-label', `Box ${i + 1} / Katak ${i + 1}: ${chip || "empty / bo'sh"}${wrong ? ' ✗' : ''}`);
       box.dataset.f = `s${i}`;
       box.onclick = act(() => lesson.empty(i));
       return box;
     };
-    const rows = idea.build.lines.map(line => el('span', { className: 'ln' }, ...line.map(part => part === null ? slot(k++) : part)));
+    const rows = idea.build.lines.map((line, n) => el('span', { className: s.ran && s.ran.line === n ? `ln at${anim === 'step' ? ' step' : ''}` : 'ln' },
+      ...line.map(part => part === null ? slot(k++) : part)));
+    const result = s.ran && (v.status === 'right' || v.status === 'wrong') ? ` ${v.status}` : '';
+    const fresh = anim === 'verdict' ? ' fresh' : '';
+    const output = el('div', { className: `output${s.ran ? ' open' : ''}${anim === 'open' ? ' opening' : ''}${result}${fresh}` },
+      el('div', { className: 'head' }, tx(el('span'), UI.output), ...(s.running ? [tx(el('span', { className: 'busy' }), UI.busy)] : [])),
+      // One span: the pre lays its child out at the bottom, as in the mockup.
+      el('div', { className: 'shown' }, el('pre', {}, el('span', {}, ...(s.ran ? printed(s.ran) : [])))));
     const unused = idea.build.chips.slice();
     for (const chip of v.slots) if (chip !== null) unused.splice(unused.indexOf(chip), 1);
-    return [win(...rows), el('div', { className: 'chips' }, ...unused.map((chip, j) => {
-      const piece = el('button', { type: 'button', textContent: chip, disabled: solved || cur < 0 });
-      piece.dataset.f = `p${j}`;
-      piece.onclick = act(() => lesson.place(chip));
-      return piece;
-    })), note(UI.pieces)];
+    const over = button(UI.over, 'over');
+    over.disabled = locked || v.slots.every(chip => chip === null);
+    over.onclick = act(() => v.slots.forEach((_, i) => lesson.empty(i)));
+    return [el('div', { className: `runbox${result === ' right' ? ' glow' : ''}${fresh}` }, ...(runs || s.ran ? [output] : []), win(...rows)),
+      el('div', { className: 'chips' }, ...unused.map((chip, j) => {
+        const piece = el('button', { type: 'button', textContent: chip, disabled: locked || cur < 0 });
+        piece.dataset.f = `p${j}`;
+        // The key is seen going down before the piece lands; taps meanwhile are ignored.
+        piece.onclick = () => {
+          if (s.placing) return;
+          s.placing = true;
+          wait(150).then(() => {
+            s.placing = false;
+            if (s !== screen || moving) return;
+            lesson.place(chip);
+            render();
+          });
+        };
+        return piece;
+      }), over), note(UI.pieces)];
+  };
+
+  const check = () => {
+    const v = lesson.view(), s = screen;
+    const run = runs && runs[v.idea.id] && runs[v.idea.id][JSON.stringify(v.slots)];
+    if (!run) return lesson.check();
+    Object.assign(s, { running: true, ran: { line: null, out: '', error: '' }, anim: 'open' });
+    said.textContent = '';
+    const shown = state => { s.ran = state; s.anim = 'step'; render(); fit(); };
+    playRun(run, shown, wait, () => s === screen && isMe()).then(done => {
+      if (!done) return; // another screen or another student: nothing arrives late
+      Object.assign(s, { running: false, anim: 'verdict' });
+      lesson.check();
+      announce(s.ran);
+      render();
+      fit(); // the verdict made the bottom panel taller
+    });
   };
 
   const watch = idea => {
@@ -219,7 +295,6 @@ async function start() {
 
   // The main button's text and action, and whether it can be pressed.
   const mainButton = v => {
-    const next = () => lesson.next();
     if (v.done) return [UI.practise, () => { location.href = `lesson.html?q=${id}`; }, true];
     if (v.kind === 'guess') return [UI.lets, next, v.canNext];
     if (v.kind === 'watch') return [UI.next, next, v.canNext];
@@ -228,7 +303,7 @@ async function start() {
     // A passed screen whose code was edited can be run again; unedited or skipped it moves on.
     if (v.kind === 'write') return v.canNext && (screen.skipped || !(v.passed && screen.edited)) ? [UI.next, next, true] : [UI.run, run, true];
     if (v.status === 'wrong') return [UI.again, retry, true];
-    return v.canCheck || !v.canNext ? [UI.check, () => lesson.check(), v.canCheck] : [UI.next, next, true];
+    return v.canCheck || !v.canNext ? [UI.check, v.kind === 'build' ? check : () => lesson.check(), v.canCheck] : [UI.next, next, true];
   };
 
   function paintPanel(v) {
@@ -246,7 +321,8 @@ async function start() {
     const result = judged && (v.status === 'right' || v.status === 'wrong') ? v.status : null;
     if (!result) screen.why = false; // a new pick or an emptied box reopens the screen: the next verdict starts closed
     const explained = judged && (v.status === 'shown' || (result && screen.why));
-    panel.className = `panel ${result || ''}`;
+    // `rise` stays while a verdict is shown, so its animation plays only when the first one appears.
+    panel.className = `panel ${result || ''}${result || (judged && v.status === 'shown') ? ' rise' : ''}`;
     // A revealed choice or box is marked by colour, so the answer is also said in words.
     let verdict = result && UI[result];
     if (v.status === 'shown' && v.kind !== 'write') {
@@ -255,7 +331,7 @@ async function start() {
     }
     fill(fb, ...(verdict ? [tx(el('strong'), verdict)] : []), ...(explained ? [tx(el('span'), v.idea[v.kind].why)] : []));
     why.hidden = !result || screen.why;
-    show.hidden = !judged || v.wrong < 2 || v.status === 'right' || v.status === 'shown';
+    show.hidden = !judged || v.wrong < 2 || v.status === 'right' || v.status === 'shown' || Boolean(screen.running);
     skip.hidden = !(v.kind === 'write' && screen.noPython && !v.canNext);
     all.hidden = !v.done;
     back.disabled = !v.canBack;
@@ -271,6 +347,7 @@ async function start() {
       if (!first) saveLearn(id, mergeProgress(loadLearn(id), lesson.progress(), v.total));
       token = v.token;
       screen = {};
+      said.textContent = '';
     }
     segments.forEach((s, i) => { s.className = `${i && i % 6 === 0 ? 'gap ' : ''}${i < v.index ? 'on' : i === v.index ? 'now' : ''}`; });
     const n = Math.floor(v.index / 6) + 1, named = v.kind && v.kind !== 'guess';
@@ -283,6 +360,8 @@ async function start() {
       const kind = v.done ? UI.done : T(`${v.index % 6 + 1} · ${UI[v.kind].en}`, `${v.index % 6 + 1} · ${UI[v.kind].uz}`);
       heading = tx(el('h1', { tabIndex: -1 }), title(v));
       fill($('app'), tx(el('p', { className: 'kind' }), kind), heading, ...body(v));
+      const shown = $('app').querySelector('.shown');
+      if (shown) shown.scrollTop = shown.scrollHeight; // the newest printed line in sight
     }
     paintPanel(lesson.view()); // body() may have changed the screen (watched)
 
@@ -300,18 +379,51 @@ async function start() {
     }
   }
 
+  // The old screen slides out, then the next fades in; it is drawn, and the page scrolled up, in between.
+  const slide = async () => {
+    const mine = moving = {};
+    $('app').className = 'leave';
+    await wait(SLIDE_MS);
+    if (moving !== mine) return; // Previous was pressed
+    next();
+    render();
+    $('app').className = 'appear';
+    await wait(SLIDE_MS);
+    if (moving !== mine) return;
+    moving = null;
+    $('app').className = '';
+  };
   go.onclick = () => {
     if (Date.now() < settled || go.disabled || screen.running) return;
+    if (action === next && !still.matches) return void slide();
     action();
     render();
   };
+  // During the move every press on the screen and the panel is ignored, except Previous.
+  const ignore = e => {
+    if (!moving || e.target.closest('button') === back) return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  for (const node of [$('app'), panel]) node.addEventListener('click', ignore, true);
+  // iPhones show a button held down only on pages that listen for touches.
+  document.addEventListener('touchstart', () => {}, { passive: true });
   // A held key repeats: only the first press counts.
   go.addEventListener('keydown', e => { if (e.repeat) e.preventDefault(); });
-  back.onclick = act(() => lesson.back());
+  back.onclick = act(() => {
+    moving = null;
+    $('app').className = '';
+    lesson.back();
+  });
   why.onclick = act(() => { screen.why = true; });
   show.onclick = act(() => {
     lesson.reveal();
     const { kind, status, idea } = lesson.view();
+    // The answer's output, without the run.
+    if (kind === 'build' && status === 'shown') {
+      screen.ran = { line: null, out: idea.build.output, error: '' };
+      said.textContent = ''; // the last run's output, no longer on screen
+    }
     if (kind !== 'write' || status !== 'shown') return;
     screen.area.value = typed[idea.id] = idea.write.solution;
     screen.out.textContent = ''; // the old output is not the solution's

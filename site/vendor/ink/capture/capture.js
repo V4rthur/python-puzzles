@@ -77,6 +77,14 @@ export async function capturePage(theme       , scale        , maxTextureSize   
     ignoreElements: (el) => !!el.parentElement?.closest('svg[data-ink-live]'),
     onclone: (doc) => {
       doc.documentElement.dataset.theme = theme;
+      // Local change: the copy would start every animation and transition again (a verdict's colours from grey).
+      // Zero-length, so each shows its end: a forwards-filled one keeps its last frame, others the plain style.
+      const still = doc.createElement('style');
+      still.textContent = '*, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important;'
+        + ' animation-iteration-count: 1 !important; transition: none !important; }';
+      doc.head.appendChild(still);
+      // Its text would be drawn at the top left.
+      doc.querySelectorAll('noscript').forEach((el) => el.remove());
       // The live toggle is drawn above the overlay, so leave a hole for it. `visibility`
       // (not data-html2canvas-ignore) keeps its box in the layout so the nav doesn't shift.
       doc.querySelectorAll             ('[data-ink-live]').forEach((el) => {

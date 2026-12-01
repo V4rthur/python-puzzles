@@ -73,7 +73,7 @@ export function panelState(result, message) {
   return result == null ? 'unchecked' : 'wrong';
 }
 
-const TITLES = { right: T('✓ Correct', "✓ To'g'ri"), wrong: T('✗ Not yet', "✗ Hali to'g'ri emas") };
+const TITLES = { right: T('✓ Correct', "✓ To'g'ri"), wrong: T('✗ Not quite', '✗ Hali emas') };
 
 export function panelText(item, state, message) {
   const title = TITLES[state] ?? null, n = pointsOf(item);
@@ -93,7 +93,7 @@ export function panelText(item, state, message) {
 export const indentAfter = line => line.match(/^ */)[0] + (line.trimEnd().endsWith(':') ? '    ' : '');
 
 // The keys under a code box, for characters that are slow to reach on a phone keyboard. The last one indents.
-export const CODE_KEYS = ['(', ')', '[', ']', ':', '=', '"', '_', '.', '/', '%', '    '];
+export const CODE_KEYS = ['(', ')', '[', ']', ':', '=', '+', '-', '*', '/', '%', '"', '<', '>', '!', '_', '.', '    '];
 
 // Puts text at the cursor, over any selection. False, with nothing changed, if it would pass the length limit.
 export function typeKey(field, text) {

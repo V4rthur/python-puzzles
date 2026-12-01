@@ -10,12 +10,12 @@ import { T, el, tx, tabLabel, indentAfter, makeId, startSync, tooLong, heading, 
 const UI = {
   predict: T('Output', 'Natija'), written: T('Your answer', 'Javobingiz'), code: T('Your code', 'Kodingiz'),
   check: T('Check', 'Tekshirish'), // the quiz intros name this button
-  next: T('Next', 'Keyingisi'), finish: T('See my tower', "Minoramni ko'rish"), why: T('Show me why', "Sababini ko'rsating"),
+  next: T('Next', 'Keyingisi'), finish: T('See my tower', "Minoramni ko'rish"), why: T('Why?', 'Nega?'),
   watch: T('See it run', "Qanday ishlashini ko'ring"),
   again: T('Try again', 'Qayta urinish'), more: T('Show hint', "Maslahatni ko'rsatish"),
   complete: T('Tower complete', 'Minora tayyor'), missing: T('The faint blocks are still missing.', 'Xira bloklar hali yetishmayapti.'),
   all: T('Every block is in place.', 'Hamma bloklar joyida.'), back: T('Back to lessons', 'Darslarga qaytish'),
-  lessons: T('All lessons', 'Barcha darslar'),
+  lessons: T('All lessons', 'Barcha darslar'), mend: T('Try the missing ones', 'Qolganlarini bajarish'),
   retry: T('Retry', 'Takrorlash'), result: T('See result', "Natijani ko'rish"),
   rest: T('The rest stay on your retry list.', "Qolganlari takrorlash ro'yxatida qoladi."),
   run: T('Run', 'Ishga tushirish'),
@@ -90,7 +90,8 @@ async function start() {
     const task = el('div', { className: 'task' }, tx(el('h2'), heading(q.type))), art = el('div', { className: 'art' });
     const section = el('section', { className: 'stage' }, task, art);
     if (q.prompt) task.append(tx(el('p', { className: 'prompt' }), q.prompt));
-    if (q.code) task.append(el('pre', { textContent: q.code }));
+    // The same code window as on the learn screens.
+    if (q.code) task.append(el('div', { className: 'win' }, el('div', { className: 'file', textContent: 'main.py' }), el('pre', { textContent: q.code })));
     const prose = q.type === 'written';
     // No id: the address holds #<question>, and the browser would scroll to a field with that id.
     const field = q.type === 'predict'
@@ -134,6 +135,7 @@ async function start() {
       again.hidden = more.hidden = true;
       check.hidden = false;
       if (run) run.hidden = false;
+      row.insertBefore(next, why);
       main(check);
     };
     const solved = () => { close(); main(next); };
@@ -149,6 +151,9 @@ async function start() {
       again.hidden = done;
       more.hidden = state !== 'wrong' || hints.every(h => h.open);
       main(done ? next : again);
+      // After a wrong answer Next comes last, as a quiet link: trying again and the help come first.
+      if (state === 'wrong') row.append(next);
+      else row.insertBefore(next, why);
     };
     // On a phone the sticky buttons and the screen edge can hide what just changed.
     // Text goes to the centre: before Safari 14.1 'nearest' leaves it behind the sticky buttons.
@@ -304,8 +309,12 @@ async function start() {
     const art = tower(quiz, done);
     const title = tx(el('h2'), all ? UI.complete : T(`${done.size} of ${scored.length} blocks`, `${scored.length} blokdan ${done.size} tasi`));
     const score = tx(el('p'), T(`Best score: ${best} of ${max}`, `Eng yaxshi natija: ${max} balldan ${best}`));
-    if (!finished) return fill(finish, art, title, tx(el('p'), all ? UI.all : UI.missing), score, button(UI.back, './', 'go'));
-    const lessons = button(UI.lessons, './', 'go'), choices = el('div', { className: 'choices' }, lessons);
+    // With blocks still missing, going to the first of them is the main thing to do.
+    const mend = all ? [] : [tx(el('button', { type: 'button', className: 'go' }), UI.mend)];
+    if (!all) mend[0].onclick = () => { location.hash = scored.find(x => !done.has(x.q.id)).q.id; };
+    if (!finished) return fill(finish, art, title, tx(el('p'), all ? UI.all : UI.missing), score,
+      el('div', { className: 'choices' }, ...mend, button(UI.back, './', all ? 'go' : '')));
+    const lessons = button(UI.lessons, './', all ? 'go' : ''), choices = el('div', { className: 'choices' }, ...mend, lessons);
     fill(finish, art, title, score, choices);
     // The rest needs every quiz file. It is added around these nodes, so a focused button keeps the focus.
     const quizzes = await loadQuizzes();
@@ -315,7 +324,9 @@ async function start() {
     const row = continueTarget(rows, load)?.row;
     if (!row) return;
     lessons.className = '';
-    choices.prepend(button(T(`Next lesson: ${row.title.en}`, `Keyingi dars: ${row.title.uz}`), `lesson.html?q=${row.quiz}`, 'go'));
+    const onward = button(T(`Next lesson: ${row.title.en}`, `Keyingi dars: ${row.title.uz}`), `lesson.html?q=${row.quiz}`, all ? 'go' : '');
+    if (all) choices.prepend(onward);
+    else choices.insertBefore(onward, lessons);
   };
 
   const retryResult = async () => {

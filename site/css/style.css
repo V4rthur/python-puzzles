@@ -210,6 +210,8 @@ th, td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--rule); text-ali
 thead th { font-weight: 600; }
 th .flag { display: block; color: var(--ink-2); font-size: 13px; }
 td button { padding: 4px 10px; }
+/* Deleting a student stands apart from the buttons used every day. */
+td.actions button.danger { margin-left: 24px; }
 .answer { margin-top: 24px; }
 blockquote { margin: 8px 0; padding: 12px 14px; border-radius: 6px; background: var(--surface); white-space: pre-wrap; }
 .marking { max-width: none; margin-bottom: 8px; }
@@ -282,7 +284,10 @@ html.theme-fade, html.theme-fade * { transition: background-color .45s ease, bor
 @media (max-width: 899px) and (min-height: 500px) {
   .stage .panel .row button { flex: 1 1 30%; }
   .stage .panel .row button.go { flex-basis: 100%; order: -1; }
+  .stage .panel.wrong .row button.next:not(.go) { flex: none; }
 }
+/* Skipping a wrong answer stays possible without competing with the buttons. */
+.stage .panel.wrong .row button.next:not(.go) { background: none; text-decoration: underline; }
 
 /* Learn page (learn.js): one screen at a time, the panel stuck to the bottom of the screen. */
 body.learn { display: flex; flex-direction: column; min-height: 100vh; max-width: 620px; padding-bottom: 0; }
@@ -310,6 +315,7 @@ body.learn { display: flex; flex-direction: column; min-height: 100vh; max-width
 /* Build: the output bar above the code opens into a panel on Check. */
 .runbox { margin: 0 0 12px; border-radius: 14px; }
 .runbox .win { margin: 0; }
+.stage .win { margin-top: 12px; }
 .runbox.glow { box-shadow: 0 0 18px 4px var(--glow); }
 .runbox.glow.fresh { animation: halo 1.1s ease-out; }
 @keyframes halo { from { box-shadow: 0 0 0 0 var(--glow); } 60% { box-shadow: 0 0 36px 12px var(--glow); } to { box-shadow: 0 0 18px 4px var(--glow); } }

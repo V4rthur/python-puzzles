@@ -129,8 +129,8 @@ function showDashboard() {
     });
   };
 
-  const parts = [el('p', {}, button('Sign out', () => signOut())), el('h2', { textContent: 'Groups' }), form];
-  if (!group) return clear(app).append(...parts, el('p', { textContent: 'No groups yet.' }));
+  const parts = [el('p', {}, button('Sign out', () => signOut()))];
+  if (!group) return clear(app).append(...parts, el('h2', { textContent: 'Groups' }), form, el('p', { textContent: 'No groups yet.' }));
 
   const current = groups.find(g => g.code === group);
   const picker = (label, id, options, value, onChange) => {
@@ -145,6 +145,10 @@ function showDashboard() {
       value => { group = value; showDashboard(); document.getElementById('group').focus(); run(null, loadReport); }),
     el('p', { textContent: current.open ? 'Open: students can sign in and send answers.'
       : 'Closed: new sign-ins and answers are refused.' }),
+  );
+  // Results are the daily job, so they come first; managing the group follows.
+  const manage = [
+    el('h2', { textContent: 'Group settings' }),
     el('p', { className: 'actions' },
       button(current.open ? 'Close group' : 'Open group', async () => {
         await rest(`groups?${where({ code: group })}`, { method: 'PATCH', body: { open: !current.open } }, token);
@@ -159,6 +163,9 @@ function showDashboard() {
         say(`Group ${gone} deleted.`, false);
       }, { className: 'danger' })),
     studentCodes(group),
+    form,
+  ];
+  parts.push(
     el('h2', { textContent: 'Results' }),
     el('p', { className: 'actions tabs' }, ...[['class', 'Class overview'], ['lesson', 'One lesson']].map(([id, text]) => {
       const node = button(text, async () => { tab = id; openKey = null; showDashboard(); await loadReport(); });
@@ -170,7 +177,7 @@ function showDashboard() {
     el('p', { className: 'actions' }, button('Refresh', loadGroups), button('Download CSV (this group, all lessons)', downloadCSV)),
     el('p', { className: 'note', textContent: 'If Excel shows one column: Data > From Text/CSV, delimiter comma.' }),
     el('div', { id: 'report' }));
-  clear(app).append(...parts);
+  clear(app).append(...parts, ...manage);
 }
 
 async function loadReport() {

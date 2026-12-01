@@ -25,25 +25,27 @@ const range = n => Array.from({ length: n }, (_, i) => i);
 // Shapes in a cover rise one after another while a green edge light travels with them.
 const wave = (node, i) => S('g', { class: 'wave', style: `--d:${(i * .18 - 3.6).toFixed(2)}s` }, node);
 // A square block with a character on top; strings are rows of them.
-const tile = (char, x, y) => {
-  const node = S('g', {}, S('g', {}, move(box(24, 24, 16), -12, -12, 0)), label(0, -11, char));
+const tile = (char, x, y, size = 24) => {
+  const node = S('g', {}, S('g', {}, move(box(size, size, 16), -size / 2, -size / 2, 0)), label(0, -11, char));
   node.style.transform = `translate(${x}px, ${y}px)`;
   return node;
 };
 const place = (node, x, y) => { node.style.transform = `translate(${x}px, ${y}px)`; };
-const word = (text, y, left = 40, gap = 46) => [...text].map((char, i) => tile(char, left + i * gap, y));
+const word = (text, y, left = 40, gap = 46, size) => [...text].map((char, i) => tile(char, left + i * gap, y, size));
 // The items a loop walks over, for "See it run". `current` lifts and earlier ones fade; -1 leaves them plain.
-// Long labels (15px Consolas, about 8.5px a character) push the tiles apart so they never touch.
+// Long labels (15px Consolas, about 8.5px a character) get wider cubes, set far enough apart never to touch.
+// A cube is drawn about 1.73 times its size wide.
 export function itemRow(values) {
-  const gap = Math.max(46, Math.max(...values.map(v => v.length)) * 8.5 + 8);
-  const tiles = word(values, 0, 0, gap), middle = (values.length - 1) * gap / 2, width = Math.max(260, values.length * gap + 20);
+  const words = Math.max(...values.map(v => v.length)) * 8.5;
+  const size = Math.max(24, Math.ceil((words + 4) / 1.732)), gap = size > 24 ? size * 1.732 + 8 : 46;
+  const tiles = word(values, 0, 0, gap, size), middle = (values.length - 1) * gap / 2, width = Math.max(260, values.length * gap + 20);
   const set = (current, finished) => tiles.forEach((node, i) => {
     const now = !finished && i === current;
     node.classList.toggle('lit', now);
     node.classList.toggle('ghost', finished ? i <= current : i < current);
     place(node, i * gap, now ? -14 : 0);
   });
-  return { svg: canvas(`${middle - width / 2} -48 ${width} 80`, ...tiles), set };
+  return { svg: canvas(`${middle - width / 2} ${-size / 2 - 36} ${width} ${size + 56}`, ...tiles), set };
 }
 // Boxes [x, y, z, w, d, h], rising in turn. The frame is worked out from them, so every cover sits in its middle.
 // All frames are at least 240 by 190, which keeps small covers at one scale.

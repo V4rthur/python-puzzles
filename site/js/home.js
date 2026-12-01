@@ -218,8 +218,10 @@ function lessonList(student, loaded, heading) {
   // Puzzles that are ready are stops on the path; the rest wait in a short list. Both keep the teaching order.
   const ready = rows.filter(r => r.quiz), offset = i => OFFSETS[i % OFFSETS.length];
   const path = el('ol', { className: 'path' }, ...ready.map((row, i) => {
-    const info = el('span', { className: 'info' }, tx(el('span'), STATES[row.state]));
-    if (row.max != null) info.append(tx(el('span', { className: 'best' }), T(`Best ${row.best}/${row.max}`, `Eng yaxshi: ${row.best}/${row.max}`)));
+    // A lesson not begun says nothing: 24 rows of "Not started, Best 0/9" would bury the next step.
+    const info = el('span', { className: 'info' });
+    if (row.state !== 'new') info.append(tx(el('span'), STATES[row.state]));
+    if (row.state !== 'new' && row.max != null) info.append(tx(el('span', { className: 'best' }), T(`Best ${row.best}/${row.max}`, `Eng yaxshi: ${row.best}/${row.max}`)));
     // A finished stop's drawing turns green and gets a tick; its "Done" text tells screen readers.
     const art = [cover(row.quiz)];
     if (row.state === 'done') {
@@ -258,11 +260,11 @@ function lessonList(student, loaded, heading) {
     T(`Retry ${misses.length} missed`, `Xatolarni takrorlash (${misses.length})`));
   retry.onclick = () => { if (saveRun(misses)) location.href = retryUrl(misses[0]); };
   return el('div', {},
-    el('p', { className: 'who' }, el('strong', { textContent: student.name }), ` · ${student.code} `, ...mine, out), ...again,
+    el('p', { className: 'who' }, el('strong', { textContent: student.name }), ` · ${student.code} `, ...mine, out),
     el('div', { className: 'cols' },
       el('div', {}, heading, ...(next ? [next] : []),
         tx(el('p', { className: 'progress' }), towersBuilt(done, total)),
-        bar, ...(misses.length ? [retry] : [])),
+        bar, ...(misses.length ? [retry] : []), ...again),
       el('div', {}, path, ...(soon.childElementCount ? [tx(el('h2'), T('Coming soon', 'Tez orada')), soon] : []))));
 }
 

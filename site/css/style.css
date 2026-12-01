@@ -338,6 +338,21 @@ body.learn { display: flex; flex-direction: column; min-height: 100vh; max-width
 .win .ln.at::before { content: "\25B6\FE0E"; position: absolute; left: 12px; color: var(--go); font-size: 12px; }
 .win .ln.at.step::before { animation: arrive .28s ease-out; }
 @keyframes arrive { from { transform: translateY(-10px); opacity: 0; } }
+/* Order: numbered places in the code window and the lines still to place under it. */
+.win.order { padding-bottom: 0; }
+.win.order .file { margin-bottom: 0; }
+.oslot { display: flex; width: 100%; min-height: 40px; align-items: center; margin: 0; padding: 0 12px; border: 0; border-radius: 0; background: none; color: var(--ink); font: 15px/1.4 var(--code); text-align: left; white-space: pre; box-shadow: none; }
+.oslot + .oslot, .win.order .file + .oslot { border-top: 1px solid var(--field); }
+.oslot b { flex: none; width: 28px; color: var(--ink-2); font-weight: 400; }
+.oslot.empty { cursor: default; }
+.oslot.cur { background: var(--surface-2); }
+.oslot.wrong { background: var(--no-wash); }
+.oslot:disabled { opacity: 1; }
+.pieces { display: flex; flex-direction: column; margin: 16px 0 8px; }
+/* On a small phone the lines to place must show under the window, above the bottom panel. */
+@media (max-width: 480px) { .oslot { min-height: 34px; font-size: 14px; } .pieces { margin-top: 12px; } .pieces button { padding: 8px 12px; } }
+.pieces button { margin: 0 0 8px; padding: 10px 14px; text-align: left; white-space: pre; font: 14px/1.4 var(--code); font-variant-ligatures: none; box-shadow: 0 3px 0 var(--line); }
+.pieces button:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
 /* Build: the output bar above the code opens into a panel on Check. */
 .runbox { margin: 0 0 12px; border-radius: 14px; }
 .runbox .win { margin: 0; }

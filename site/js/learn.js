@@ -11,7 +11,7 @@ import { T, el, tx, fill, indentAfter, CODE_KEYS, typeKey } from './ui.js';
 
 const UI = {
   guess: T('Guess', 'Taxmin qiling'), watch: T('Watch', 'Kuzating'), learn: T('Learn', "O'rganing"),
-  tap: T('Tap', 'Tanlang'), build: T('Build', "Yig'ing"), write: T('Write', 'Yozing'), done: T('Done', 'Tayyor'),
+  tap: T('Tap', 'Tanlang'), build: T('Build', "Yig'ing"), order: T('Order', 'Tartiblang'), write: T('Write', 'Yozing'), done: T('Done', 'Tayyor'),
   guessTitle: T('What do you think this prints?', 'Sizningcha, bu nimani chiqaradi?'),
   watchTitle: T('Step through it.', "Qadamma-qadam ko'ring."),
   learnTitle: T('What happened', "Nima bo'ldi"),
@@ -20,6 +20,8 @@ const UI = {
   guessRight: T('Your guess was right.', "Taxminingiz to'g'ri chiqdi."),
   guessOther: T('Your guess was different. Now you know why.', 'Taxminingiz boshqacha edi. Endi sababini bilasiz.'),
   pieces: T('Tap a piece to place it. Tap a box to empty it.', "Joylash uchun bo'lakni bosing. Bo'shatish uchun katakni bosing."),
+  orderPieces: T('Tap a line to put it in the next place. Tap a placed line to take it back.', "Qatorni keyingi joyga qo'yish uchun bosing. Qo'yilgan qatorni qaytarish uchun uni bosing."),
+  inOrder: T('Answer: the lines are in order now', 'Javob: qatorlar endi tartibda'),
   noRun: T('This run cannot be shown here. Press Continue.', "Bu ishlashni bu yerda ko'rsatib bo'lmaydi. Davom etish tugmasini bosing."),
   code: T('Your code', 'Kodingiz'), output: T('Output', 'Natija'),
   running: T('Running… Python takes a few seconds to load the first time.', 'Ishlamoqda… Birinchi marta Python yuklanishi bir necha soniya oladi.'),
@@ -60,10 +62,13 @@ function isMe() {
 async function start() {
   // Every build filling's recorded run; without it Check judges at once.
   const runsLoad = import(`../learn/runs-${id}.js`).then(m => m.default, () => null);
+  // Every ordering's recorded runs; without them only the intended order is right.
+  const ordersLoad = import(`../learn/orders-${id}.js`).then(m => m.default, () => ({}));
   let data;
   try { data = (await import(`../learn/${id}.js`)).default; } catch { return void tx($('app'), UI.noLoad); }
-  const lesson = createLesson(data, loadLearn(id)), runner = createRunner();
-  const runs = await runsLoad;
+  const runs = await runsLoad, orders = await ordersLoad;
+  const lesson = createLesson(data, loadLearn(id), orders), runner = createRunner();
+  const starts = new Set(lesson.starts);
   const traces = TRACES[`learn/${id}`] || {}, no = LESSONS.find(l => l.quiz === id).no;
   document.title = data.title.en;
   $('who').textContent = `${student.name} · ${student.code}`;
@@ -81,7 +86,7 @@ async function start() {
   document.body.append(panel, said);
 
   const total = lesson.view().total;
-  const segments = Array.from({ length: total }, (_, i) => el('i', { className: i && i % 6 === 0 ? 'gap' : '' }));
+  const segments = Array.from({ length: total }, (_, i) => el('i', { className: i && starts.has(i) ? 'gap' : '' }));
   $('bar').append(...segments);
 
   const typed = {}; // each write screen's code, kept only while the page is open
@@ -175,6 +180,35 @@ async function start() {
         };
         return piece;
       }), over), note(UI.pieces)];
+  };
+
+  // Lines of code to put in order: numbered places in a code window, and the lines still to place below it.
+  const order = (v, idea) => {
+    const locked = v.status === 'right' || v.status === 'shown', lines = idea.order.lines, cur = v.slots.indexOf(null);
+    const rows = v.slots.map((line, i) => {
+      const wrong = v.status === 'wrong' && line !== null && line !== i;
+      const box = el('button', { type: 'button', className: `oslot${line === null ? ' empty' : ''}${wrong ? ' wrong' : ''}${i === cur ? ' cur' : ''}`, disabled: locked || line === null },
+        el('b', { textContent: String(i + 1) }), // one item, or the flex row drops the spaces between the coloured words
+        ...(line === null ? [] : [el('span', {}, ...colored(lines[line]))]));
+      box.setAttribute('aria-label', `Line ${i + 1} / ${i + 1}-qator: ${line === null ? "empty / bo'sh" : lines[line].trim()}${wrong ? ' ✗' : ''}`);
+      box.dataset.f = `o${i}`;
+      box.onclick = act(() => lesson.empty(i));
+      return box;
+    });
+    const pieces = idea.order.shuffle.filter(line => !v.slots.includes(line)).map((line, j) => {
+      const piece = el('button', { type: 'button', disabled: locked || cur < 0 }, ...colored(lines[line]));
+      piece.dataset.f = `q${j}`;
+      piece.onclick = act(() => lesson.place(line));
+      return piece;
+    });
+    return [el('div', { className: 'win order' }, el('div', { className: 'file', textContent: 'main.py' }), ...rows),
+      el('div', { className: 'pieces' }, ...pieces), note(UI.orderPieces)];
+  };
+  // "Lines 2 and 3 are in the wrong place", from the places that do not hold their intended line.
+  const wrongPlaces = slots => {
+    const n = slots.flatMap((line, i) => line === i ? [] : [i + 1]);
+    return n.length === 1 ? T(`Line ${n[0]} is in the wrong place`, `${n[0]}-qator noto'g'ri joyda`)
+      : T(`Lines ${n.slice(0, -1).join(', ')} and ${n[n.length - 1]} are in the wrong place`, `${n.join(', ')}-qatorlar noto'g'ri joyda`);
   };
 
   const check = () => {
@@ -290,10 +324,11 @@ async function start() {
       ...(v.guessed === null ? [] : [note(v.guessed ? UI.guessRight : UI.guessOther)])];
     if (kind === 'tap') return [shownCode(idea.tap.code), ...cards(v, UI.pickAnswer, false, idea.tap.choices)];
     if (kind === 'build') return build(v, idea);
+    if (kind === 'order') return order(v, idea);
     return write(idea);
   };
   const title = v => v.done ? data.title : { guess: UI.guessTitle, watch: UI.watchTitle, learn: UI.learnTitle,
-    tap: v.idea.tap.question, build: v.idea.build.prompt, write: v.idea.write.prompt }[v.kind];
+    tap: v.idea.tap.question, build: v.idea.build.prompt, order: v.idea.order?.prompt, write: v.idea.write.prompt }[v.kind];
 
   // The main button's text and action, and whether it can be pressed.
   const mainButton = v => {
@@ -319,7 +354,7 @@ async function start() {
     const key = `${v.token} ${label.en} ${can}`; // turning on counts as a change: Continue after the last Step
     if (key !== goKey) { goKey = key; settled = Date.now() + SETTLE_MS; }
 
-    const judged = v.kind === 'tap' || v.kind === 'build' || v.kind === 'write';
+    const judged = v.kind === 'tap' || v.kind === 'build' || v.kind === 'order' || v.kind === 'write';
     const result = judged && (v.status === 'right' || v.status === 'wrong') ? v.status : null;
     if (!result) screen.why = false; // a new pick or an emptied box reopens the screen: the next verdict starts closed
     const explained = judged && (v.status === 'shown' || (result && screen.why));
@@ -327,11 +362,16 @@ async function start() {
     panel.className = `panel ${result || ''}${result || (judged && v.status === 'shown') ? ' rise' : ''}`;
     // A revealed choice or box is marked by colour, so the answer is also said in words.
     let verdict = result && UI[result];
-    if (v.status === 'shown' && v.kind !== 'write') {
+    if (v.status === 'shown' && v.kind === 'order') verdict = UI.inOrder;
+    else if (v.status === 'shown' && v.kind !== 'write') {
       const answer = v.kind === 'tap' ? 'ABC'[v.idea.tap.answer] : v.idea.build.answer.join(' · ');
       verdict = T(`Answer: ${answer}`, `Javob: ${answer}`);
     }
-    fill(fb, ...(verdict ? [tx(el('strong'), verdict)] : []), ...(explained ? [tx(el('span'), v.idea[v.kind].why)] : []));
+    // After a wrong order the places to look at are named in words; the reason follows when it is asked for.
+    const places = result === 'wrong' && v.kind === 'order' ? wrongPlaces(v.slots) : null;
+    const reason = explained ? v.idea[v.kind].why : null;
+    const text = places && reason ? T(`${places.en}\n${reason.en}`, `${places.uz}\n${reason.uz}`) : places || reason;
+    fill(fb, ...(verdict ? [tx(el('strong'), verdict)] : []), ...(text ? [tx(el('span'), text)] : []));
     why.hidden = !result || screen.why;
     show.hidden = !judged || v.wrong < 2 || v.status === 'right' || v.status === 'shown' || Boolean(screen.running);
     skip.hidden = !(v.kind === 'write' && screen.noPython && !v.canNext);
@@ -351,15 +391,15 @@ async function start() {
       screen = {};
       said.textContent = '';
     }
-    segments.forEach((s, i) => { s.className = `${i && i % 6 === 0 ? 'gap ' : ''}${i < v.index ? 'on' : i === v.index ? 'now' : ''}`; });
-    const n = Math.floor(v.index / 6) + 1, named = v.kind && v.kind !== 'guess';
+    segments.forEach((s, i) => { s.className = `${i && starts.has(i) ? 'gap ' : ''}${i < v.index ? 'on' : i === v.index ? 'now' : ''}`; });
+    const n = v.n, named = v.kind && v.kind !== 'guess';
     tx($('crumb'), v.done ? T(`Lesson ${no}: ${data.title.en}`, `${no}-dars: ${data.title.uz}`)
       : T(`Lesson ${no}: ${data.title.en} · Idea ${n}${named ? `: ${v.idea.title.en}` : ''}`,
         `${no}-dars: ${data.title.uz} · ${n}-g'oya${named ? `: ${v.idea.title.uz}` : ''}`));
     // The write and watch screens are drawn once: drawing again would take the focus from the code box or the Step button.
     let heading = $('app').querySelector('h1');
-    if (entered || v.kind === 'guess' || v.kind === 'tap' || v.kind === 'build') {
-      const kind = v.done ? UI.done : T(`${v.index % 6 + 1} · ${UI[v.kind].en}`, `${v.index % 6 + 1} · ${UI[v.kind].uz}`);
+    if (entered || v.kind === 'guess' || v.kind === 'tap' || v.kind === 'build' || v.kind === 'order') {
+      const kind = v.done ? UI.done : T(`${v.part} · ${UI[v.kind].en}`, `${v.part} · ${UI[v.kind].uz}`);
       heading = tx(el('h1', { tabIndex: -1 }), title(v));
       fill($('app'), tx(el('p', { className: 'kind' }), kind), heading, ...body(v));
       const shown = $('app').querySelector('.shown');

@@ -3,7 +3,7 @@ import { signIn, rest, fetchAll } from './api.js';
 import { hardest, nameKey } from './core.js';
 import { LESSONS } from './lessons.js';
 import { el, configured } from './ui.js';
-import { cleanCode, where, students, studentRow, markItems, markRows, csvText, createDrafts, overview, noStudents, newCode } from './report.js';
+import { cleanCode, where, students, studentRow, markItems, markRows, csvText, createDrafts, overview, noStudents, newCode, questionName, nextToMark } from './report.js';
 import { showCode } from './store.js';
 
 const KEY = 'pz:teacher-token';
@@ -249,7 +249,7 @@ function showOverview(box, { students: list, toMark, reteach }) {
     const lesson = lessons[r.lesson], part = lesson.quiz.parts.find(p => p.id === r.part);
     const q = part.items.find(i => i.id === r.qid);
     const item = el('li', {}, el('strong', { textContent: `${r.pct}%` }),
-      ` ${lesson.label} · ${part.title.en.split(':')[0]}, ${r.qid} (${r.wrong} of ${r.n} missed)`);
+      ` ${lesson.label} · ${questionName(lesson.quiz, r.qid)} (${r.wrong} of ${r.n} missed)`);
     if (q.prompt) item.append(el('p', { className: 'prompt', textContent: q.prompt.en }));
     if (q.code) item.append(el('pre', { textContent: q.code }));
     item.append(el('details', {}, el('summary', { textContent: 'See who' }),
@@ -280,7 +280,7 @@ function showReport(box, quiz, subs, marks) {
   box.append(el('p', { className: 'counts', textContent:
     `Started: ${list.length} · Finished: ${count(r => r.finished)} · Students to mark: ${count(r => r.toMark)} · Submissions: ${subs.length}` }));
 
-  const items = quiz.parts.flatMap(p => p.items.map(q => ({ ...q, title: p.title.en.split(':')[0] })));
+  const items = quiz.parts.flatMap(p => p.items);
   const hard = hardest(quiz, subs);
   box.append(el('h3', { textContent: 'Hardest questions' }),
     el('p', { className: 'note', textContent: 'Share of students without full points on their first checked try.' }),
@@ -289,10 +289,17 @@ function showReport(box, quiz, subs, marks) {
       const detail = el('details', {}, el('summary', { textContent: 'Show question' }));
       if (q.prompt) detail.append(el('p', { className: 'prompt', textContent: q.prompt.en }));
       if (q.code) detail.append(el('pre', { textContent: q.code }));
-      return el('li', {}, el('strong', { textContent: `${h.pct}%` }), ` (${h.wrong} of ${h.n}) ${q.title}, ${h.qid}`, detail);
+      return el('li', {}, el('strong', { textContent: `${h.pct}%` }), ` (${h.wrong} of ${h.n}) ${questionName(quiz, h.qid)}`, detail);
     })) : el('p', { textContent: 'No checked answers yet.' }));
 
   const panel = el('div', { id: 'panel' });
+  const openStudent = student => {
+    openKey = student.key;
+    showPanel(panel, quiz, student, marks, nextToMark(list, student.key), openStudent);
+    const title = panel.querySelector('h3');
+    title.scrollIntoView();
+    title.focus();
+  };
   const score = (value, max) => `${value ?? '–'}/${max}`;
   const rows = list.map(student => {
     const r = student.row;
@@ -304,11 +311,7 @@ function showReport(box, quiz, subs, marks) {
       el('td', { textContent: score(r.written, r.writtenMax) }),
       el('td', { textContent: r.finished ? 'Yes' : 'No' }),
       el('td', { className: 'actions' },
-        button(r.remark ? 'Re-mark' : r.toMark ? 'Mark' : 'View', () => {
-          openKey = student.key;
-          showPanel(panel, quiz, student, marks);
-          panel.querySelector('h3').focus();
-        }),
+        button(r.remark ? 'Re-mark' : r.toMark ? 'Mark' : 'View', () => openStudent(student)),
         button('Code', () => tellCode(student)),
         button('Reset code', () => resetCode(code, student)),
         button('Delete', () => deleteStudent(student), { className: 'danger' })));
@@ -320,17 +323,17 @@ function showReport(box, quiz, subs, marks) {
       el('tbody', {}, ...rows))),
     panel);
   const open = list.find(s => s.key === openKey);
-  if (open) showPanel(panel, quiz, open, marks);
+  if (open) showPanel(panel, quiz, open, marks, nextToMark(list, open.key), openStudent);
 }
 
-function showPanel(panel, quiz, student, marks) {
+function showPanel(panel, quiz, student, marks, next, openStudent) {
   const code = group;
   const items = markItems(quiz, student.subs, marks.filter(m => m.name_key === student.key));
   const inputs = {};
   const blocks = items.map(item => {
     const { q, max, answer, state } = item;
     const block = el('div', { className: 'answer' },
-      el('h4', { textContent: max ? `Written question ${q.id}` : 'Reflection (no points)' }),
+      el('h4', { textContent: max ? questionName(quiz, q.id) : 'Reflection (no points)' }),
       el('p', { className: 'prompt', textContent: q.prompt.en }));
     if (q.code) block.append(el('pre', { textContent: q.code }));
     block.append(answer === null ? el('p', { className: 'note', textContent: 'No answer yet.' })
@@ -343,7 +346,7 @@ function showPanel(panel, quiz, student, marks) {
     const input = inputs[q.id] = el('input', { type: 'number', min: '0', max: String(max), step: 'any',
       value: drafts.get(id, answer) ?? stored });
     input.oninput = () => drafts.type(id, answer, input.value, stored);
-    block.append(el('label', {}, `Points for ${q.id} (0 to ${max})`, inputs[q.id]));
+    block.append(el('label', {}, `Points (0 to ${max})`, inputs[q.id]));
     return block;
   });
 
@@ -370,7 +373,9 @@ function showPanel(panel, quiz, student, marks) {
     });
   };
   const title = el('h3', { textContent: `Answers: ${student.name}`, tabIndex: -1 });
-  clear(panel).append(title, form, button('Close', () => { openKey = null; clear(panel); }));
+  clear(panel).append(title, form, el('p', { className: 'actions' },
+    ...(next ? [button(`Next to mark: ${next.name}`, () => openStudent(next))] : []),
+    button('Close', () => { openKey = null; clear(panel); })));
 }
 
 const codeRow = (code, student) => `students?${where({ group_code: code, name_key: student.key })}`;

@@ -245,6 +245,8 @@ async function start() {
       reveal(hint);
     };
     task.append(box, ...hints);
+    // On a phone the lesson note goes under the answer box, which it would push behind the buttons.
+    if (!index && innerWidth < 900) box.before(intro);
 
     check.onclick = async () => {
       if (!isMe()) return;

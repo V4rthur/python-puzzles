@@ -45,6 +45,18 @@ export function students(subs) {
 
 const writtenItems = quiz => quiz.parts.flatMap(p => p.items).filter(q => q.type === 'written');
 
+// "Level 2, question 1": what the teacher sees instead of the question's id.
+export function questionName(quiz, qid) {
+  const part = quiz.parts.find(p => p.items.some(q => q.id === qid));
+  return `${part.title.en.split(':')[0]}, question ${part.items.findIndex(q => q.id === qid) + 1}`;
+}
+
+// The next student after `key` in the list, wrapping round, who has something to mark.
+export function nextToMark(list, key) {
+  const at = list.findIndex(s => s.key === key);
+  return [...list.slice(at + 1), ...list.slice(0, at + 1)].find(s => s.key !== key && s.row.toMark) ?? null;
+}
+
 // `student` is an entry from students(), with submissions for this quiz only.
 export function studentRow(quiz, student, marks) {
   const own = marks.filter(m => m.name_key === student.key && m.quiz === quiz.id);

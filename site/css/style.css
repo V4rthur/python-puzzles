@@ -1,8 +1,8 @@
 /* Hex only: the theme animation's snapshot library cannot read oklch(). */
 :root { --paper: #f5f7fc; --surface: #e9edf7; --surface-2: #dce2f0; --rule: #cbd3e6; --ink: #131a2b; --ink-2: #4f5972; --field: #ffffff;
-  --line: #46506b; --top: #ffffff; --side: #dfe5f3; --go: #11794a; --go-ink: #ffffff; --go-top: #bfead2; --go-side: #8fd3b0; --go-lip: #0b5c36; --bad: #b3261e; --bad-ink: #ffffff; --ok-wash: #e3f5ec; --no-wash: #fbe9e7; --glow: #11794a55; color-scheme: light; }
+  --line: #46506b; --top: #ffffff; --side: #dfe5f3; --go: #11794a; --go-ink: #ffffff; --go-top: #bfead2; --go-side: #8fd3b0; --go-lip: #0b5c36; --bad: #b3261e; --bad-ink: #ffffff; --ok-wash: #e3f5ec; --no-wash: #fbe9e7; --gold: #8a5a00; --gold-ink: #ffffff; --glow: #11794a55; color-scheme: light; }
 :root[data-theme="dark"] { --paper: #0d1220; --surface: #151c2e; --surface-2: #1f2840; --rule: #2a3452; --ink: #e8ecf5; --ink-2: #96a0ba; --field: #151c2e;
-  --line: #7e8aa8; --top: #212b47; --side: #161e33; --go: #7ee2a8; --go-ink: #06130c; --go-top: #24604a; --go-side: #173f33; --go-lip: #3f9e6c; --bad: #ff8f84; --bad-ink: #2a0b08; --ok-wash: #12302a; --no-wash: #2a1c27; --glow: #7ee2a855; color-scheme: dark; }
+  --line: #7e8aa8; --top: #212b47; --side: #161e33; --go: #7ee2a8; --go-ink: #06130c; --go-top: #24604a; --go-side: #173f33; --go-lip: #3f9e6c; --bad: #ff8f84; --bad-ink: #2a0b08; --ok-wash: #12302a; --no-wash: #2a1c27; --gold: #f9e2af; --gold-ink: #2a1c02; --glow: #7ee2a855; color-scheme: dark; }
 /* One variable file holds every weight. Licence: fonts/OFL.txt. */
 @font-face { font-family: Figtree; font-weight: 300 900; font-display: swap; src: url("../fonts/Figtree.ttf") format("truetype"); }
 /* Code. Licence: fonts/OFL-JetBrainsMono.txt. */
@@ -74,6 +74,12 @@ progress::-moz-progress-bar { background: var(--go); }
 .steps button.done::before { background: var(--go); }
 .steps button[aria-current]::before { height: 18px; }
 .steps button[aria-current]:not(.done)::before { background: var(--ink-2); }
+/* Three or more first-try answers in a row: those pills turn gold and the result says how many. */
+.steps button.run::before { background: var(--gold); animation: gleam .7s ease-out; }
+@keyframes gleam { 50% { transform: scaleY(1.7); } }
+.in-row { display: inline-block; margin-left: 8px; padding: 0 10px; border-radius: 999px; background: var(--gold); color: var(--gold-ink); font-size: 13px; font-weight: 500; line-height: 22px; vertical-align: 2px; animation: lift .7s ease-out; }
+@keyframes lift { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .steps button.run::before, .in-row { animation: none; } }
 .crumb { margin: 0 0 4px; color: var(--ink-2); font-size: 14px; font-weight: 400; line-height: 1.4; letter-spacing: 0; }
 /* Code keys: touch screens only, six to a row. */
 .keys { display: none; }
@@ -94,8 +100,9 @@ progress::-moz-progress-bar { background: var(--go); }
 .row { display: flex; flex-wrap: wrap; margin-top: 8px; }
 .row button { margin: 0 8px 8px 0; }
 .panel .fb:empty { margin: 0; }
-/* Several lines of explanation read better unbolded. */
-.panel.explains .fb > span { font-weight: 400; }
+/* Only the title of a result is heavy; the lines under it are plain. */
+.panel .fb > span { font-weight: 400; }
+.stage .panel strong { font-weight: 600; }
 /* A phone scrollbar lies over the last letters of a full line. */
 .panel.explains .fb { padding-right: 8px; }
 .panel strong { display: block; font-size: 1.15rem; }

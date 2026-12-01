@@ -1,5 +1,5 @@
 import { LESSONS, loadQuizzes } from './lessons.js';
-import { isFilled, pointsOf, levelState, summarize, autoMax, earned } from './core.js';
+import { isFilled, pointsOf, levelState, summarize, autoMax, earned, nextRun } from './core.js';
 import { tower, EXPLAIN } from './figures.js';
 import { createRunner, checkPart, runCode } from './checker.js';
 import { TRACES } from './traces.js';
@@ -57,6 +57,10 @@ async function start() {
   const runner = createRunner(), saved = load(id).answers, checks = [];
   // A lesson that names its ideas explains each result in the panel.
   const tagged = quiz.parts.some(p => p.items.some(q => q.concepts));
+  // First-try answers right in a row, for as long as the page is open. `sent` also covers a browser that cannot save.
+  const sent = [];
+  let streak = [];
+  const CHEER = 3;
   const keep = change => {
     const data = load(id);
     change(data);
@@ -143,12 +147,13 @@ async function start() {
       main(check);
     };
     const solved = () => { close(); main(next); };
-    const openResult = (state, message) => {
+    const openResult = (state, message, cheer) => {
       const { title, body } = panelText(q, state, message, tagged);
       const done = state === 'right' || state === 'saved';
       box.className = `panel ${state}${tagged ? ' explains' : ''}`;
       feedback.textContent = '';
       if (title) feedback.append(tx(el('strong', { className: done ? 'ok' : 'no' }), title));
+      if (title && cheer) feedback.lastChild.append(tx(el('span', { className: 'in-row' }), T(`${cheer} in a row`, `Ketma-ket ${cheer} ta`)));
       if (body) feedback.append(tx(el('span'), body));
       check.hidden = true;
       if (run) run.hidden = true;
@@ -262,18 +267,23 @@ async function start() {
       tx(feedback, UI.checking);
       try {
         const { results, messages } = await checkPart({ items: [q] }, { [q.id]: answer }, runner, IDEAS);
-        const state = levelState(load(id).subs, part.id, part.items.map(i => i.id), q.id, answer, results[q.id]);
+        const before = load(id).subs;
+        const state = levelState(before, part.id, part.items.map(i => i.id), q.id, answer, results[q.id]);
         if (tooLong(state.answers)) return void tx(feedback, UI.tooLong);
         const sub = { id: makeId(), group_code: student.code, name: student.name, quiz: quiz.id, part: part.id, ...state, checked_at };
         // Queued first, under the student who pressed Check, whatever happens to this page next.
         const queued = sync.add(sub);
         if (!isMe()) return;
         keep(data => { data.subs.push(sub); });
+        const longer = nextRun(streak, quiz, [...before, ...sent], q.id, results[q.id]);
+        const cheer = longer.length > streak.length && longer.length >= CHEER ? longer.length : 0;
+        streak = longer;
+        sent.push(sub);
         if (!queued) tx($('notice'), UI.keepOpen); // after keep, which resets the notice
         sync.flush(true);
         paint();
         if (field.value !== answer) return close(); // edited during the check
-        openResult(panelState(results[q.id], messages[q.id]), messages[q.id]);
+        openResult(panelState(results[q.id], messages[q.id]), messages[q.id], cheer);
         // The hidden Check button takes the keyboard focus with it.
         if (pressed && [check, document.body].includes(document.activeElement)) (again.hidden ? next : again).focus();
         if (results[q.id] === pointsOf(q) && scored.some(x => x.q === q)) { // the block lands first, then the picture
@@ -302,7 +312,10 @@ async function start() {
 
   function paint() {
     const done = built();
-    panels.forEach(p => p.step.classList.toggle('done', done.has(p.q.id)));
+    panels.forEach(p => {
+      p.step.classList.toggle('done', done.has(p.q.id));
+      p.step.classList.toggle('run', streak.length >= CHEER && streak.includes(p.q.id));
+    });
   }
   const finishScreen = async () => {
     const done = built(), all = done.size === scored.length;

@@ -38,6 +38,14 @@ export function missed(quiz, subs) {
   return autoItems(quiz).filter(q => !got.has(q.id) && subs.some(s => s.part === q.part && resultOf(s, q) !== null)).map(q => q.id);
 }
 
+// The auto-scored questions answered fully right on their first check, one after another: `run` plus this check.
+// `subs`: this quiz's submissions from before it. A check that does not count returns `run` itself.
+export function nextRun(run, quiz, subs, qid, result) {
+  const item = autoItems(quiz).find(q => q.id === qid);
+  if (!item || result == null || subs.some(s => resultOf(s, item) !== null)) return run;
+  return result === pointsOf(item) ? [...run, qid] : [];
+}
+
 // `subs`: one student's submissions for this quiz only.
 export function summarize(quiz, subs) {
   const sorted = byTime(subs), items = autoItems(quiz), levels = scoredParts(quiz);

@@ -61,11 +61,12 @@ progress::-webkit-progress-value { background: var(--go); }
 progress::-moz-progress-bar { background: var(--go); }
 
 /* Lesson: one question per screen. The step bar turns green as blocks are solved. */
-.steps { display: flex; margin: 0 0 8px; }
-.steps button { flex: 1; min-width: 0; height: 28px; margin-right: 4px; padding: 0; border-radius: 4px; background: linear-gradient(var(--surface-2), var(--surface-2)) center / 100% 10px no-repeat; }
-.steps button.gap { margin-left: 14px; }
+.steps { display: flex; margin: -8px 0 0; }
+/* The button is the whole tap area; the bar drawn in its middle leaves the gaps. */
+.steps button { flex: 1; min-width: 0; height: 44px; padding: 0; border-radius: 4px; background: linear-gradient(var(--surface-2), var(--surface-2)) center / calc(100% - 4px) 10px no-repeat; }
+.steps button.gap { margin-left: 10px; }
 .steps button.done { background-image: linear-gradient(var(--go), var(--go)); }
-.steps button[aria-current] { background-size: 100% 18px; }
+.steps button[aria-current] { background-size: calc(100% - 4px) 18px; }
 .steps button[aria-current]:not(.done) { background-image: linear-gradient(var(--ink-2), var(--ink-2)); }
 .crumb { margin: 0 0 4px; color: var(--ink-2); font-size: 14px; font-weight: 400; line-height: 1.4; letter-spacing: 0; }
 /* Code keys: touch screens only, six to a row. */
@@ -284,6 +285,8 @@ html.theme-fade, html.theme-fade * { transition: background-color .45s ease, bor
 @media (max-width: 899px) and (min-height: 500px) {
   .stage .panel .row button { flex: 1 1 30%; }
   .stage .panel .row button.go { flex-basis: 100%; order: -1; }
+  /* After a wrong answer the others share one line, however narrow the phone. */
+  .stage .panel.wrong .row button:not(.go):not(.next) { flex: 1 1 0; min-width: 0; padding-right: 8px; padding-left: 8px; }
   .stage .panel.wrong .row button.next:not(.go) { flex: none; }
 }
 /* Skipping a wrong answer stays possible without competing with the buttons. */

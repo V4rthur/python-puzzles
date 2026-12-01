@@ -11,7 +11,7 @@ const UI = {
   predict: T('Output', 'Natija'), written: T('Your answer', 'Javobingiz'), code: T('Your code', 'Kodingiz'),
   check: T('Check', 'Tekshirish'), // the quiz intros name this button
   next: T('Next', 'Keyingisi'), finish: T('See my tower', "Minoramni ko'rish"), why: T('Why?', 'Nega?'),
-  watch: T('See it run', "Qanday ishlashini ko'ring"),
+  watch: T('See it run', "Ishlashini ko'ring"),
   again: T('Try again', 'Qayta urinish'), more: T('Show hint', "Maslahatni ko'rsatish"),
   complete: T('Tower complete', 'Minora tayyor'), missing: T('The faint blocks are still missing.', 'Xira bloklar hali yetishmayapti.'),
   all: T('Every block is in place.', 'Hamma bloklar joyida.'), back: T('Back to lessons', 'Darslarga qaytish'),

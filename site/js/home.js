@@ -84,6 +84,12 @@ async function sync() {
   } catch { /* no connection or a closed group: the next visit asks again */ }
 }
 
+// A message below a small screen is brought into view, or nothing seems to happen.
+const complain = (message, text) => {
+  tx(message, text);
+  if (message.getBoundingClientRect().bottom > innerHeight) message.scrollIntoView({ block: 'center' });
+};
+
 function signIn() {
   const code = el('input', { id: 'code', required: true, maxLength: 20, autocomplete: 'off', spellcheck: false });
   code.setAttribute('autocapitalize', 'characters');
@@ -131,14 +137,14 @@ function signIn() {
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const student = { code: code.value.trim(), name: name.value.trim() };
-    if (!student.code || !student.name) return void tx(message, T('Write the group code and your name.', 'Guruh kodi va ismingizni yozing.'));
-    if (!canSave()) return void tx(message, NO_SAVE);
+    if (!student.code || !student.name) return void complain(message, T('Write the group code and your name.', 'Guruh kodi va ismingizni yozing.'));
+    if (!canSave()) return void complain(message, NO_SAVE);
     button.disabled = true;
     message.textContent = '';
     try {
       const problem = await enter(student);
-      if (problem) tx(message, problem);
-    } catch (error) { tx(message, failure(error)); }
+      if (problem) complain(message, problem);
+    } catch (error) { complain(message, failure(error)); }
     finally { button.disabled = false; }
   });
   return form;

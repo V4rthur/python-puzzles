@@ -75,16 +75,22 @@ export function panelState(result, message) {
 
 const TITLES = { right: T('✓ Correct', "✓ To'g'ri"), wrong: T('✗ Not quite', '✗ Hali emas') };
 
-export function panelText(item, state, message) {
-  const title = TITLES[state] ?? null, n = pointsOf(item);
+const joined = lines => lines.length ? T(lines.map(l => l.en).join('\n'), lines.map(l => l.uz).join('\n')) : null;
+
+// `tagged`: the lesson names its ideas, so the panel says why. Elsewhere the reason waits behind the picture button.
+export function panelText(item, state, message, tagged = false) {
+  const title = TITLES[state] ?? null, n = pointsOf(item), why = tagged && item.why ? [item.why] : [];
   if (state === 'saved')
     return { title, body: n ? T('Saved. Your teacher will read it.', "Saqlandi. O'qituvchingiz o'qiydi.") : T('Saved.', 'Saqlandi.') };
   if (state === 'right') {
     const lines = n ? [T(`${n} point${n === 1 ? '' : 's'}`, `${n} ball`)] : [];
     // "correct" repeats the title and a code score repeats the points; only what Python prints is news.
     if (item.type === 'predict' && message.en !== 'correct') lines.push(message);
-    return { title, body: lines.length ? T(lines.map(l => l.en).join('\n'), lines.map(l => l.uz).join('\n')) : null };
+    return { title, body: joined([...lines, ...why]) };
   }
+  // A wrong prediction in a tagged lesson: the mistake by name, the answer, the reason. Code keeps its hints first.
+  if (state === 'wrong' && item.type === 'predict' && why.length)
+    return { title, body: joined([...(message.miss ? [message.miss] : []), T(`Right answer: ${item.answer}`, `To'g'ri javob: ${item.answer}`), ...why]) };
   const repeats = state === 'wrong' && message.en === 'not yet';
   return { title, body: repeats ? null : T(message.en, message.uz) };
 }

@@ -3,6 +3,7 @@ import { isFilled, pointsOf, levelState, summarize, autoMax, earned } from './co
 import { tower, EXPLAIN } from './figures.js';
 import { createRunner, checkPart, runCode } from './checker.js';
 import { TRACES } from './traces.js';
+import IDEAS from '../concepts/python.js';
 import { runView } from './run-view.js';
 import { storage, getStudent, load, save, progressRows, continueTarget, loadRun, retryUrl } from './store.js';
 import { T, el, tx, tabLabel, indentAfter, makeId, startSync, tooLong, heading, panelState, panelText, towersBuilt, fill, CODE_KEYS, typeKey } from './ui.js';
@@ -53,6 +54,8 @@ async function start() {
   let quiz;
   try { quiz = (await import(`../quizzes/${id}.js`)).default; } catch { return void tx($('app'), UI.noLoad); }
   const runner = createRunner(), saved = load(id).answers, checks = [];
+  // A lesson that names its ideas explains each result in the panel.
+  const tagged = quiz.parts.some(p => p.items.some(q => q.concepts));
   const keep = change => {
     const data = load(id);
     change(data);
@@ -140,9 +143,9 @@ async function start() {
     };
     const solved = () => { close(); main(next); };
     const openResult = (state, message) => {
-      const { title, body } = panelText(q, state, message);
+      const { title, body } = panelText(q, state, message, tagged);
       const done = state === 'right' || state === 'saved';
-      box.className = `panel ${state}`;
+      box.className = `panel ${state}${tagged ? ' explains' : ''}`;
       feedback.textContent = '';
       if (title) feedback.append(tx(el('strong', { className: done ? 'ok' : 'no' }), title));
       if (body) feedback.append(tx(el('span'), body));
@@ -164,7 +167,7 @@ async function start() {
       panel.revealed = true;
       why.hidden = true;
       watch.hidden = !trace;
-      fill(art, EXPLAIN[q.show](), tx(el('p'), q.why));
+      fill(art, EXPLAIN[q.show](), ...(tagged ? [] : [tx(el('p'), q.why)])); // tagged: the panel already says why
       reveal(art, 'nearest');
     };
     why.onclick = explain;
@@ -257,7 +260,7 @@ async function start() {
       checks.forEach(b => { b.disabled = true; });
       tx(feedback, UI.checking);
       try {
-        const { results, messages } = await checkPart({ items: [q] }, { [q.id]: answer }, runner);
+        const { results, messages } = await checkPart({ items: [q] }, { [q.id]: answer }, runner, IDEAS);
         const state = levelState(load(id).subs, part.id, part.items.map(i => i.id), q.id, answer, results[q.id]);
         if (tooLong(state.answers)) return void tx(feedback, UI.tooLong);
         const sub = { id: makeId(), group_code: student.code, name: student.name, quiz: quiz.id, part: part.id, ...state, checked_at };

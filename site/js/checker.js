@@ -78,8 +78,20 @@ ${source}`); } catch { return NOT_RUN; }
   return output ? T(output, output) : SILENT;
 }
 
+// With these the test never got to try the student's idea.
+const CANNOT_RUN = /^(SyntaxError|IndentationError|TabError|NameError)/;
+
+// What to show for a failed test that is tagged with an idea.
+function explained(t, error, ideas) {
+  const lines = error.startsWith('AssertionError') ? [t.msg] : [t.msg, T(error, error)];
+  const idea = Object.prototype.hasOwnProperty.call(ideas, t.concept) ? ideas[t.concept] : null;
+  if (idea) lines.push(T(`Idea to practice: ${idea.title.en}`, `Mashq qilinadigan g'oya: ${idea.title.uz}`));
+  else console.warn(`Unknown idea: ${t.concept}`);
+  return T(lines.map(l => l.en).join('\n'), lines.map(l => l.uz).join('\n'));
+}
+
 // A test earns its point only if it passes on every data set, so typed-in answers do not pass.
-async function checkCode(item, source, runner) {
+async function checkCode(item, source, runner, ideas) {
   let got = 0;
   const errors = new Map(); // by English text, to show each once
   for (const t of item.tests) {
@@ -90,7 +102,8 @@ async function checkCode(item, source, runner) {
     }
     if (!error) { got++; continue; }
     // Python's own errors stay in English; failed checks use the translated message.
-    const text = error === 'Timeout' ? TOO_LONG : error.startsWith('AssertionError') ? t.msg : T(error, error);
+    const text = error === 'Timeout' ? TOO_LONG : t.concept && !CANNOT_RUN.test(error) ? explained(t, error, ideas)
+      : error.startsWith('AssertionError') ? t.msg : T(error, error);
     errors.set(text.en, text);
     if (error === 'Timeout') break; // the other tests run the same code: do not wait again
   }
@@ -104,7 +117,7 @@ const score = (item, { got, ok, errors }) => ({
   uz: [`${pointsOf(item)} balldan ${got} ball`, ...errors.map(e => e.uz)].join('\n'),
 });
 
-export async function checkPart(part, answers, runner) {
+export async function checkPart(part, answers, runner, ideas = {}) {
   const results = {}, messages = {};
   let noPython = false;
   for (const item of part.items) {
@@ -115,14 +128,16 @@ export async function checkPart(part, answers, runner) {
       const ok = norm(value) === norm(item.answer);
       const text = !ok ? WRONG : value.trim() === item.answer ? RIGHT : T(SHOWN.en + item.answer, SHOWN.uz + item.answer);
       results[item.id] = ok ? pointsOf(item) : 0;
-      messages[item.id] = { ok, ...text };
+      // A wrong answer that shows a known misunderstanding is named.
+      const miss = !ok && Object.entries(item.wrong ?? {}).find(([key]) => norm(key) === norm(value))?.[1];
+      messages[item.id] = { ok, ...text, ...(miss ? { miss } : {}) };
     } else if (!value.trim()) {
       results[item.id] = 0;
       messages[item.id] = score(item, { got: 0, ok: false, errors: [] });
     } else {
       let done;
       if (!noPython) {
-        try { done = await checkCode(item, value, runner); } catch { noPython = true; }
+        try { done = await checkCode(item, value, runner, ideas); } catch { noPython = true; }
       }
       results[item.id] = done ? done.got : null;
       messages[item.id] = done ? score(item, done) : { ok: false, ...NOT_CHECKED };

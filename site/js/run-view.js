@@ -1,6 +1,7 @@
 // "See it run": a recorded run of a question's code, one line at a time. Nothing here is scored, saved or sent.
 import { itemRow } from './figures.js';
 import { createRun, caption } from './run-model.js';
+import { coloredLines } from './highlight.js';
 import { T, el, tx, fill } from './ui.js';
 
 const UI = {
@@ -19,7 +20,7 @@ export function runView(q, steps, onEnd) {
   const { ask: asked, row } = q.trace, run = createRun(steps, asked);
   const button = (text, className = '') => tx(el('button', { type: 'button', className }), text);
   const step = button(UI.step, 'go'), back = button(UI.back), again = button(UI.again);
-  const lines = q.code.split('\n').map(textContent => el('span', { textContent }));
+  const lines = coloredLines(q.code).map(nodes => el('span', {}, ...nodes));
   const say = el('p');
   say.setAttribute('aria-live', 'polite');
 

@@ -5,6 +5,7 @@ import { createRunner, checkPart, runCode } from './checker.js';
 import { TRACES } from './traces.js';
 import IDEAS from '../concepts/python.js';
 import { runView } from './run-view.js';
+import { colored } from './highlight.js';
 import { storage, getStudent, load, save, progressRows, continueTarget, loadRun, retryUrl } from './store.js';
 import { T, el, tx, tabLabel, indentAfter, makeId, startSync, tooLong, heading, panelState, panelText, towersBuilt, fill, CODE_KEYS, typeKey } from './ui.js';
 
@@ -94,7 +95,7 @@ async function start() {
     const section = el('section', { className: 'stage' }, task, art);
     if (q.prompt) task.append(tx(el('p', { className: 'prompt' }), q.prompt));
     // The same code window as on the learn screens.
-    if (q.code) task.append(el('div', { className: 'win' }, el('div', { className: 'file', textContent: 'main.py' }), el('pre', { textContent: q.code })));
+    if (q.code) task.append(el('div', { className: 'win' }, el('div', { className: 'file', textContent: 'main.py' }), el('pre', {}, ...colored(q.code))));
     const prose = q.type === 'written';
     // No id: the address holds #<question>, and the browser would scroll to a field with that id.
     const field = q.type === 'predict'

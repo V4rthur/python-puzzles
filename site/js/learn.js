@@ -4,6 +4,7 @@ import { createLesson, mergeProgress } from './learn-model.js';
 import { createRunner, runCode } from './checker.js';
 import { TRACES } from './traces.js';
 import { runView } from './run-view.js';
+import { colored } from './highlight.js';
 import { playRun } from './play-run.js';
 import { getStudent, loadLearn, saveLearn } from './store.js';
 import { T, el, tx, fill, indentAfter, CODE_KEYS, typeKey } from './ui.js';
@@ -91,6 +92,7 @@ async function start() {
   // Back to answering: no verdict and no explanation left over from the last try.
   const retry = () => { lesson.retry(); screen.why = false; };
   const win = (...code) => el('div', { className: 'win' }, el('div', { className: 'file', textContent: 'main.py' }), el('pre', {}, ...code));
+  const shownCode = code => win(...colored(code));
   const note = text => tx(el('p', { className: 'note' }), text);
 
   // Lettered answer cards: outputs side by side, sentences stacked.
@@ -144,7 +146,7 @@ async function start() {
       return box;
     };
     const rows = idea.build.lines.map((line, n) => el('span', { className: s.ran && s.ran.line === n ? `ln at${anim === 'step' ? ' step' : ''}` : 'ln' },
-      ...line.map(part => part === null ? slot(k++) : part)));
+      ...colored(line.map(part => part === null ? '\0' : part).join(''), () => slot(k++))));
     const result = s.ran && (v.status === 'right' || v.status === 'wrong') ? ` ${v.status}` : '';
     const fresh = anim === 'verdict' ? ' fresh' : '';
     const output = el('div', { className: `output${s.ran ? ' open' : ''}${anim === 'open' ? ' opening' : ''}${result}${fresh}` },
@@ -206,7 +208,7 @@ async function start() {
     try { screen.view = steps && runView({ code: idea.guess.code, trace: { row: idea.watch.row } }, steps, ended); } catch { screen.view = null; }
     if (screen.view) return [el('div', { className: 'art' }, screen.view)];
     lesson.watched(); // nobody is stuck on a run that cannot be drawn
-    return [win(idea.guess.code), note(UI.noRun)];
+    return [shownCode(idea.guess.code), note(UI.noRun)];
   };
 
   const write = idea => {
@@ -282,11 +284,11 @@ async function start() {
   const body = v => {
     const { idea, kind } = v;
     if (v.done) return [el('div', { className: 'idea' }, tx(el('p'), data.can))];
-    if (kind === 'guess') return [win(idea.guess.code), ...cards(v, UI.pickOutput, true, idea.guess.choices), note(UI.notScored)];
+    if (kind === 'guess') return [shownCode(idea.guess.code), ...cards(v, UI.pickOutput, true, idea.guess.choices), note(UI.notScored)];
     if (kind === 'watch') return watch(idea);
-    if (kind === 'learn') return [win(idea.guess.code), el('div', { className: 'idea' }, ...idea.learn.map(t => tx(el('p'), t))),
+    if (kind === 'learn') return [shownCode(idea.guess.code), el('div', { className: 'idea' }, ...idea.learn.map(t => tx(el('p'), t))),
       ...(v.guessed === null ? [] : [note(v.guessed ? UI.guessRight : UI.guessOther)])];
-    if (kind === 'tap') return [win(idea.tap.code), ...cards(v, UI.pickAnswer, false, idea.tap.choices)];
+    if (kind === 'tap') return [shownCode(idea.tap.code), ...cards(v, UI.pickAnswer, false, idea.tap.choices)];
     if (kind === 'build') return build(v, idea);
     return write(idea);
   };

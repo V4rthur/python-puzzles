@@ -1,0 +1,54 @@
+// Colours Python for reading (the .tk-* classes in style.css). Not a parser: enough for short lesson code.
+import { el } from './ui.js';
+
+// In this order: comment, string (an unfinished one runs to the end of its line, or of the code), number,
+// decorator, word, operator, punctuation.
+const PART = /(#[^\n]*)|([rRbBuUfF]{0,2}(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?))|(\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?)|(@[A-Za-z_]\w*)|([A-Za-z_]\w*)|([-+*\/%=<>!&|^~]+)|([()\[\]{}:.,;]+)/g;
+const KINDS = ['comment', 'str', 'num', 'fn', null, 'op', 'punct'];
+const words = text => new Set(text.split(' '));
+const KEYWORDS = words('and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield');
+const CONSTANTS = words('True False None');
+const TYPES = words('int float str bool list dict set tuple');
+
+// [kind, text] pairs that join back into the code; kind '' is plain text.
+export function tokens(code) {
+  const out = [];
+  let at = 0, before = ''; // the keyword just read, which names what follows it
+  const add = (kind, text) => { if (text) out.push([kind, text]); };
+  for (const match of code.matchAll(PART)) {
+    const text = match[0];
+    let kind = KINDS[match.slice(1).findIndex(group => group !== undefined)];
+    if (kind === null) { // a word
+      const called = /^\s*\(/.test(code.slice(match.index + text.length));
+      if (KEYWORDS.has(text)) kind = 'kw';
+      else if (CONSTANTS.has(text)) kind = 'num';
+      else if (text === 'self') kind = 'self';
+      else if (before === 'def') kind = 'fn';
+      else if (before === 'class' || /^[A-Z][a-z]/.test(text)) kind = 'type';
+      else if (called) kind = 'fn';
+      else kind = TYPES.has(text) ? 'type' : '';
+    }
+    add('', code.slice(at, match.index));
+    add(kind, text);
+    before = kind === 'kw' ? text : '';
+    at = match.index + text.length;
+  }
+  add('', code.slice(at));
+  return out;
+}
+
+const node = (kind, text) => kind ? el('span', { className: `tk-${kind}`, textContent: text }) : text;
+
+// Nodes for `code`. Each \0 in it becomes hole(), even inside a string (the boxes of a Build screen).
+export const colored = (code, hole) => tokens(code).flatMap(([kind, text]) => text.split('\0')
+  .flatMap((piece, i) => [...(i ? [hole()] : []), ...(piece ? [node(kind, piece)] : [])]));
+
+// One list of nodes per line, for a view that marks the running line.
+export function coloredLines(code) {
+  const lines = [[]];
+  for (const [kind, text] of tokens(code)) text.split('\n').forEach((piece, i) => {
+    if (i) lines.push([]);
+    if (piece) lines[lines.length - 1].push(node(kind, piece));
+  });
+  return lines;
+}

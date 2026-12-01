@@ -5,6 +5,9 @@
   --line: #7e8aa8; --top: #212b47; --side: #161e33; --go: #7ee2a8; --go-ink: #06130c; --go-top: #24604a; --go-side: #173f33; --go-lip: #3f9e6c; --bad: #ff8f84; --bad-ink: #2a0b08; --ok-wash: #12302a; --no-wash: #2a1c27; --glow: #7ee2a855; color-scheme: dark; }
 /* One variable file holds every weight. Licence: fonts/OFL.txt. */
 @font-face { font-family: Figtree; font-weight: 300 900; font-display: swap; src: url("../fonts/Figtree.ttf") format("truetype"); }
+/* Code. Licence: fonts/OFL-JetBrainsMono.txt. */
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url("../fonts/JetBrainsMono.ttf") format("truetype"); }
+:root { --code: "JetBrains Mono", Consolas, ui-monospace, monospace; }
 * { box-sizing: border-box; }
 /* Faint honeycomb behind every page. A layer of its own: on <body> the theme animation's snapshot would draw it
    only behind the centred column. One grey-blue at low strength suits both themes. */
@@ -23,11 +26,11 @@ header { display: flex; justify-content: space-between; align-items: flex-start;
 header a { flex: none; }
 header span#who { min-width: 0; margin-left: 16px; text-align: right; color: var(--ink-2); }
 
-pre, textarea.code, input.code, .keys button { font-family: Consolas, ui-monospace, monospace; }
+pre, textarea.code, input.code, .keys button { font-family: var(--code); }
 pre { background: var(--surface); border-radius: 6px; padding: 12px 14px; white-space: pre-wrap; font-size: 14px; line-height: 1.45; }
 label { display: block; margin: 8px 0; }
 /* 16px: smaller text makes iPhones zoom in on focus. */
-input, textarea { display: block; width: 100%; margin-top: 3px; padding: 8px; border: 1px solid var(--ink-2); border-radius: 4px; background: var(--field); color: var(--ink); font-family: inherit; font-size: 16px; line-height: 1.4; }
+input, textarea { display: block; width: 100%; margin-top: 3px; padding: 10px 11px; border: 1px solid var(--ink-2); border-radius: 12px; background: var(--field); color: var(--ink); font-family: inherit; font-size: 16px; line-height: 1.4; }
 textarea { resize: vertical; }
 details { margin: 6px 0; color: var(--ink-2); }
 summary { cursor: pointer; padding: 4px 0; }
@@ -64,12 +67,13 @@ progress::-moz-progress-bar { background: var(--go); }
 
 /* Lesson: one question per screen. The step bar turns green as blocks are solved. */
 .steps { display: flex; margin: -8px 0 0; }
-/* The button is the whole tap area; the bar drawn in its middle leaves the gaps. */
-.steps button { flex: 1; min-width: 0; height: 44px; padding: 0; border-radius: 4px; background: linear-gradient(var(--surface-2), var(--surface-2)) center / calc(100% - 4px) 10px no-repeat; }
+/* The button is the whole tap area; the pill drawn in its middle leaves the gaps. */
+.steps button { display: flex; flex: 1; flex-direction: column; justify-content: center; align-items: stretch; min-width: 0; height: 44px; padding: 0 2px; background: none; }
+.steps button::before { content: ""; height: 12px; border-radius: 999px; background: var(--surface-2); }
 .steps button.gap { margin-left: 10px; }
-.steps button.done { background-image: linear-gradient(var(--go), var(--go)); }
-.steps button[aria-current] { background-size: calc(100% - 4px) 18px; }
-.steps button[aria-current]:not(.done) { background-image: linear-gradient(var(--ink-2), var(--ink-2)); }
+.steps button.done::before { background: var(--go); }
+.steps button[aria-current]::before { height: 18px; }
+.steps button[aria-current]:not(.done)::before { background: var(--ink-2); }
 .crumb { margin: 0 0 4px; color: var(--ink-2); font-size: 14px; font-weight: 400; line-height: 1.4; letter-spacing: 0; }
 /* Code keys: touch screens only, six to a row. */
 .keys { display: none; }
@@ -98,11 +102,15 @@ progress::-moz-progress-bar { background: var(--go); }
 .panel.right, .panel.wrong { border-top: 2px solid var(--go); background: var(--ok-wash); }
 .panel.wrong { border-top-color: var(--bad); background: var(--no-wash); }
 /* Above the drawings (1001) and, being data-ink-live, above the theme animation. */
-.stage .panel { order: 1; position: -webkit-sticky; position: sticky; bottom: 0; z-index: 1002; display: flex; flex-direction: column; max-height: 40vh; margin: 8px -16px 0; padding: 4px 8px 2px 16px; }
+.stage .panel { order: 1; position: -webkit-sticky; position: sticky; bottom: 0; z-index: 1002; display: flex; flex-direction: column; max-height: 40vh; margin: 8px -16px 0; padding: 4px 8px 4px 16px; }
 /* The paper colour only where no result tints the panel. */
 .stage .panel:not(.right):not(.wrong) { background: var(--paper); }
 /* A long message scrolls; the buttons stay. */
 .stage .panel .fb { min-height: 0; overflow: auto; }
+/* A result keeps the same 12px above its title, between the text and the buttons, and under them. */
+.stage .panel .fb:not(:empty) { margin: 8px 0 12px; }
+.stage .panel .fb:not(:empty) + .row { margin-top: 0; }
+.lesson #status { color: var(--ink-2); font-size: 14px; font-weight: 400; }
 .stage .panel .row { flex: none; }
 .finish { text-align: center; max-width: 420px; margin: 0 auto; }
 .finish .figure { max-height: 320px; }
@@ -266,13 +274,13 @@ html.theme-fade, html.theme-fade * { transition: background-color .45s ease, bor
 /* "See it run" (run-view.js), inside the picture area */
 .art .run-view pre { margin: 0 0 8px; background: var(--paper); }
 .art .run-view .run-code { padding: 8px 0; }
-.run-code span { display: block; position: relative; padding: 0 12px 0 30px; }
-.run-code span[aria-current] { background: var(--surface-2); }
-.run-code span[aria-current]::before { content: "\25B6\FE0E"; position: absolute; left: 10px; color: var(--go); font-size: 11px; }
+.run-code > span { display: block; position: relative; padding: 0 12px 0 30px; }
+.run-code > span[aria-current] { background: var(--surface-2); }
+.run-code > span[aria-current]::before { content: "\25B6\FE0E"; position: absolute; left: 10px; color: var(--go); font-size: 11px; }
 .run-view p { margin: 4px 0 8px; }
 .run-view form { max-width: none; }
 .run-view .out { min-height: 2.6em; }
-.vars { display: flex; flex-wrap: wrap; margin: 8px 0 0; padding: 0; list-style: none; font-family: Consolas, ui-monospace, monospace; }
+.vars { display: flex; flex-wrap: wrap; margin: 8px 0 0; padding: 0; list-style: none; font-family: var(--code); }
 .vars li { flex: 1 1 80px; margin: 0 8px 8px 0; padding: 6px 10px; border: 2px solid transparent; border-radius: 10px; background: var(--paper); }
 .vars li.new { border-color: var(--go); }
 .vars small { display: block; color: var(--ink-2); }
@@ -294,6 +302,8 @@ html.theme-fade, html.theme-fade * { transition: background-color .45s ease, bor
   /* After a wrong answer the others share one line, however narrow the phone. */
   .stage .panel.wrong .row button:not(.go):not(.next) { flex: 1 1 0; min-width: 0; padding-right: 8px; padding-left: 8px; }
   .stage .panel.wrong .row button.next:not(.go) { flex: none; }
+  /* Next alone on its line sits under the middle of the green button; beside others there is no room left to move it. */
+  .stage .panel.wrong .row { justify-content: center; }
 }
 /* Skipping a wrong answer stays possible without competing with the buttons. */
 .stage .panel.wrong .row button.next:not(.go) { background: none; text-decoration: underline; }
@@ -314,7 +324,7 @@ body.learn { display: flex; flex-direction: column; min-height: 100vh; max-width
 /* The question's code: a flat window with a file name. Answers below are raised, lettered cards. */
 /* One text column 32px in from the edge of the output and the code; the arrows sit in that gutter. */
 .win { margin: 0 0 12px; padding-bottom: 8px; border-radius: 12px; background: var(--surface); overflow: hidden; }
-.win .file { height: 36px; margin-bottom: 8px; padding: 0 12px 0 32px; background: var(--surface-2); color: var(--ink-2); font-size: 13px; line-height: 36px; }
+.win .file { height: 36px; margin-bottom: 8px; padding: 0 12px 0 32px; background: var(--field); color: var(--ink-2); font-size: 13px; line-height: 36px; }
 .win pre { margin: 0; padding: 0 12px 0 32px; border-radius: 0; font-size: 16px; line-height: 1.8; }
 .win .ln { display: block; position: relative; min-height: 36px; margin: 0 -12px 0 -32px; padding: 0 12px 0 32px; line-height: 36px; }
 .win .ln.at { background: var(--surface-2); }
@@ -355,20 +365,20 @@ body.learn { display: flex; flex-direction: column; min-height: 100vh; max-width
 .choice span { white-space: pre-line; }
 .cols .choice { flex: 1; min-width: 0; flex-direction: column; justify-content: flex-start; align-items: flex-start; margin-right: 10px; padding: 10px 8px; }
 .cols .choice b { margin: 0 0 8px; }
-.cols .choice span { font-family: Consolas, ui-monospace, monospace; }
+.cols .choice span { font-family: var(--code); }
 .choice:active:not(:disabled), .chips button:active:not(:disabled) { transform: translateY(4px); box-shadow: none; }
 .choice.picked { border-color: var(--go); box-shadow: 0 4px 0 var(--go-lip); }
 .choice.picked b { border-color: var(--go); background: var(--go); color: var(--go-ink); }
 .choice.wrong { border-color: var(--bad); box-shadow: 0 4px 0 var(--bad); }
 .choice.wrong b { border-color: var(--bad); background: var(--bad); color: var(--paper); }
 .choice.picked:disabled, .slot:disabled { opacity: 1; }
-.slot { min-width: 46px; height: 28px; margin: 0; padding: 0 8px; border: 2px solid var(--ink-2); border-radius: 6px; background: var(--field); font: 15px/22px Consolas, ui-monospace, monospace; vertical-align: middle; }
+.slot { min-width: 46px; height: 28px; margin: 0; padding: 0 8px; border: 2px solid var(--ink-2); border-radius: 6px; background: var(--field); font: 15px/22px var(--code); vertical-align: middle; }
 .slot.cur { border-color: var(--go); }
 .slot.cur::after { content: ""; display: inline-block; width: 2px; height: 16px; background: var(--go); vertical-align: middle; animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 .slot.wrong { border-color: var(--bad); background: var(--no-wash); }
 .chips { display: flex; flex-wrap: wrap; align-items: center; margin-top: 16px; }
-.chips button { height: 44px; margin: 0 8px 12px 0; font-family: Consolas, ui-monospace, monospace; box-shadow: 0 3px 0 var(--line); }
+.chips button { height: 44px; margin: 0 8px 12px 0; font-family: var(--code); box-shadow: 0 3px 0 var(--line); }
 .chips button.over { margin: 0 0 12px auto; padding: 8px 0; background: none; box-shadow: none; color: var(--ink-2); font-family: inherit; }
 .idea { padding: 16px; border-radius: 16px; background: var(--surface); font-size: 17px; }
 .idea p { margin: 0 0 10px; }
@@ -406,8 +416,28 @@ body.learn { display: flex; flex-direction: column; min-height: 100vh; max-width
   .stage { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; align-items: start; }
   .task { display: block; }
   .stage .panel { position: relative; display: block; max-height: none; margin: 8px 0 0; padding: 0; }
-  .stage .panel.right, .stage .panel.wrong { padding: 4px 8px 0 14px; border-radius: 6px; }
+  .stage .panel.right, .stage .panel.wrong { padding: 4px 4px 4px 12px; border-radius: 12px; }
+  .stage label { margin: 16px 0 12px; }
+  .stage label input, .stage label textarea { margin-top: 6px; }
+  .lesson #status { padding-left: 12px; }
   .stage .panel:not(.right):not(.wrong) { background: none; }
   .art { min-height: 380px; margin: 0; }
   .art .figure { max-height: 330px; }
 }
+
+/* Code windows are Catppuccin Mocha in both themes: the colours are swapped for everything inside them. */
+.win, .run-code { --surface: #1e1e2e; --surface-2: #313244; --field: #181825; --ink: #cdd6f4; --ink-2: #a6adc8; --go: #a6e3a1; --bad: #f38ba8; --no-wash: #45293a; color: var(--ink); }
+.art .run-view .run-code { background: var(--surface); }
+/* Catppuccin Mocha's colours for Python (highlight.js). */
+.tk-kw { color: #cba6f7; }
+.tk-str { color: #a6e3a1; }
+.tk-num { color: #fab387; }
+.tk-fn { color: #89b4fa; }
+.tk-type { color: #f9e2af; }
+.tk-self { color: #f38ba8; }
+.tk-op { color: #89dceb; }
+.tk-punct, .tk-comment { color: #9399b2; }
+/* Last, because the font shorthand turns ligatures back on. A beginner must see != as two characters. */
+pre, input.code, textarea.code, .keys button, .vars, .cols .choice span, .slot, .chips button { font-variant-ligatures: none; }
+/* JetBrains Mono is wider than the old code font: this keeps as much on a line of a phone as before. */
+@media (max-width: 480px) { .win pre { font-size: 14.5px; } }

@@ -122,6 +122,22 @@ progress::-moz-progress-bar { background: var(--go); }
 .finish { text-align: center; max-width: 420px; margin: 0 auto; }
 .finish .figure { max-height: 320px; }
 .finish .choices button { display: block; width: 100%; margin: 0 0 12px; }
+/* The end-of-lesson summary: one mark per question, then the ones worth another go. */
+.summary { margin: 16px 0; text-align: left; }
+.summary h3 { margin: 16px 0 8px; font-size: 1rem; font-weight: 600; }
+.summary ul { margin: 0; padding: 0; list-style: none; }
+.summary .note { margin: 8px 0 0; }
+.marks { display: flex; }
+.marks li { display: flex; flex: 1; align-items: center; justify-content: center; height: 32px; margin: 0 3px; border-radius: 999px; font-weight: 600; }
+.marks li:first-child { margin-left: 0; }
+.marks li:last-child { margin-right: 0; }
+.marks .first { background: var(--go); color: var(--go-ink); }
+.marks .later { background: var(--ok-wash); color: var(--go); }
+.marks .open { background: var(--no-wash); color: var(--bad); }
+.practise li { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; padding: 8px 8px 8px 12px; border-radius: 12px; background: var(--surface); }
+.practise div { min-width: 0; margin-right: 8px; }
+.practise small { display: block; color: var(--ink-2); }
+.practise button { flex: none; min-height: 44px; }
 
 /* Home: the lessons are stops on a winding path. --shift is how far the path swings. */
 .path { --shift: 40px; list-style: none; padding: 0; margin: 0 0 32px; }

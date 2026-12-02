@@ -46,6 +46,15 @@ export function nextRun(run, quiz, subs, qid, result) {
   return result === pointsOf(item) ? [...run, qid] : [];
 }
 
+// How each auto-scored question went: full points on its first check, full points only later, or not yet.
+// Empty when nothing has been checked. `subs`: one student's submissions for this quiz only.
+export function firstTries(quiz, subs) {
+  const sorted = byTime(subs), got = earned(quiz, subs);
+  const rows = autoItems(quiz).map(q => ({ q, first: firstResult(sorted.filter(s => s.part === q.part), q) }));
+  if (rows.every(r => r.first === undefined)) return [];
+  return rows.map(({ q, first }) => ({ qid: q.id, part: q.part, how: first === pointsOf(q) ? 'first' : got.has(q.id) ? 'later' : 'open' }));
+}
+
 // `subs`: one student's submissions for this quiz only.
 export function summarize(quiz, subs) {
   const sorted = byTime(subs), items = autoItems(quiz), levels = scoredParts(quiz);

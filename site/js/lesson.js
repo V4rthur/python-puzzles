@@ -1,5 +1,5 @@
 import { LESSONS, loadQuizzes } from './lessons.js';
-import { isFilled, pointsOf, levelState, summarize, autoMax, earned, nextRun } from './core.js';
+import { isFilled, pointsOf, levelState, summarize, autoMax, earned, nextRun, firstTries } from './core.js';
 import { tower, EXPLAIN } from './figures.js';
 import { createRunner, checkPart, runCode } from './checker.js';
 import { TRACES } from './traces.js';
@@ -18,6 +18,8 @@ const UI = {
   complete: T('Tower complete', 'Minora tayyor'), missing: T('The faint blocks are still missing.', 'Xira bloklar hali yetishmayapti.'),
   all: T('Every block is in place.', 'Hamma bloklar joyida.'), back: T('Back to lessons', 'Darslarga qaytish'),
   lessons: T('All lessons', 'Barcha darslar'), mend: T('Try the missing ones', 'Qolganlarini bajarish'),
+  practise: T('To practise', 'Mashq qilish uchun'), tryIt: T('Try', 'Bajarish'),
+  legend: T('✓ first try · ↻ after another try · ✗ not yet', "✓ birinchi urinishda · ↻ boshqa urinishdan keyin · ✗ hali emas"),
   retry: T('Retry', 'Takrorlash'), result: T('See result', "Natijani ko'rish"),
   rest: T('The rest stay on your retry list.', "Qolganlari takrorlash ro'yxatida qoladi."),
   run: T('Run', 'Ishga tushirish'),
@@ -317,6 +319,42 @@ async function start() {
       p.step.classList.toggle('run', streak.length >= CHEER && streak.includes(p.q.id));
     });
   }
+  const HOW = {
+    first: ['✓', T('first try', 'birinchi urinishda')], later: ['↻', T('after another try', 'boshqa urinishdan keyin')],
+    open: ['✗', T('not yet', 'hali emas')],
+  };
+  // First tries and what is worth another go, worked out from the answers already saved.
+  const summary = () => {
+    const tries = firstTries(quiz, load(id).subs);
+    if (!tries.length) return [];
+    const where = qid => {
+      const { part, q } = questions.find(x => x.q.id === qid), at = part.items.indexOf(q) + 1, name = tabLabel(part.title);
+      return { q, label: T(`${name.en}, question ${at}`, `${name.uz}, ${at}-savol`) };
+    };
+    const right = tries.filter(t => t.how === 'first').length;
+    const marks = el('ul', { className: 'marks' }, ...tries.map(t => {
+      const sign = el('span', { textContent: HOW[t.how][0] });
+      sign.setAttribute('aria-hidden', 'true');
+      return el('li', { className: t.how }, sign, tx(el('span', { className: 'vh' }),
+        T(`${where(t.qid).label.en}: ${HOW[t.how][1].en}`, `${where(t.qid).label.uz}: ${HOW[t.how][1].uz}`)));
+    }));
+    // Not yet comes before right after another try.
+    const rest = [...tries.filter(t => t.how === 'open'), ...tries.filter(t => t.how === 'later')].map(t => {
+      const { q, label } = where(t.qid), how = HOW[t.how][1];
+      const ideas = (q.concepts ?? []).flatMap(c => Object.prototype.hasOwnProperty.call(IDEAS, c) ? [IDEAS[c].title] : []);
+      const name = ideas.length ? T(ideas.map(i => i.en).join(' · '), ideas.map(i => i.uz).join(' · ')) : label;
+      const note = ideas.length ? T(`${label.en} · ${how.en}`, `${label.uz} · ${how.uz}`) : how;
+      const open = tx(el('button', { type: 'button' }), UI.tryIt);
+      open.setAttribute('aria-label', `${UI.tryIt.en} / ${UI.tryIt.uz}: ${label.en} / ${label.uz}`);
+      open.onclick = () => { location.hash = t.qid; };
+      return el('li', {}, el('div', {}, tx(el('span'), name), tx(el('small'), note)), open);
+    });
+    return [el('div', { className: 'summary' },
+      tx(el('h3'), T(`${right} of ${tries.length} right on the first try`, `Birinchi urinishda ${tries.length} tadan ${right} tasi to'g'ri`)),
+      marks, tx(el('p', { className: 'note' }), UI.legend),
+      ...(rest.length ? [tx(el('h3'), UI.practise), el('ul', { className: 'practise' }, ...rest)] : []))];
+  };
+
   const finishScreen = async () => {
     const done = built(), all = done.size === scored.length;
     const { best, finished } = summarize(quiz, load(id).subs), max = autoMax(quiz);
@@ -331,10 +369,10 @@ async function start() {
     // With blocks still missing, going to the first of them is the main thing to do.
     const mend = all ? [] : [tx(el('button', { type: 'button', className: 'go' }), UI.mend)];
     if (!all) mend[0].onclick = () => { location.hash = scored.find(x => !done.has(x.q.id)).q.id; };
-    if (!finished) return fill(finish, art, title, tx(el('p'), all ? UI.all : UI.missing), score,
+    if (!finished) return fill(finish, art, title, tx(el('p'), all ? UI.all : UI.missing), score, ...summary(),
       el('div', { className: 'choices' }, ...mend, button(UI.back, './', all ? 'go' : '')));
     const lessons = button(UI.lessons, './', all ? 'go' : ''), choices = el('div', { className: 'choices' }, ...mend, lessons);
-    fill(finish, art, title, score, choices);
+    fill(finish, art, title, score, ...summary(), choices);
     // The rest needs every quiz file. It is added around these nodes, so a focused button keeps the focus.
     const quizzes = await loadQuizzes();
     if (location.hash !== '#done' || !choices.isConnected) return; // left, or drawn again meanwhile

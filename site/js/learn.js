@@ -182,6 +182,14 @@ async function start() {
       }), over), note(UI.pieces)];
   };
 
+  // On a small phone the lines still to place start under the bottom panel. After a tap the page moves up to show
+  // them, never past the top of the code window. Not on arrival: the task above it has to be read first.
+  const fitOrder = () => {
+    const win = $('app').querySelector('.win.order');
+    const last = $('app').querySelector('.pieces button:last-child') || win;
+    const over = last.getBoundingClientRect().bottom + 8 - panel.getBoundingClientRect().top;
+    if (over > 0) scrollBy(0, Math.min(over, win.getBoundingClientRect().top - 8));
+  };
   // Lines of code to put in order: numbered places in a code window, and the lines still to place below it.
   const order = (v, idea) => {
     const locked = v.status === 'right' || v.status === 'shown', lines = idea.order.lines, cur = v.slots.indexOf(null);
@@ -198,7 +206,7 @@ async function start() {
     const pieces = idea.order.shuffle.filter(line => !v.slots.includes(line)).map((line, j) => {
       const piece = el('button', { type: 'button', disabled: locked || cur < 0 }, ...colored(lines[line]));
       piece.dataset.f = `q${j}`;
-      piece.onclick = act(() => lesson.place(line));
+      piece.onclick = () => { lesson.place(line); render(); fitOrder(); };
       return piece;
     });
     return [el('div', { className: 'win order' }, el('div', { className: 'file', textContent: 'main.py' }), ...rows),

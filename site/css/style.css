@@ -250,6 +250,19 @@ th .flag { display: block; color: var(--ink-2); font-size: 13px; }
 td button { padding: 4px 10px; }
 /* Deleting a student stands apart from the buttons used every day. */
 td.actions button.danger { margin-left: 24px; }
+/* A phone is too narrow for six columns: each student becomes a block, every number named, the buttons in rows. */
+@media (max-width: 560px) {
+  .students, .students tbody, .students tr, .students th, .students td { display: block; }
+  .students thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .students tr { padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  .students th, .students td { padding: 0; border: 0; }
+  .students th { font-weight: 600; }
+  .students td[data-label] { display: inline-block; margin-right: 16px; }
+  .students td[data-label]::before { content: attr(data-label) " "; color: var(--ink-2); }
+  .students td.actions { display: flex; flex-wrap: wrap; margin-top: 8px; }
+  .students td.actions button { min-height: 44px; }
+  .students td.actions button.danger { margin-left: auto; margin-right: 0; }
+}
 .answer { margin-top: 24px; }
 blockquote { margin: 8px 0; padding: 12px 14px; border-radius: 6px; background: var(--surface); white-space: pre-wrap; }
 .marking { max-width: none; margin-bottom: 8px; }

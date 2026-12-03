@@ -305,11 +305,17 @@ function showReport(box, quiz, subs, marks) {
     const r = student.row;
     const name = el('th', { scope: 'row', textContent: r.name });
     if (r.unchecked) name.append(el('span', { className: 'flag', textContent: 'code not checked' }));
+    // The label names the number where the phone layout has no column headings.
+    const cell = (label, textContent) => {
+      const td = el('td', { textContent });
+      td.setAttribute('data-label', label);
+      return td;
+    };
     return el('tr', {}, name,
-      el('td', { textContent: score(r.first, r.autoMax) }),
-      el('td', { textContent: score(r.best, r.autoMax) }),
-      el('td', { textContent: score(r.written, r.writtenMax) }),
-      el('td', { textContent: r.finished ? 'Yes' : 'No' }),
+      cell('First try', score(r.first, r.autoMax)),
+      cell('Best', score(r.best, r.autoMax)),
+      cell('Written', score(r.written, r.writtenMax)),
+      cell('Finished', r.finished ? 'Yes' : 'No'),
       el('td', { className: 'actions' },
         button(r.remark ? 'Re-mark' : r.toMark ? 'Mark' : 'View', () => openStudent(student)),
         button('Code', () => tellCode(student)),
@@ -317,7 +323,7 @@ function showReport(box, quiz, subs, marks) {
         button('Delete', () => deleteStudent(student), { className: 'danger' })));
   });
   box.append(el('h3', { textContent: 'Students' }),
-    el('div', { className: 'scroll' }, el('table', {},
+    el('div', { className: 'scroll' }, el('table', { className: 'students' },
       el('thead', {}, el('tr', {}, ...['Name', 'First try', 'Best', 'Written', 'Finished', 'Actions']
         .map(text => el('th', { scope: 'col', textContent: text })))),
       el('tbody', {}, ...rows))),

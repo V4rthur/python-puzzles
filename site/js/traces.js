@@ -389,6 +389,187 @@ export const TRACES = {
    }
   ]
  },
+ "learn/lesson-05": {
+  "if": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "temp": "12"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "temp": "12"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "temp": "12"
+    },
+    "out": "cool\n"
+   },
+   {
+    "line": null,
+    "vars": {
+     "temp": "12"
+    },
+    "out": "cool\nbye\n"
+   }
+  ],
+  "elif": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "score": "75"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "score": "75"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "score": "75"
+    },
+    "out": "pass\n"
+   },
+   {
+    "line": null,
+    "vars": {
+     "score": "75"
+    },
+    "out": "pass\nend\n"
+   }
+  ],
+  "compare": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "name": "'Ali'"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "name": "'Ali'"
+    },
+    "out": "False\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "name": "'Ali'"
+    },
+    "out": "False\nTrue\n"
+   },
+   {
+    "line": null,
+    "vars": {
+     "name": "'Ali'"
+    },
+    "out": "False\nTrue\nTrue\n"
+   }
+  ],
+  "logic": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "sunny": "True"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "sunny": "True",
+     "warm": "False"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "sunny": "True",
+     "warm": "False"
+    },
+    "out": "False\n"
+   },
+   {
+    "line": 5,
+    "vars": {
+     "sunny": "True",
+     "warm": "False"
+    },
+    "out": "False\nTrue\n"
+   },
+   {
+    "line": null,
+    "vars": {
+     "sunny": "True",
+     "warm": "False"
+    },
+    "out": "False\nTrue\nTrue\n"
+   }
+  ],
+  "truth": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "items": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "items": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "items": "0"
+    },
+    "out": "empty\n"
+   }
+  ]
+ },
  "learn/lesson-06": {
   "for": [
    {

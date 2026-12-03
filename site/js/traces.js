@@ -389,6 +389,197 @@ export const TRACES = {
    }
   ]
  },
+ "learn/lesson-03": {
+  "index": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "pets": "['cat', 'dog', 'fish']"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "pets": "['cat', 'dog', 'fish']"
+    },
+    "out": "cat\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "pets": "['cat', 'dog', 'fish']"
+    },
+    "out": "cat\nfish\n"
+   },
+   {
+    "line": null,
+    "vars": {
+     "pets": "['cat', 'dog', 'fish']"
+    },
+    "out": "cat\nfish\n3\n"
+   }
+  ],
+  "change": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "bag": "['pen', 'key']"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "bag": "['pen', 'key', 'map']"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "bag": "['cup', 'key', 'map']"
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "bag": "['cup', 'key', 'map']"
+    },
+    "out": "['cup', 'key', 'map']\n"
+   }
+  ],
+  "slice": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "n": "[10, 20, 30, 40, 50]"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "n": "[10, 20, 30, 40, 50]"
+    },
+    "out": "[20, 30]\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "n": "[10, 20, 30, 40, 50]"
+    },
+    "out": "[20, 30]\n[10, 20]\n"
+   },
+   {
+    "line": null,
+    "vars": {
+     "n": "[10, 20, 30, 40, 50]"
+    },
+    "out": "[20, 30]\n[10, 20]\n[40, 50]\n"
+   }
+  ],
+  "copy": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "x": "['tea']"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "x": "['tea']",
+     "y": "['tea']"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "x": "['tea', 'pie']",
+     "y": "['tea', 'pie']"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "x": "['tea', 'pie']",
+     "y": "['tea', 'pie']"
+    },
+    "out": "['tea', 'pie']\n"
+   },
+   {
+    "line": null,
+    "vars": {
+     "x": "['tea', 'pie']",
+     "y": "['tea', 'pie']"
+    },
+    "out": "['tea', 'pie']\n['tea', 'pie']\n"
+   }
+  ],
+  "sort": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "ages": "[30, 12, 21]"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "ages": "[30, 12, 21]",
+     "r": "[12, 21, 30]"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "ages": "[30, 12, 21]",
+     "r": "[12, 21, 30]"
+    },
+    "out": "[12, 21, 30]\n"
+   },
+   {
+    "line": null,
+    "vars": {
+     "ages": "[30, 12, 21]",
+     "r": "[12, 21, 30]"
+    },
+    "out": "[12, 21, 30]\n[30, 12, 21]\n"
+   }
+  ]
+ },
  "learn/lesson-05": {
   "if": [
    {

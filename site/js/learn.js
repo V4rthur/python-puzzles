@@ -7,7 +7,7 @@ import { runView } from './run-view.js';
 import { colored } from './highlight.js';
 import { playRun } from './play-run.js';
 import { getStudent, loadLearn, saveLearn } from './store.js';
-import { T, el, tx, fill, indentAfter, CODE_KEYS, typeKey } from './ui.js';
+import { T, el, tx, fill, indentAfter, CODE_KEYS, typeKey, learnKey } from './ui.js';
 
 const UI = {
   guess: T('Guess', 'Taxmin qiling'), watch: T('Watch', 'Kuzating'), learn: T('Learn', "O'rganing"),
@@ -99,6 +99,12 @@ async function start() {
   const win = (...code) => el('div', { className: 'win' }, el('div', { className: 'file', textContent: 'main.py' }), el('pre', {}, ...code));
   const shownCode = code => win(...colored(code));
   const note = text => tx(el('p', { className: 'note' }), text);
+  // A key's name on the thing it presses; CSS shows it only where there is a mouse or trackpad.
+  const keyName = text => {
+    const label = el('kbd', { textContent: text });
+    label.setAttribute('aria-hidden', 'true');
+    return label;
+  };
 
   // Lettered answer cards: outputs side by side, sentences stacked.
   const cards = (v, label, cols, texts) => {
@@ -106,7 +112,8 @@ async function start() {
     return [tx(el('p', { className: 'pick' }), label), el('div', { className: cols ? 'choices cols' : 'choices' }, ...texts.map((text, i) => {
       const mark = v.picked !== i ? '' : v.status === 'wrong' ? 'wrong' : 'picked';
       const card = el('button', { type: 'button', className: `choice ${mark}`, disabled: solved },
-        el('b', { textContent: 'ABC'[i] }), typeof text === 'string' ? el('span', { textContent: text }) : tx(el('span'), text));
+        el('b', { textContent: 'ABC'[i] }), typeof text === 'string' ? el('span', { textContent: text }) : tx(el('span'), text), keyName(String(i + 1)));
+      card.setAttribute('aria-keyshortcuts', String(i + 1));
       card.dataset.f = `c${i}`;
       card.setAttribute('aria-pressed', String(v.picked === i));
       card.onclick = act(() => lesson.pick(i));
@@ -354,6 +361,7 @@ async function start() {
   function paintPanel(v) {
     const [label, does, can] = mainButton(v);
     tx(go, label);
+    go.append(keyName('Enter'));
     go.disabled = !can;
     // While a run is pending Run only looks off: a disabled button would take the keyboard focus with it.
     if (screen.running) go.setAttribute('aria-disabled', 'true');
@@ -460,6 +468,17 @@ async function start() {
   document.addEventListener('touchstart', () => {}, { passive: true });
   // A held key repeats: only the first press counts.
   go.addEventListener('keydown', e => { if (e.repeat) e.preventDefault(); });
+  // Number keys choose a card and Enter presses the main button, through the same clicks as a tap.
+  document.addEventListener('keydown', e => {
+    const meant = learnKey(e);
+    if (meant === null) return;
+    const pressed = meant === 'go' ? go : $('app').querySelectorAll('.choice')[meant];
+    if (!pressed || pressed.disabled) return;
+    e.preventDefault();
+    pressed.click();
+    // Choosing by key is not a tap that could have been meant for the button: "2, Enter" typed fast must check.
+    if (meant !== 'go') settled = 0;
+  });
   back.onclick = act(() => {
     moving = null;
     $('app').className = '';

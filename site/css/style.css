@@ -409,6 +409,15 @@ body.learn { display: flex; flex-direction: column; min-height: 100vh; max-width
 .output.wrong .head { color: var(--bad-ink); }
 .output.fresh { animation: tint .45s; }
 @keyframes tint { from { border-color: var(--surface-2); background-color: var(--surface-2); } }
+/* Which key presses a card or the main button. Phones have no such keys. */
+.learn kbd { display: none; }
+@media (pointer: fine) {
+  .learn kbd { display: inline-block; min-width: 22px; padding: 0 6px; border-radius: 6px; font-family: inherit; font-size: 12px; font-weight: 500; line-height: 20px; text-align: center; }
+  .learn .choice { position: relative; }
+  .learn .choice kbd { position: absolute; top: 8px; right: 8px; background: var(--surface-2); color: var(--ink); }
+  .learn .choices:not(.cols) .choice { padding-right: 44px; }
+  .learn .panel button.go kbd { margin-left: 10px; border: 1px solid; vertical-align: 1px; }
+}
 .pick { margin: 18px 0 8px; color: var(--ink-2); font-size: 14px; }
 .choices.cols { display: flex; align-items: stretch; margin-right: -10px; }
 .choice { display: flex; align-items: center; width: 100%; margin: 0 0 14px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--paper); box-shadow: 0 4px 0 var(--line); text-align: left; }

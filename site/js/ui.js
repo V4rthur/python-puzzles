@@ -95,6 +95,14 @@ export function panelText(item, state, message, tagged = false) {
   return { title, body: repeats ? null : T(message.en, message.uz) };
 }
 
+// What a key press means on a learning screen: the number of the card to choose (0 for key 1), 'go' for the
+// main button, or null. Typing is never a command, and a focused button or link already answers to Enter.
+export function learnKey({ key, target, ctrlKey, altKey, metaKey, repeat }) {
+  if (ctrlKey || altKey || metaKey || repeat || target.isContentEditable || /^(TEXTAREA|INPUT|SELECT)$/.test(target.tagName)) return null;
+  if (key === 'Enter') return /^(BUTTON|A|SUMMARY)$/.test(target.tagName) ? null : 'go';
+  return /^[123]$/.test(key) ? Number(key) - 1 : null;
+}
+
 // What Enter should indent the next line with, given the current line up to the cursor.
 export const indentAfter = line => line.match(/^ */)[0] + (line.trimEnd().endsWith(':') ? '    ' : '');
 

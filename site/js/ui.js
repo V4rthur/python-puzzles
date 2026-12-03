@@ -1,6 +1,6 @@
 import { pointsOf, MAX_ANSWERS } from './core.js';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
-import { submit } from './api.js';
+import { submit, submitCheck } from './api.js';
 import { createQueue } from './queue.js';
 
 export const T = (en, uz) => ({ en, uz });
@@ -54,6 +54,15 @@ export function startSync(node, storage) {
   addEventListener('online', () => flush());
   flush();
   return { add: queue.add, flush, status: queue.status };
+}
+
+// Results of similar questions, in a queue of their own and without a status line: they never hold up or
+// worry anyone about the answers themselves.
+export function startChecks(storage) {
+  const queue = createQueue(storage, configured ? submitCheck : () => Promise.reject(new Error('not configured')), 'pz:checks:');
+  addEventListener('online', () => queue.flush());
+  queue.flush();
+  return row => { queue.add(row); queue.flush(); };
 }
 
 // The server refuses a level over 20000 characters of JSON for good (db/setup.sql), so stop well before that.

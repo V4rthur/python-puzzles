@@ -47,6 +47,18 @@ export async function submit(s) {
   }
 }
 
+// One result of a similar question. A database without db/concept-checks.sql refuses it as "try later", so the
+// row waits in this browser until the script has been run.
+export async function submitCheck(c) {
+  try {
+    await rpc('submit_check', { p_id: c.id, p_code: c.group_code, p_name: c.name, p_concept: c.concept, p_item: c.item_id,
+      p_source: c.source, p_correct: c.correct, p_checked_at: c.checked_at });
+  } catch (e) {
+    if (e.status >= 400 && e.status < 500 && ![404, 408, 429].includes(e.status)) e.rejected = true;
+    throw e;
+  }
+}
+
 // A database without db/student-codes.sql answers 404 PGRST202: `missing` then stands in for the reply.
 const optional = (name, args, missing) => rpc(name, args).catch(e => {
   if (e.status === 404 && e.code === 'PGRST202') return missing;

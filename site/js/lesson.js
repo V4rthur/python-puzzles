@@ -4,10 +4,12 @@ import { tower, EXPLAIN } from './figures.js';
 import { createRunner, checkPart, runCode } from './checker.js';
 import { TRACES } from './traces.js';
 import IDEAS from '../concepts/python.js';
+import { fixCard } from './fix-view.js';
+import { ideaFor } from './twins.js';
 import { runView } from './run-view.js';
 import { colored } from './highlight.js';
-import { storage, getStudent, load, save, progressRows, continueTarget, loadRun, retryUrl } from './store.js';
-import { T, el, tx, tabLabel, indentAfter, makeId, startSync, tooLong, heading, panelState, panelText, towersBuilt, fill, CODE_KEYS, typeKey } from './ui.js';
+import { storage, getStudent, load, save, progressRows, continueTarget, loadRun, retryUrl, loadSeen, saveSeen } from './store.js';
+import { T, el, tx, tabLabel, indentAfter, makeId, startSync, startChecks, tooLong, heading, panelState, panelText, towersBuilt, fill, CODE_KEYS, typeKey } from './ui.js';
 
 const UI = {
   predict: T('Output', 'Natija'), written: T('Your answer', 'Javobingiz'), code: T('Your code', 'Kodingiz'),
@@ -63,6 +65,8 @@ async function start() {
   const sent = [];
   let streak = [];
   const CHEER = 3;
+  // After a miss in a tagged lesson: which ideas already showed their card, and wrong similar questions in a row.
+  const sendCheck = startChecks(storage), carded = new Set(), wrongs = new Map();
   const keep = change => {
     const data = load(id);
     change(data);
@@ -255,7 +259,32 @@ async function start() {
       if (hints.every(h => h.open)) { more.hidden = true; hint.firstChild.focus(); } // focus would be lost with the button
       reveal(hint);
     };
-    task.append(box, ...hints);
+    const fix = el('div', { className: 'fix' });
+    task.append(box, ...hints, fix);
+    // The card of the missed idea, once per idea; after that a line that opens it again.
+    const help = key => {
+      const concept = Object.prototype.hasOwnProperty.call(IDEAS, key) ? IDEAS[key] : null;
+      if (!concept?.twins) return void console.warn(`No card for idea: ${key}`);
+      if (fix.dataset.idea === key && fix.querySelector('.card')) return; // already open here: keep its place
+      fix.dataset.idea = key;
+      // While a card is open, a phone's result panel scrolls with the page: stuck to the bottom it would cover the card.
+      const link = () => {
+        const again = tx(el('button', { type: 'button', className: 'link' }), T(`Review: ${concept.title.en}`, `Takrorlash: ${concept.title.uz}`));
+        again.onclick = () => open();
+        section.classList.remove('helping');
+        fill(fix, again);
+      };
+      const open = () => {
+        const card = fixCard(key, concept, { runner, student, isMe, send: sendCheck, seen: loadSeen, keep: saveSeen, wrongs,
+          back: () => { link(); field.focus(); reveal(field, 'nearest'); } });
+        section.classList.add('helping');
+        fill(fix, card);
+        reveal(box, 'start'); // the result, with the start of the card under it
+      };
+      if (carded.has(key)) return link();
+      carded.add(key);
+      open();
+    };
     // On a phone the lesson note goes under the answer box, which it would push behind the buttons.
     if (!index && innerWidth < 900) box.before(intro);
 
@@ -286,6 +315,10 @@ async function start() {
         paint();
         if (field.value !== answer) return close(); // edited during the check
         openResult(panelState(results[q.id], messages[q.id]), messages[q.id], cheer);
+        if (q.concepts && part.id !== 'warmup' && results[q.id] != null) {
+          if (results[q.id] < pointsOf(q)) help(ideaFor(q, messages[q.id]));
+          else { fix.textContent = ''; section.classList.remove('helping'); }
+        }
         // The hidden Check button takes the keyboard focus with it.
         if (pressed && [check, document.body].includes(document.activeElement)) (again.hidden ? next : again).focus();
         if (results[q.id] === pointsOf(q) && scored.some(x => x.q === q)) { // the block lands first, then the picture
@@ -301,7 +334,8 @@ async function start() {
             why.hidden = !q.show;
             if (!art.querySelector('.run-view')) watch.hidden = !trace;
           }
-          reveal(field, 'nearest'); // the panel may have grown over the answer
+          if (section.classList.contains('helping')) reveal(box, 'start');
+          else reveal(field, 'nearest'); // the panel may have grown over the answer
         }
       } finally { checks.forEach(b => { b.disabled = false; }); }
     };

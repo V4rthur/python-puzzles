@@ -459,6 +459,10 @@ async function deleteStudent(student) {
   const filter = where({ group_code: code, name_key: student.key });
   // Submissions last: if a request fails, the student is still listed and can be deleted again.
   await rest(`marks?${filter}`, { method: 'DELETE' }, token);
+  // Without db/concept-checks.sql there is no such table, and nothing to delete.
+  try { await rest(`concept_checks?${filter}`, { method: 'DELETE' }, token); } catch (error) {
+    if (!noStudents(error)) throw error;
+  }
   try { await rest(codeRow(code, student), { method: 'DELETE' }, token); } catch (error) {
     if (!noStudents(error)) throw error;
   }

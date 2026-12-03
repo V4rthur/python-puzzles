@@ -330,6 +330,8 @@ html.theme-fade, html.theme-fade * { transition: background-color .45s ease, bor
   .lesson #notice:empty, .lesson #status:empty { margin: 0; }
   .art { margin-bottom: 8px; }
   .stage .panel { margin-top: auto; }
+  /* With an idea card open (fix-view.js) the panel stays in the page, above the card. */
+  .lesson .stage.helping .panel { order: 0; position: relative; max-height: none; margin: 8px 0 0; padding: 4px 8px 4px 12px; border-radius: 12px; }
 }
 /* There the green button takes the whole width, above the others; short screens keep one compact row. */
 @media (max-width: 899px) and (min-height: 500px) {
@@ -501,3 +503,21 @@ body.learn { display: flex; flex-direction: column; min-height: 100vh; max-width
 pre, input.code, textarea.code, .keys button, .vars, .cols .choice span, .slot, .chips button { font-variant-ligatures: none; }
 /* JetBrains Mono is wider than the old code font: this keeps as much on a line of a phone as before. */
 @media (max-width: 480px) { .win pre { font-size: 14.5px; } }
+
+/* "Let's fix this idea" (fix-view.js): the card under a missed question, then similar questions. */
+.fix:empty { display: none; }
+.fix { margin: 12px 0; }
+.fix .card { padding: 16px; border-radius: 16px; background: var(--surface); scroll-margin-top: 8px; }
+.fix .card:focus { outline: none; }
+.fix .kicker { margin: 0; color: var(--go); font-size: 14px; font-weight: 600; }
+.fix h3 { margin: 4px 0 8px; font-size: 1.2rem; font-weight: 600; line-height: 1.3; }
+.fix .hook { font-weight: 600; }
+.fix .card .win { margin: 12px 0; }
+.fix .card input, .fix .card textarea { background: var(--paper); scroll-margin-bottom: calc(40vh + 12px); }
+.fix .card .row { margin-top: 12px; }
+.fix .result { margin-bottom: 12px; padding: 10px 12px; border-radius: 12px; }
+.fix .result.right { background: var(--ok-wash); }
+.fix .result.wrong { background: var(--no-wash); }
+.fix .result p { margin: 4px 0 0; white-space: pre-line; }
+.fix ol { margin: 0; padding-left: 20px; }
+.fix button.link { margin: 0; min-height: 44px; }

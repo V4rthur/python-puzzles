@@ -92,7 +92,7 @@ function explained(t, error, ideas) {
 
 // A test earns its point only if it passes on every data set, so typed-in answers do not pass.
 async function checkCode(item, source, runner, ideas) {
-  let got = 0;
+  let got = 0, idea; // idea: the first failed tagged test's, if the student's code got far enough to try it
   const errors = new Map(); // by English text, to show each once
   for (const t of item.tests) {
     let error = '';
@@ -101,6 +101,7 @@ async function checkCode(item, source, runner, ideas) {
       if (error) break;
     }
     if (!error) { got++; continue; }
+    if (!idea && t.concept && error !== 'Timeout' && !CANNOT_RUN.test(error) && Object.prototype.hasOwnProperty.call(ideas, t.concept)) idea = t.concept;
     // Python's own errors stay in English; failed checks use the translated message.
     const text = error === 'Timeout' ? TOO_LONG : t.concept && !CANNOT_RUN.test(error) ? explained(t, error, ideas)
       : error.startsWith('AssertionError') ? t.msg : T(error, error);
@@ -108,11 +109,12 @@ async function checkCode(item, source, runner, ideas) {
     if (error === 'Timeout') break; // the other tests run the same code: do not wait again
   }
   // `ok` is not `got === points`: an unscored item has 0 points even when its tests fail.
-  return { got: Math.min(got, pointsOf(item)), ok: got === item.tests.length, errors: [...errors.values()] };
+  return { got: Math.min(got, pointsOf(item)), ok: got === item.tests.length, errors: [...errors.values()], idea };
 }
 
-const score = (item, { got, ok, errors }) => ({
+const score = (item, { got, ok, errors, idea }) => ({
   ok,
+  ...(idea ? { idea } : {}),
   en: [`${got} of ${pointsOf(item)} points`, ...errors.map(e => e.en)].join('\n'),
   uz: [`${pointsOf(item)} balldan ${got} ball`, ...errors.map(e => e.uz)].join('\n'),
 });

@@ -521,3 +521,22 @@ pre, input.code, textarea.code, .keys button, .vars, .cols .choice span, .slot, 
 .fix .result p { margin: 4px 0 0; white-space: pre-line; }
 .fix ol { margin: 0; padding-left: 20px; }
 .fix button.link { margin: 0; min-height: 44px; }
+
+/* "My gaps" (home.js) and the daily review (lesson.js). */
+.gapscreen > .link { margin: 0 0 8px -4px; min-height: 44px; }
+.gaps, .returns { list-style: none; margin: 0 0 20px; padding: 0; }
+.gaps li, .returns li { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding: 12px 14px; border-radius: 12px; background: var(--surface); }
+.gaps li > span:first-child, .returns li > span:first-child { min-width: 0; }
+.gaps li > span:last-child, .returns li > span:last-child { margin-left: 12px; white-space: nowrap; }
+.gapscreen > .go { display: block; width: 100%; }
+.panel .fb > span.when { display: block; margin-top: 6px; font-weight: 600; }
+.stage.reviewing .art:empty { display: none; }
+.meter { display: flex; margin: 0 -3px 16px; }
+.meter i { flex: 1; height: 10px; margin: 0 3px; border-radius: 5px; background: var(--surface-2); }
+.meter i.on { background: var(--go); }
+@media (min-width: 900px) {
+  /* One column: with no tower, a second one would stay empty. */
+  body.lesson.reviewing { max-width: 672px; }
+  .stage.reviewing { grid-template-columns: minmax(0, 1fr); }
+  .stage.reviewing .art { min-height: 0; }
+}

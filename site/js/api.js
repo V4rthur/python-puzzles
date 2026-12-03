@@ -77,6 +77,10 @@ export const signInClaim = (group, name) => claim(group, name).catch(e => {
 export const history = (group, name, studentCode) =>
   optional('history', { p_code: group, p_name: name, p_student: studentCode }, { status: 'off' });
 
+// Review results saved from other devices; 'off' without db/review-history.sql.
+export const reviewHistory = (group, name, studentCode) =>
+  optional('review_history', { p_code: group, p_name: name, p_student: studentCode }, { status: 'off' });
+
 export const signIn = async (email, password) =>
   (await call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } })).access_token;
 

@@ -5,10 +5,11 @@ import { createRunner, checkPart, runCode } from './checker.js';
 import { TRACES } from './traces.js';
 import IDEAS from '../concepts/python.js';
 import { fixCard } from './fix-view.js';
-import { ideaFor } from './twins.js';
+import { ideaFor, dayOf } from './twins.js';
+import { schedule, daysUntil } from './review.js';
 import { runView } from './run-view.js';
 import { colored } from './highlight.js';
-import { storage, getStudent, load, save, progressRows, continueTarget, loadRun, retryUrl, loadSeen, saveSeen } from './store.js';
+import { storage, getStudent, load, save, progressRows, continueTarget, loadRun, saveRun, reviewUrl, loadSeen, saveSeen, loadChecks, saveCheck } from './store.js';
 import { T, el, tx, tabLabel, indentAfter, makeId, startSync, startChecks, tooLong, heading, panelState, panelText, towersBuilt, fill, CODE_KEYS, typeKey } from './ui.js';
 
 const UI = {
@@ -22,8 +23,9 @@ const UI = {
   lessons: T('All lessons', 'Barcha darslar'), mend: T('Try the missing ones', 'Qolganlarini bajarish'),
   practise: T('To practise', 'Mashq qilish uchun'), tryIt: T('Try', 'Bajarish'),
   legend: T('✓ first try · ↻ after another try · ✗ not yet', "✓ birinchi urinishda · ↻ boshqa urinishdan keyin · ✗ hali emas"),
-  retry: T('Retry', 'Takrorlash'), result: T('See result', "Natijani ko'rish"),
-  rest: T('The rest stay on your retry list.', "Qolganlari takrorlash ro'yxatida qoladi."),
+  daily: T('Daily review', 'Kundalik takrorlash'), result: T('See result', "Natijani ko'rish"),
+  leaves: T('Done: it leaves your list.', "Tayyor: ro'yxatdan chiqdi."), still: T('Still due', 'Hali takrorlanmagan'),
+  gone: T('Off your list', "Ro'yxatdan chiqdi"),
   run: T('Run', 'Ishga tushirish'),
   running: T('Running… Python takes a few seconds to load the first time.', 'Ishlamoqda… Birinchi marta Python yuklanishi bir necha soniya oladi.'),
   checking: T('Checking… Code needs Python, which takes a few seconds to load the first time.',
@@ -74,7 +76,6 @@ async function start() {
     if (!save(id, data)) tx($('notice'), UI.noSave);
   };
 
-  document.title = quiz.title.en;
   $('who').textContent = `${student.name} · ${student.code}`;
   const steps = el('nav', { className: 'steps' });
   steps.setAttribute('aria-label', 'Questions / Savollar');
@@ -83,17 +84,53 @@ async function start() {
   const crumb = el('h1', { className: 'crumb' });
   $('app').append(crumb, intro);
 
-  const questions = quiz.parts.flatMap(part => part.items.map(q => ({ part, q })));
+  const all = quiz.parts.flatMap(part => part.items.map(q => ({ part, q })));
+  // A daily review walks through due items, which may be in several lessons. An idea is asked as a similar question.
+  const queue = params.has('review') ? loadRun() : [];
+  const twinPart = twin => ({ id: 'review', title: UI.daily, items: [twin] });
+  const here = queue.filter(i => i.quiz === id).flatMap(i => {
+    if (!i.idea) return all.filter(x => x.q.id === i.qid);
+    const twin = Object.prototype.hasOwnProperty.call(IDEAS, i.idea) && IDEAS[i.idea].twins?.find(t => t.id === i.qid);
+    return twin ? [{ part: twinPart(twin), q: twin, idea: i.idea }] : [];
+  });
+  const reviewing = here.length > 0;
+  const questions = reviewing ? here : all;
+  document.title = reviewing ? UI.daily.en : quiz.title.en;
   const scored = questions.filter(({ part, q }) => part.id !== 'warmup' && q.type !== 'written' && pointsOf(q) > 0);
   const built = () => earned(quiz, load(id).subs);
-  // A retry run walks through missed questions, which may be in several lessons.
-  const queue = params.has('retry') ? loadRun() : [];
-  const here = queue.filter(i => i.quiz === id && questions.some(({ q }) => q.id === i.qid));
-  const retrying = here.length > 0;
   const place = qid => queue.findIndex(i => i.quiz === id && i.qid === qid);
-  $('steps-bar').hidden = retrying;
+  // In a review the question buttons would name the lesson's levels: one pill per item shows how far along it is.
+  const meter = el('div', { className: 'meter' }, ...queue.map(() => el('i')));
+  meter.setAttribute('aria-hidden', 'true'); // the line under it says the same in words
+  if (reviewing) fill($('steps-bar'), meter);
+  document.body.classList.toggle('reviewing', reviewing);
+  const answered = () => {
+    const done = queue.filter(i => typeof i.right === 'boolean').length;
+    [...meter.children].forEach((pill, i) => pill.classList.toggle('on', i < done));
+  };
 
-  const panels = questions.map(({ part, q }, index) => {
+  // Saves one review answer and says when the item comes back.
+  const record = (q, idea, right, subs) => {
+    const at = place(q.id), now = new Date();
+    const row = { id: makeId(), group_code: student.code, name: student.name, concept: idea ?? quiz.id, item_id: q.id,
+      source: 'review', correct: right, checked_at: now.toISOString() };
+    saveCheck(row);
+    sendCheck(row);
+    if (typeof queue[at].right !== 'boolean') queue[at].right = right; // the finish screen counts first checks
+    saveRun(queue);
+    answered();
+    const item = schedule({ [quiz.id]: quiz }, () => subs, [...loadChecks(), row], IDEAS)
+      .find(i => i.key === (idea ?? `${quiz.id}:${q.id}`));
+    const days = item && daysUntil(item.due, dayOf(now));
+    const when = !item ? UI.leaves : days <= 1 ? T('Comes back tomorrow.', 'Ertaga qaytadi.')
+      : T(`Comes back in ${days} days.`, `${days} kundan keyin qaytadi.`);
+    const lesson = LESSONS.find(l => l.quiz === quiz.id);
+    const named = T(lesson.no ? `Lesson ${lesson.no}, ${lesson.title.en}` : lesson.title.en,
+      lesson.no ? `${lesson.no}-dars, ${lesson.title.uz}` : lesson.title.uz);
+    return T(`${named.en} · ${when.en}`, `${named.uz} · ${when.uz}`);
+  };
+
+  const panels = questions.map(({ part, q, idea }, index) => {
     const step = el('button', { type: 'button' });
     const name = tabLabel(part.title);
     step.setAttribute('aria-label', `${name.en} / ${name.uz}: ${part.items.indexOf(q) + 1}`);
@@ -102,7 +139,7 @@ async function start() {
     steps.append(step);
 
     const task = el('div', { className: 'task' }, tx(el('h2'), heading(q.type))), art = el('div', { className: 'art' });
-    const section = el('section', { className: 'stage' }, task, art);
+    const section = el('section', { className: reviewing ? 'stage reviewing' : 'stage' }, task, art);
     if (q.prompt) task.append(tx(el('p', { className: 'prompt' }), q.prompt));
     // The same code window as on the learn screens.
     if (q.code) task.append(el('div', { className: 'win' }, el('div', { className: 'file', textContent: 'main.py' }), el('pre', {}, ...colored(q.code))));
@@ -114,7 +151,7 @@ async function start() {
     field.spellcheck = prose;
     // Phone keyboards must not capitalise or "correct" code.
     if (!prose) for (const a of ['autocapitalize', 'autocorrect']) field.setAttribute(a, 'off');
-    field.value = saved[q.id] ?? q.start ?? '';
+    field.value = (reviewing ? q.start : saved[q.id] ?? q.start) ?? ''; // a review never shows the old answer
     const feedback = el('p', { className: 'fb' });
     feedback.setAttribute('role', 'status');
     task.append(el('label', {}, tx(el('span'), UI[q.type]), field));
@@ -133,11 +170,11 @@ async function start() {
     let pending; // the picture that follows a correct answer
     const next = tx(el('button', { type: 'button', className: 'next' }), index === questions.length - 1 ? UI.finish : UI.next);
     next.onclick = () => {
-      if (!retrying) return void (location.hash = questions[index + 1]?.q.id ?? 'done');
+      if (!reviewing) return void (location.hash = questions[index + 1]?.q.id ?? 'done');
       const item = queue[place(q.id) + 1];
-      if (!item) location.hash = 'retried';
+      if (!item) location.hash = 'reviewed';
       else if (item.quiz === id) location.hash = item.qid;
-      else location.href = retryUrl(item);
+      else location.href = reviewUrl(item);
     };
     checks.push(check);
     // The one green button: Check while answering, then Next or Try again.
@@ -154,7 +191,10 @@ async function start() {
     };
     const solved = () => { close(); main(next); };
     const openResult = (state, message, cheer) => {
-      const { title, body } = panelText(q, state, message, tagged);
+      // A similar question is worth nothing: no points in its title lines, nor on the first line of a failed task.
+      const rest = text => text.split('\n').slice(1).join('\n');
+      const shown = idea && q.type === 'code' && state !== 'right' && message ? T(rest(message.en), rest(message.uz)) : message;
+      const { title, body } = panelText(idea ? { ...q, points: 0 } : q, state, shown, tagged);
       const done = state === 'right' || state === 'saved';
       box.className = `panel ${state}${tagged ? ' explains' : ''}`;
       feedback.textContent = '';
@@ -174,7 +214,7 @@ async function start() {
     // Text goes to the centre: before Safari 14.1 'nearest' leaves it behind the sticky buttons.
     const reveal = (node, block = 'center') => { if (innerWidth < 900) node.scrollIntoView({ block }); };
 
-    const panel = { part, q, step, section, art, box, next, solved, revealed: false };
+    const panel = { part, q, idea, step, section, art, box, next, solved, revealed: false };
     const explain = () => {
       panel.revealed = true;
       why.hidden = true;
@@ -196,7 +236,7 @@ async function start() {
 
     field.addEventListener('input', () => {
       if (!isMe()) return;
-      keep(data => { data.answers[q.id] = field.value; });
+      if (!idea) keep(data => { data.answers[q.id] = field.value; }); // a similar question keeps no answer
       close();
     });
     again.onclick = () => { close(); field.focus(); reveal(field, 'nearest'); };
@@ -299,29 +339,37 @@ async function start() {
       try {
         const { results, messages } = await checkPart({ items: [q] }, { [q.id]: answer }, runner, IDEAS);
         const before = load(id).subs;
-        const state = levelState(before, part.id, part.items.map(i => i.id), q.id, answer, results[q.id]);
-        if (tooLong(state.answers)) return void tx(feedback, UI.tooLong);
-        const sub = { id: makeId(), group_code: student.code, name: student.name, quiz: quiz.id, part: part.id, ...state, checked_at };
-        // Queued first, under the student who pressed Check, whatever happens to this page next.
-        const queued = sync.add(sub);
-        if (!isMe()) return;
-        keep(data => { data.subs.push(sub); });
-        const longer = nextRun(streak, quiz, [...before, ...sent], q.id, results[q.id]);
-        const cheer = longer.length > streak.length && longer.length >= CHEER ? longer.length : 0;
-        streak = longer;
-        sent.push(sub);
-        if (!queued) tx($('notice'), UI.keepOpen); // after keep, which resets the notice
-        sync.flush(true);
-        paint();
+        let sub, cheer = 0;
+        // A similar question is not part of a lesson: only its review row is saved.
+        if (!idea) {
+          const state = levelState(before, part.id, part.items.map(i => i.id), q.id, answer, results[q.id]);
+          if (tooLong(state.answers)) return void tx(feedback, UI.tooLong);
+          sub = { id: makeId(), group_code: student.code, name: student.name, quiz: quiz.id, part: part.id, ...state, checked_at };
+          // Queued first, under the student who pressed Check, whatever happens to this page next.
+          const queued = sync.add(sub);
+          if (!isMe()) return;
+          keep(data => { data.subs.push(sub); });
+          if (!reviewing) {
+            const longer = nextRun(streak, quiz, [...before, ...sent], q.id, results[q.id]);
+            cheer = longer.length > streak.length && longer.length >= CHEER ? longer.length : 0;
+            streak = longer;
+            sent.push(sub);
+          }
+          if (!queued) tx($('notice'), UI.keepOpen); // after keep, which resets the notice
+          sync.flush(true);
+          paint();
+        } else if (!isMe()) return;
         if (field.value !== answer) return close(); // edited during the check
         openResult(panelState(results[q.id], messages[q.id]), messages[q.id], cheer);
-        if (q.concepts && part.id !== 'warmup' && results[q.id] != null) {
+        if (reviewing && results[q.id] != null)
+          feedback.append(tx(el('span', { className: 'when' }), record(q, idea, results[q.id] === pointsOf(q), sub ? [...before, sub] : before)));
+        if (!reviewing && q.concepts && part.id !== 'warmup' && results[q.id] != null) {
           if (results[q.id] < pointsOf(q)) help(ideaFor(q, messages[q.id]));
           else { fix.textContent = ''; section.classList.remove('helping'); }
         }
         // The hidden Check button takes the keyboard focus with it.
         if (pressed && [check, document.body].includes(document.activeElement)) (again.hidden ? next : again).focus();
-        if (results[q.id] === pointsOf(q) && scored.some(x => x.q === q)) { // the block lands first, then the picture
+        if (!reviewing && results[q.id] === pointsOf(q) && scored.some(x => x.q === q)) { // the block lands first, then the picture
           why.hidden = true;
           watch.hidden = !trace;
           panel.revealed = false;
@@ -420,47 +468,61 @@ async function start() {
     else choices.insertBefore(onward, lessons);
   };
 
-  const retryResult = async () => {
+  const reviewResult = async () => {
     fill(finish);
     const quizzes = await loadQuizzes();
-    if (location.hash !== '#retried') return;
-    const fixed = queue.filter(i => quizzes[i.quiz] && earned(quizzes[i.quiz], load(i.quiz).subs).has(i.qid)).length;
+    if (location.hash !== '#reviewed') return;
+    const items = schedule(quizzes, quizId => load(quizId).subs, loadChecks(), IDEAS), today = dayOf(new Date());
+    // How many of this review come back when, soonest first.
+    const counts = new Map();
+    for (const run of queue) {
+      const item = items.find(i => i.key === (run.idea ?? `${run.quiz}:${run.qid}`));
+      const days = typeof run.right !== 'boolean' ? 0 : item ? Math.max(1, daysUntil(item.due, today)) : Infinity;
+      counts.set(days, (counts.get(days) ?? 0) + 1);
+    }
+    const label = days => days === 0 ? UI.still : days === Infinity ? UI.gone : days === 1 ? T('Back tomorrow', 'Ertaga qaytadi')
+      : T(`Back in ${days} days`, `${days} kundan keyin`);
+    const list = el('ul', { className: 'returns' }, ...[...counts].sort(([a], [b]) => a - b)
+      .map(([days, n]) => el('li', {}, tx(el('span'), label(days)), el('span', { textContent: n }))));
+    const right = queue.filter(i => i.right === true).length;
     const back = tx(el('button', { type: 'button', className: 'go' }), UI.lessons);
     back.onclick = () => { location.href = './'; };
-    fill(finish, tx(el('h2'), T(`You fixed ${fixed} of ${queue.length}`, `${queue.length} tadan ${fixed} tasini tuzatdingiz`)),
-      ...(fixed < queue.length ? [tx(el('p'), UI.rest)] : []), back);
+    fill(finish, tx(el('h2'), T(`${right} of ${queue.length} right`, `${queue.length} tadan ${right} tasi to'g'ri`)), list, back);
   };
 
   // The open question is kept in the address, so a reload stays on it.
   const show = () => {
-    const retried = retrying && location.hash === '#retried';
-    const ended = retried || location.hash === '#done';
-    const asked = panels.find(p => `#${p.q.id}` === location.hash);
-    // A retry run only opens its own questions.
-    const open = ended ? null : retrying ? panels.find(p => p.q.id === (asked && place(asked.q.id) >= 0 ? asked.q.id : here[0].qid))
-      : asked ?? panels[0];
+    const reviewed = reviewing && location.hash === '#reviewed';
+    const ended = reviewed || (!reviewing && location.hash === '#done');
+    // In a review `panels` holds only its own questions.
+    const open = ended ? null : panels.find(p => `#${p.q.id}` === location.hash) ?? panels[0];
     for (const p of panels) {
       p.section.hidden = p !== open;
       if (p === open) p.step.setAttribute('aria-current', 'step');
       else p.step.removeAttribute('aria-current');
     }
     finish.hidden = !ended;
-    intro.hidden = retrying || open !== panels[0];
+    intro.hidden = reviewing || open !== panels[0];
     paint();
-    if (retried) {
-      tx(crumb, UI.retry);
-      return retryResult();
+    answered();
+    if (reviewed) {
+      tx(crumb, UI.daily);
+      return reviewResult();
     }
     if (ended) {
       tx(crumb, quiz.title);
       return finishScreen();
     }
     const { part } = open;
-    if (retrying) {
+    if (reviewing) {
+      // No lesson name here: knowing it would give the idea away. It appears with the result.
       const at = place(open.q.id) + 1;
-      tx(crumb, T(`Retry ${at} of ${queue.length} · ${quiz.title.en}`, `Takrorlash ${at}/${queue.length} · ${quiz.title.uz}`));
+      tx(crumb, T(`${UI.daily.en} · ${at} of ${queue.length}`, `${UI.daily.uz} · ${at}/${queue.length}`));
       tx(open.next, at === queue.length ? UI.result : UI.next);
-    } else tx(crumb, T(`${quiz.title.en} · ${part.title.en}`, `${quiz.title.uz} · ${part.title.uz}`));
+      if (open.idea) saveSeen({ ...loadSeen(), [open.q.id]: dayOf(new Date()) });
+      return;
+    }
+    tx(crumb, T(`${quiz.title.en} · ${part.title.en}`, `${quiz.title.uz} · ${part.title.uz}`));
     if (built().has(open.q.id) || open.box.matches('.right, .saved')) open.solved();
     if (!open.revealed) fill(open.art, tower(quiz, built()));
   };

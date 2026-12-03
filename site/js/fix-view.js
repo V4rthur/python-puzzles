@@ -12,8 +12,8 @@ const UI = {
   similar: T('Similar question', "O'xshash savol"), worked: T('Worked example', 'Yechilgan misol'),
   output: T('Output', 'Natija'), code: T('Your code', 'Kodingiz'), check: T('Check', 'Tekshirish'),
   empty: T('Write an answer first', 'Avval javob yozing'), checking: T('Checking…', 'Tekshirilmoqda…'),
-  right: T('✓ Correct', "✓ To'g'ri"), wrong: T('✗ Not quite', '✗ Hali emas'), fixed: T('Idea fixed.', "G'oya tuzatildi."),
-  stop: T("Let's leave this for now. You can come back to it later.", "Hozircha shu yerda to'xtaymiz. Keyinroq qaytishingiz mumkin."),
+  right: T('✓ Correct', "✓ To'g'ri"), wrong: T('✗ Not quite', '✗ Hali emas'), fixed: T('Idea fixed. It comes back tomorrow.', "G'oya tuzatildi. U ertaga qaytadi."),
+  stop: T("Let's leave this for now. It's in your gaps list.", "Hozircha shu yerda to'xtaymiz. U bo'shliqlaringiz ro'yxatida."),
   done: T('You have tried all the similar questions for today.', "Bugun barcha o'xshash savollarni sinab ko'rdingiz."),
 };
 

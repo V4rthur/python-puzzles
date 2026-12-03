@@ -4,7 +4,7 @@ export const norm = s => s.replace(/[\[\](){},'"]/g, ' ').trim().replace(/\s+/g,
 export const pointsOf = item => item.points ?? (item.type === 'code' ? item.tests.length : 1);
 
 // Auto-scored questions; the warm-up never counts.
-const autoItems = quiz => quiz.parts.filter(p => p.id !== 'warmup').flatMap(p =>
+export const autoItems = quiz => quiz.parts.filter(p => p.id !== 'warmup').flatMap(p =>
   p.items.filter(q => q.type !== 'written' && pointsOf(q) > 0).map(q => ({ ...q, part: p.id })));
 
 export const autoMax = quiz => autoItems(quiz).reduce((t, q) => t + pointsOf(q), 0);
@@ -24,7 +24,7 @@ export const isFilled = (item, value = '') =>
 const byTime = subs => [...subs].sort((a, b) => Date.parse(a.checked_at) - Date.parse(b.checked_at));
 
 // Submissions are student-supplied JSON: anything but a number from 0 to the item's points counts as "not checked".
-const resultOf = (s, item) => {
+export const resultOf = (s, item) => {
   const r = s.results?.[item.id];
   return typeof r === 'number' && r >= 0 && r <= pointsOf(item) ? r : null;
 };

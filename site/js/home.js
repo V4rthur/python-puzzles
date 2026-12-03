@@ -1,7 +1,11 @@
 import { LESSONS, LEARN, loadQuizzes } from './lessons.js';
-import { checkGroup, claim, signInClaim, history } from './api.js';
+import { checkGroup, claim, signInClaim, history, reviewHistory } from './api.js';
+import { schedule, dueNow, coming, daysUntil } from './review.js';
+import { nextTwin, dayOf } from './twins.js';
+import { autoItems } from './core.js';
+import IDEAS from '../concepts/python.js';
 import { storage, getStudent, setStudent, same, syncStudent, clearStudent, load, merge, forget, showCode, progressRows,
-  continueTarget, retryList, retryUrl, saveRun, loadLearn } from './store.js';
+  continueTarget, reviewUrl, saveRun, loadLearn, loadChecks, loadSeen, syncReviews } from './store.js';
 import { cover, tower, connector } from './figures.js';
 import { T, el, tx, configured, NOT_CONFIGURED, startSync, towersBuilt } from './ui.js';
 
@@ -29,7 +33,7 @@ const REMOVE = T('Remove your answers from this browser? Typing you have not che
 const failure = e => e.message === 'bad_group' ? CLOSED
   : T('Cannot connect. Check the internet connection and try again.', "Ulanib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.");
 
-// {screen: 'code' | 'enter', student}: shows the code or the code field, only while that student is signed in.
+// {screen: 'code' | 'enter' | 'gaps', student}: shows that screen, only while that student is signed in.
 let shown = null;
 // The signed-in student whose name already has a code that this browser does not know.
 let taken = null;
@@ -64,6 +68,7 @@ async function useCode(student, typed, unchanged) {
   // 'off': the database has no codes, so sign in without one.
   if (!setStudent(reply.status === 'ok' ? { ...student, key } : student)) return NO_SAVE;
   merge(reply.subs);
+  if (reply.status === 'ok') await syncReviews({ reviewHistory }, getStudent());
   shown = null;
   render();
 }
@@ -72,7 +77,7 @@ async function useCode(student, typed, unchanged) {
 async function sync() {
   if (!configured) return;
   try {
-    await syncStudent({ claim, history }, (what, student) => {
+    await syncStudent({ claim, history, reviewHistory }, (what, student) => {
       if (what === 'taken') {
         // The line is already there: drawing again would clear a code being typed.
         if (taken && same(taken)) return;
@@ -182,6 +187,50 @@ function codeEntry(student) {
     el('p', { className: 'lead', textContent: `${student.name} · ${student.code}` }), form);
 }
 
+// Everything this student has to review, worked out from what this browser holds.
+const gaps = loaded => schedule(loaded, quizId => load(quizId).subs, loadChecks(), IDEAS);
+
+function gapName(item, loaded) {
+  if (item.kind === 'idea') return IDEAS[item.concept].title;
+  const lesson = LESSONS.find(l => l.quiz === item.quiz), at = autoItems(loaded[item.quiz]).findIndex(q => q.id === item.qid) + 1;
+  return T(`${lesson.title.en}: question ${at}`, `${lesson.title.uz}: ${at}-savol`);
+}
+
+function startReview(items) {
+  const today = dayOf(new Date()), seen = loadSeen();
+  const run = dueNow(items, today).map(item => {
+    if (item.kind === 'question') return { quiz: item.quiz, qid: item.qid };
+    const { twins } = IDEAS[item.concept];
+    return { quiz: item.quiz, idea: item.concept, qid: (nextTwin(twins, seen, today) ?? twins[0]).id };
+  });
+  if (run.length && saveRun(run)) location.href = reviewUrl(run[0]);
+}
+
+// "My gaps": what is due today and what comes back later.
+function gapsScreen(loaded) {
+  const items = gaps(loaded), today = dayOf(new Date());
+  const due = items.filter(i => i.due <= today), later = coming(items, today);
+  const back = tx(el('button', { type: 'button', className: 'link' }), T('Back', 'Orqaga'));
+  back.onclick = () => { shown = null; render(); };
+  const list = (rows, note) => el('ul', { className: 'gaps' }, ...rows.map(item =>
+    el('li', {}, tx(el('span'), gapName(item, loaded)), tx(el('span', { className: 'note' }), note(item)))));
+  const lesson = item => {
+    const row = LESSONS.find(l => l.quiz === item.quiz);
+    return row.no ? T(`Lesson ${row.no}`, `${row.no}-dars`) : T('Review', 'Takrorlash');
+  };
+  const when = item => {
+    const days = daysUntil(item.due, today);
+    return days === 1 ? T('tomorrow', 'ertaga') : T(`in ${days} days`, `${days} kundan keyin`);
+  };
+  const start = tx(el('button', { type: 'button', className: 'go' }), T('Start review', 'Takrorlashni boshlash'));
+  start.onclick = () => startReview(items);
+  return el('div', { className: 'gapscreen' }, back, tx(el('h1'), T('My gaps', "Bo'shliqlarim")),
+    ...(due.length ? [tx(el('h2'), T(`Due today · ${due.length}`, `Bugun · ${due.length}`)), list(due, lesson)]
+      : [tx(el('p'), T('Nothing to review today. Nice work.', "Bugun takrorlaydigan narsa yo'q. Barakalla."))]),
+    ...(later.length ? [tx(el('h2'), T('Coming up', 'Keyingilari')), list(later, when)] : []),
+    ...(due.length ? [start] : []));
+}
+
 function lessonList(student, loaded, heading) {
   const { rows, done, total } = progressRows(LESSONS, loaded, load);
   const target = continueTarget(rows, load);
@@ -260,17 +309,16 @@ function lessonList(student, loaded, heading) {
     el('li', {}, el('div', { className: 'soon' }, tx(el('span'), title(row)), tx(el('span', { className: 'info' }), STATES.soon)))));
   const bar = el('progress', { max: total, value: done });
   bar.setAttribute('aria-label', 'Progress / Natija');
-  const misses = retryList(LESSONS, loaded, load);
+  const items = gaps(loaded), today = dayOf(new Date()), count = dueNow(items, today).length;
   // Quiet: Continue stays the one green button.
-  const retry = tx(el('button', { type: 'button', className: 'retry' }),
-    T(`Retry ${misses.length} missed`, `Xatolarni takrorlash (${misses.length})`));
-  retry.onclick = () => { if (saveRun(misses)) location.href = retryUrl(misses[0]); };
+  const retry = opens('gaps', count ? T(`Review ${count} today`, `Bugun takrorlash (${count})`) : T('My gaps', "Bo'shliqlarim"));
+  retry.className = 'retry';
   return el('div', {},
     el('p', { className: 'who' }, el('strong', { textContent: student.name }), ` · ${student.code} `, ...mine, out),
     el('div', { className: 'cols' },
       el('div', {}, heading, ...(next ? [next] : []),
         tx(el('p', { className: 'progress' }), towersBuilt(done, total)),
-        bar, ...(misses.length ? [retry] : []), ...again),
+        bar, ...(items.length ? [retry] : []), ...again),
       el('div', {}, path, ...(soon.childElementCount ? [tx(el('h2'), T('Coming soon', 'Tez orada')), soon] : []))));
 }
 
@@ -280,7 +328,8 @@ async function render() {
   const heading = tx(el('h1'), T('Python puzzles', 'Python boshqotirmalari'));
   if (!student) return void app.append(welcome(loaded, heading));
   const screen = shown && same(shown.student) ? shown.screen : null;
-  app.append(screen === 'code' ? codeScreen(student) : screen === 'enter' ? codeEntry(student) : lessonList(student, loaded, heading));
+  app.append(screen === 'code' ? codeScreen(student) : screen === 'enter' ? codeEntry(student)
+    : screen === 'gaps' ? gapsScreen(loaded) : lessonList(student, loaded, heading));
 }
 
 // The first screen: a finished tower, what students will do, and the sign-in form.

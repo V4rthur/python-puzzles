@@ -1,4 +1,5 @@
-import { autoMax, missed, nameKey, summarize } from './core.js';
+import { autoMax, nameKey, summarize } from './core.js';
+import { isReview } from './review.js';
 
 const STUDENT = 'pz:student';
 
@@ -61,7 +62,10 @@ export function createStore(storage) {
       if (student.key) {
         const reply = await api.history(student.code, student.name, student.key);
         if (!same(student)) return;
-        if (reply.status === 'ok' && store.merge(reply.subs)) changed('merged');
+        if (reply.status === 'ok') {
+          if (store.merge(reply.subs)) changed('merged');
+          if (await store.syncReviews(api, student)) changed('merged');
+        }
         if (reply.status !== 'bad') return;
         // The teacher reset the code. Kept, it would count a wrong try on every visit and lock the name.
         student = { code: student.code, name: student.name };
@@ -74,6 +78,29 @@ export function createStore(storage) {
       if (key === null) changed('taken', student);
       else if (setStudent({ ...student, key })) changed('code', getStudent());
     },
+    // Brings in review results saved from other devices. Returns how many were new; a failure only waits for
+    // the next visit. `api` has api.js reviewHistory.
+    async syncReviews(api, student) {
+      if (!student.key || !api.reviewHistory) return 0;
+      try {
+        const reply = await api.reviewHistory(student.code, student.name, student.key);
+        return same(student) && reply.status === 'ok' ? store.mergeChecks(reply.rows) : 0;
+      } catch { return 0; }
+    },
+    // This browser's review results ("My gaps"), kept whether or not they have been sent.
+    loadChecks() {
+      const key = keyFor('checks~done'), rows = key ? read(key) : null;
+      return Array.isArray(rows) ? rows.filter(isReview) : [];
+    },
+    mergeChecks(rows) {
+      const key = keyFor('checks~done');
+      if (!key) return 0;
+      const own = store.loadChecks(), ids = new Set(own.map(r => r.id));
+      const fresh = (Array.isArray(rows) ? rows.filter(isReview) : []).filter(r => !ids.has(r.id) && ids.add(r.id))
+        .map(({ id, source, concept, item_id, correct, checked_at }) => ({ id, source, concept, item_id, correct, checked_at }));
+      return fresh.length && write(key, [...own, ...fresh]) ? fresh.length : 0;
+    },
+    saveCheck(row) { return store.mergeChecks([row]) === 1; },
     clearStudent,
     load,
     save,
@@ -107,7 +134,7 @@ export function createStore(storage) {
       } catch { /* storage blocked */ }
       clearStudent();
     },
-    // The questions of the current retry run. No quiz id starts with '~'.
+    // The questions of the current review run. No quiz id starts with '~'.
     saveRun(items) {
       const key = keyFor('~retry');
       return key ? write(key, items) : false;
@@ -139,14 +166,10 @@ export function createStore(storage) {
 }
 
 export const storage = (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })();
-export const { getStudent, setStudent, same, syncStudent, clearStudent, load, save, merge, forget, saveRun,
-  loadRun, saveLearn, loadLearn, saveSeen, loadSeen } = createStore(storage);
+export const { getStudent, setStudent, same, syncStudent, syncReviews, loadChecks, saveCheck, clearStudent, load,
+  save, merge, forget, saveRun, loadRun, saveLearn, loadLearn, saveSeen, loadSeen } = createStore(storage);
 
-// Every missed question, oldest lesson first. `quizzes`: loaded quiz objects by id.
-export const retryList = (lessons, quizzes, loadData) => lessons.filter(l => quizzes[l.quiz])
-  .flatMap(l => missed(quizzes[l.quiz], loadData(l.quiz).subs).map(qid => ({ quiz: l.quiz, qid })));
-
-export const retryUrl = item => `lesson.html?q=${item.quiz}&retry=1#${item.qid}`;
+export const reviewUrl = item => `lesson.html?q=${item.quiz}&review=1#${item.qid}`;
 
 // One row per lesson for the home page. `quizzes`: loaded quiz objects by id.
 export function progressRows(lessons, quizzes, loadData) {

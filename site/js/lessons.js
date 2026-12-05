@@ -28,7 +28,7 @@ export const LESSONS = [
 ];
 
 // Quiz ids that also have a learning lesson in site/learn/.
-export const LEARN = ['lesson-01', 'lesson-02', 'lesson-03','lesson-05', 'lesson-06'];
+export const LEARN = ['lesson-01', 'lesson-02', 'lesson-03', 'lesson-04','lesson-05', 'lesson-06'];
 
 // Every puzzle by id; a file that fails to load is null, which only costs its lesson the score.
 export const loadQuizzes = () => Promise.all(LESSONS.filter(l => l.quiz).map(l =>

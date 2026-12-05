@@ -321,6 +321,13 @@ html.theme-fade, html.theme-fade * { transition: background-color .45s ease, bor
 .vars li.new { border-color: var(--go); }
 .vars small { display: block; color: var(--ink-2); }
 .vars b { display: block; font-size: 22px; }
+.vars li.wide { flex-basis: 100%; }
+.vars .pair { display: flex; align-items: center; margin-top: 5px; padding: 3px 10px; border: 2px solid transparent; border-radius: 10px; background: var(--surface-2); }
+.vars .pair b { flex: 1 1 0; min-width: 0; font-size: 17px; }
+.vars .pair b:last-child { text-align: right; }
+.vars .pair i { margin: 0 8px; color: var(--ink-2); font-style: normal; }
+.vars .item { display: inline-block; margin: 5px 6px 0 0; padding: 2px 14px; border: 2px solid transparent; border-radius: 999px; background: var(--surface-2); font-weight: 600; }
+.vars .pair.new, .vars .item.new { border-color: var(--go); }
 
 /* Lesson page on a phone: the panel sits at the bottom of the screen even under a short question. */
 @media (max-width: 899px) {

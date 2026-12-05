@@ -32,14 +32,46 @@ export function createRun(steps, name) {
   };
 }
 
+const kindOf = parts => parts && (parts.pairs ? 'pairs' : 'items');
+
+// The rows of a dictionary or the items of a set (null for anything else), marked where they differ from
+// the step before. A variable that was not one then marks nothing: its whole card is marked instead.
+export function entries(before, now, name) {
+  const parts = now.parts?.[name];
+  if (!parts) return null;
+  const old = before?.parts?.[name], same = kindOf(old) === kindOf(parts);
+  return parts.pairs
+    ? parts.pairs.map(([key, value]) => ({ key, value, changed: same && !old.pairs.some(([k, v]) => k === key && v === value) }))
+    : parts.items.map(value => ({ value, changed: same && !old.items.includes(value) }));
+}
+
+// What happened inside a dictionary or a set, one sentence each; none when the variable was not one before.
+function inside(before, now, n) {
+  const old = before.parts?.[n], parts = now.parts?.[n];
+  if (!parts || kindOf(old) !== kindOf(parts)) return [];
+  if (parts.items) return [
+    ...parts.items.filter(v => !old.items.includes(v)).map(v => T(`${v} was added to ${n}.`, `${n} ga ${v} qo'shildi.`)),
+    ...old.items.filter(v => !parts.items.includes(v)).map(v => T(`${v} was removed from ${n}.`, `${n} dan ${v} olib tashlandi.`)),
+  ];
+  const was = new Map(old.pairs), is = new Map(parts.pairs);
+  return [
+    ...parts.pairs.filter(([k]) => !was.has(k)).map(([k, v]) => T(`${n} has a new key: ${k} with ${v}.`, `${n} da yangi kalit: ${k}, qiymati ${v}.`)),
+    ...parts.pairs.filter(([k, v]) => was.has(k) && was.get(k) !== v)
+      .map(([k, v]) => T(`${n}[${k}] changed from ${was.get(k)} to ${v}.`, `${n}[${k}] ${was.get(k)} dan ${v} ga o'zgardi.`)),
+    ...old.pairs.filter(([k]) => !is.has(k)).map(([k]) => T(`${n} no longer has the key ${k}.`, `${n} da endi ${k} kaliti yo'q.`)),
+  ];
+}
+
 export function caption(before, now) {
   if (!before) return T('Nothing has run yet. Press Step.', 'Hali hech narsa bajarilmadi. Qadam tugmasini bosing.');
   const names = Object.keys(now.vars);
   const said = [
     ...names.filter(n => !has(before.vars, n))
       .map(n => T(`${n} is now ${now.vars[n]}.`, `${n} endi ${now.vars[n]} ga teng.`)),
-    ...names.filter(n => has(before.vars, n) && before.vars[n] !== now.vars[n])
-      .map(n => T(`${n} changed from ${before.vars[n]} to ${now.vars[n]}.`, `${n} ${before.vars[n]} dan ${now.vars[n]} ga o'zgardi.`)),
+    ...names.filter(n => has(before.vars, n) && before.vars[n] !== now.vars[n]).flatMap(n => {
+      const detail = inside(before, now, n);
+      return detail.length ? detail : [T(`${n} changed from ${before.vars[n]} to ${now.vars[n]}.`, `${n} ${before.vars[n]} dan ${now.vars[n]} ga o'zgardi.`)];
+    }),
   ];
   const printed = now.out.slice(before.out.length).trim();
   if (printed) said.push(T(`Printed: ${printed}`, `Ekranga chiqdi: ${printed}`));

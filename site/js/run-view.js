@@ -1,12 +1,13 @@
 // "See it run": a recorded run of a question's code, one line at a time. Nothing here is scored, saved or sent.
 import { itemRow } from './figures.js';
-import { createRun, caption } from './run-model.js';
+import { createRun, caption, entries } from './run-model.js';
 import { coloredLines } from './highlight.js';
 import { T, el, tx, fill } from './ui.js';
 
 const UI = {
   step: T('Step', 'Qadam'), back: T('Back', 'Orqaga'), again: T('Start again', 'Qaytadan'),
   check: T('Check', 'Tekshirish'), output: T('Output', 'Natija'), unset: T('not set', 'berilmagan'),
+  dict: T('dictionary', "lug'at"), set: T('set', "to'plam"), empty: T('empty', "bo'sh"),
   right: T("Right. Now press Step.", "To'g'ri. Endi Qadam tugmasini bosing."),
   wrong: T('Not yet. Look at the values now.', 'Hali emas. Hozirgi qiymatlarga qarang.'),
   unlocked: T('Press Step to see the answer.', "Javobni ko'rish uchun Qadam tugmasini bosing."),
@@ -14,6 +15,22 @@ const UI = {
 const question = name => T(`Before you step: what will ${name} be after this line?`,
   `Qadam bosishdan oldin: bu qatordan keyin ${name} nechaga teng bo'ladi?`);
 const has = (vars, name) => Object.prototype.hasOwnProperty.call(vars, name);
+
+// A dictionary's card has a row for each pair, a set's card a pill for each item.
+function drawnCard(before, now, name, list) {
+  const pairs = Boolean(now.parts[name].pairs);
+  const parts = list.map(({ key, value, changed }) => {
+    const className = `${pairs ? 'pair' : 'item'}${changed ? ' new' : ''}`;
+    if (!pairs) return el('span', { className, textContent: value });
+    const arrow = el('i', { textContent: '\u2192' });
+    arrow.setAttribute('aria-hidden', 'true');
+    return el('span', { className }, el('b', { textContent: key }), arrow, el('b', { textContent: value }));
+  });
+  const arrived = before && !before.parts?.[name];
+  return el('li', { className: `wide${arrived ? ' new' : ''}` },
+    el('small', {}, `${name} \u00b7 `, tx(el('span'), pairs ? UI.dict : UI.set)),
+    ...(parts.length ? parts : [tx(el('em'), UI.empty)]));
+}
 
 // onEnd() is called each time the last step is shown.
 export function runView(q, steps, onEnd) {
@@ -59,6 +76,8 @@ export function runView(q, steps, onEnd) {
 
     if (items) items.set(has(now.vars, row.name) ? row.values.indexOf(now.vars[row.name]) : -1, now.line === null);
     fill(cards, ...names.map(name => {
+      const list = entries(before, now, name);
+      if (list) return drawnCard(before, now, name, list);
       const set = has(now.vars, name), value = el('b');
       if (set) value.textContent = now.vars[name];
       else tx(value, UI.unset);

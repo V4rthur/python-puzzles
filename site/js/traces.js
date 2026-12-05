@@ -600,6 +600,188 @@ export const TRACES = {
    }
   ]
  },
+ "learn/lesson-02": {
+  "letters": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "w": "'robot'"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "w": "'robot'"
+    },
+    "out": "5\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "w": "'robot'"
+    },
+    "out": "5\nr\n"
+   },
+   {
+    "line": null,
+    "vars": {
+     "w": "'robot'"
+    },
+    "out": "5\nr\nt\n"
+   }
+  ],
+  "slices": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "s": "'keyboard'"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "s": "'keyboard'"
+    },
+    "out": "key\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "s": "'keyboard'"
+    },
+    "out": "key\nkeyb\n"
+   },
+   {
+    "line": null,
+    "vars": {
+     "s": "'keyboard'"
+    },
+    "out": "key\nkeyb\nboard\n"
+   }
+  ],
+  "search": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "w": "'tomato'"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "w": "'tomato'"
+    },
+    "out": "2\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "w": "'tomato'"
+    },
+    "out": "2\n2\n"
+   },
+   {
+    "line": null,
+    "vars": {
+     "w": "'tomato'"
+    },
+    "out": "2\n2\nTrue\n"
+   }
+  ],
+  "methods": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "a": "'hello'"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "a": "'hello'",
+     "b": "'HELLO'"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "a": "'hello'",
+     "b": "'HELLO'"
+    },
+    "out": "hello\n"
+   },
+   {
+    "line": null,
+    "vars": {
+     "a": "'hello'",
+     "b": "'HELLO'"
+    },
+    "out": "hello\nHELLO\n"
+   }
+  ],
+  "replace": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "d": "'5.12.26'"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "d": "'5.12.26'"
+    },
+    "out": "5/12/26\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "d": "'5.12.26'",
+     "n": "7"
+    },
+    "out": "5/12/26\n"
+   },
+   {
+    "line": null,
+    "vars": {
+     "d": "'5.12.26'",
+     "n": "7"
+    },
+    "out": "5/12/26\nDay 7\n"
+   }
+  ]
+ },
  "learn/lesson-03": {
   "index": [
    {

@@ -32,23 +32,61 @@ export function createRun(steps, name) {
   };
 }
 
-const kindOf = parts => parts && (parts.pairs ? 'pairs' : 'items');
+const kindOf = parts => parts && (parts.pairs ? 'pairs' : parts.items ? 'items' : 'grid');
 
 // The rows of a dictionary or the items of a set (null for anything else), marked where they differ from
 // the step before. A variable that was not one then marks nothing: its whole card is marked instead.
 export function entries(before, now, name) {
   const parts = now.parts?.[name];
-  if (!parts) return null;
+  if (!parts || parts.grid) return null;
   const old = before?.parts?.[name], same = kindOf(old) === kindOf(parts);
   return parts.pairs
     ? parts.pairs.map(([key, value]) => ({ key, value, changed: same && !old.pairs.some(([k, v]) => k === key && v === value) }))
     : parts.items.map(value => ({ value, changed: same && !old.items.includes(value) }));
 }
 
-// What happened inside a dictionary or a set, one sentence each; none when the variable was not one before.
+// A table (DataFrame or Series): its columns, row labels and cells, with the cells that differ from the step before
+// marked (cells are matched by column name and row label, so a re-ordered table marks nothing).
+// The same rows under all-new labels (df.index = [...]): rows are then matched by position.
+const relabels = (old, g) => Boolean(old) && old.index.length === g.index.length && g.index.every(r => !old.index.includes(r));
+
+export function gridOf(before, now, name) {
+  const g = now.parts?.[name]?.grid;
+  if (!g) return null;
+  const old = before?.parts?.[name]?.grid;
+  const relabelled = relabels(old, g);
+  const changed = g.rows.map((row, r) => row.map((cell, c) => {
+    if (!old) return false;
+    const oc = old.cols.indexOf(g.cols[c]), or = relabelled ? r : old.index.indexOf(g.index[r]);
+    return oc < 0 || or < 0 || old.rows[or][oc] !== cell;
+  }));
+  return { ...g, changed, labels: g.index.map(() => relabelled), pick: now.picks?.[name] ?? null };
+}
+
+const rows = k => k === 1 ? 'row' : 'rows';
+
+// What happened inside a dictionary, a set or a table, one sentence each; none when the variable was not one before.
 function inside(before, now, n) {
   const old = before.parts?.[n], parts = now.parts?.[n];
   if (!parts || kindOf(old) !== kindOf(parts)) return [];
+  if (parts.grid) {
+    const g = parts.grid, o = old.grid, was = o.cols.filter(c => g.cols.includes(c));
+    if (relabels(o, g) && g.cols.join() === o.cols.join() && g.rows.join() === o.rows.join()) {
+      return [T(`The row labels of ${n} changed.`, `${n} qatorlarining belgilari o'zgardi.`)];
+    }
+    const added = g.index.filter(r => !o.index.includes(r)).length, gone = o.index.filter(r => !g.index.includes(r)).length;
+    const common = g.index.filter(r => o.index.includes(r));
+    return [
+      ...g.cols.filter(c => !o.cols.includes(c)).map(c => T(`${n} has a new column: ${c}.`, `${n} da yangi ustun: ${c}.`)),
+      ...o.cols.filter(c => !g.cols.includes(c)).map(c => T(`${n} no longer has the column ${c}.`, `${n} da endi ${c} ustuni yo'q.`)),
+      ...(added ? [T(`${n} has ${added} new ${rows(added)}.`, `${n} da ${added} ta yangi qator.`)] : []),
+      ...(gone ? [T(`${gone} ${rows(gone)} of ${n} ${gone === 1 ? 'was' : 'were'} removed.`, `${n} dan ${gone} ta qator olib tashlandi.`)] : []),
+      ...was.filter(c => common.some(r => o.rows[o.index.indexOf(r)][o.cols.indexOf(c)] !== g.rows[g.index.indexOf(r)][g.cols.indexOf(c)]))
+        .map(c => T(`Values in column ${c} of ${n} changed.`, `${n} ning ${c} ustunidagi qiymatlar o'zgardi.`)),
+      ...(!added && !gone && g.index.some((r, i) => r !== o.index[i])
+        ? [T(`The rows of ${n} are in a new order.`, `${n} qatorlari yangi tartibda.`)] : []),
+    ];
+  }
   if (parts.items) return [
     ...parts.items.filter(v => !old.items.includes(v)).map(v => T(`${v} was added to ${n}.`, `${n} ga ${v} qo'shildi.`)),
     ...old.items.filter(v => !parts.items.includes(v)).map(v => T(`${v} was removed from ${n}.`, `${n} dan ${v} olib tashlandi.`)),
@@ -68,7 +106,7 @@ export function caption(before, now) {
   const said = [
     ...names.filter(n => !has(before.vars, n))
       .map(n => T(`${n} is now ${now.vars[n]}.`, `${n} endi ${now.vars[n]} ga teng.`)),
-    ...names.filter(n => has(before.vars, n) && before.vars[n] !== now.vars[n]).flatMap(n => {
+    ...names.filter(n => has(before.vars, n) && (before.vars[n] !== now.vars[n] || JSON.stringify(before.parts?.[n]) !== JSON.stringify(now.parts?.[n]))).flatMap(n => {
       const detail = inside(before, now, n);
       return detail.length ? detail : [T(`${n} changed from ${before.vars[n]} to ${now.vars[n]}.`, `${n} ${before.vars[n]} dan ${now.vars[n]} ga o'zgardi.`)];
     }),
@@ -76,6 +114,11 @@ export function caption(before, now) {
   const printed = now.out.slice(before.out.length).trim();
   if (printed) said.push(T(`Printed: ${printed}`, `Ekranga chiqdi: ${printed}`));
   if (now.line === null) said.push(T('The program has finished.', 'Dastur tugadi.'));
+  for (const [n, { rows, cols }] of Object.entries(now.picks ?? {})) {
+    const r = rows.join(', '), c = cols?.join(', ');
+    said.push(c ? T(`This line picks row ${r}, column ${c} of ${n}.`, `Bu qator ${n} ning ${r} qatori va ${c} ustunini tanlaydi.`)
+      : T(`This line picks row ${r} of ${n}.`, `Bu qator ${n} ning ${r} qatorini tanlaydi.`));
+  }
   if (!said.length) said.push(T('No value changed.', "Hech qaysi qiymat o'zgarmadi."));
   return T(said.map(s => s.en).join(' '), said.map(s => s.uz).join(' '));
 }

@@ -1,13 +1,13 @@
 // "See it run": a recorded run of a question's code, one line at a time. Nothing here is scored, saved or sent.
 import { itemRow } from './figures.js';
-import { createRun, caption, entries } from './run-model.js';
+import { createRun, caption, entries, gridOf } from './run-model.js';
 import { coloredLines } from './highlight.js';
 import { T, el, tx, fill } from './ui.js';
 
 const UI = {
   step: T('Step', 'Qadam'), back: T('Back', 'Orqaga'), again: T('Start again', 'Qaytadan'),
   check: T('Check', 'Tekshirish'), output: T('Output', 'Natija'), unset: T('not set', 'berilmagan'),
-  dict: T('dictionary', "lug'at"), set: T('set', "to'plam"), empty: T('empty', "bo'sh"),
+  table: T('table', 'jadval'), dict: T('dictionary', "lug'at"), set: T('set', "to'plam"), empty: T('empty', "bo'sh"),
   right: T("Right. Now press Step.", "To'g'ri. Endi Qadam tugmasini bosing."),
   wrong: T('Not yet. Look at the values now.', 'Hali emas. Hozirgi qiymatlarga qarang.'),
   unlocked: T('Press Step to see the answer.', "Javobni ko'rish uchun Qadam tugmasini bosing."),
@@ -15,6 +15,20 @@ const UI = {
 const question = name => T(`Before you step: what will ${name} be after this line?`,
   `Qadam bosishdan oldin: bu qatordan keyin ${name} nechaga teng bo'ladi?`);
 const has = (vars, name) => Object.prototype.hasOwnProperty.call(vars, name);
+
+// A table's card: column names on top, a row label at the start of each row.
+function tableCard(before, name, g) {
+  const cell = (tag, text, changed, picked) => el(tag, { textContent: text, className: `${changed ? 'new' : ''}${picked ? ' pick' : ''}`.trim() });
+  // What .loc or .iloc is about to pick: its rows, in all columns or only the named ones.
+  const rowPicked = r => Boolean(g.pick?.rows.includes(g.index[r]));
+  const picked = (r, i) => rowPicked(r) && (!g.pick.cols || g.pick.cols.includes(g.cols[i]));
+  const head = el('tr', {}, el('th'), ...g.cols.map(c => cell('th', c)));
+  const body = g.rows.map((row, r) => el('tr', {}, cell('th', g.index[r], g.labels[r], rowPicked(r)),
+    ...row.map((c, i) => cell('td', c, g.changed[r][i], picked(r, i)))));
+  return el('li', { className: `wide${before && !before.parts?.[name] ? ' new' : ''}` },
+    el('small', {}, `${name} \u00b7 `, tx(el('span'), UI.table)),
+    el('div', { className: 'grid' }, el('table', {}, el('thead', {}, head), el('tbody', {}, ...body))));
+}
 
 // A dictionary's card has a row for each pair, a set's card a pill for each item.
 function drawnCard(before, now, name, list) {
@@ -76,6 +90,8 @@ export function runView(q, steps, onEnd) {
 
     if (items) items.set(has(now.vars, row.name) ? row.values.indexOf(now.vars[row.name]) : -1, now.line === null);
     fill(cards, ...names.map(name => {
+      const grid = gridOf(before, now, name);
+      if (grid) return tableCard(before, name, grid);
       const list = entries(before, now, name);
       if (list) return drawnCard(before, now, name, list);
       const set = has(now.vars, name), value = el('b');

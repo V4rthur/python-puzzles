@@ -2799,5 +2799,1030 @@ export const TRACES = {
     "out": "8\n9\n"
    }
   ]
+ },
+ "learn/lesson-19": {
+  "mask": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "df": "DataFrame 3×1"
+    },
+    "parts": {
+     "df": {
+      "grid": {
+       "cols": [
+        "age"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2"
+       ],
+       "rows": [
+        [
+         "9"
+        ],
+        [
+         "25"
+        ],
+        [
+         "31"
+        ]
+       ]
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "df": "DataFrame 3×1",
+     "adult": "Series 3"
+    },
+    "parts": {
+     "df": {
+      "grid": {
+       "cols": [
+        "age"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2"
+       ],
+       "rows": [
+        [
+         "9"
+        ],
+        [
+         "25"
+        ],
+        [
+         "31"
+        ]
+       ]
+      }
+     },
+     "adult": {
+      "grid": {
+       "cols": [
+        "age"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2"
+       ],
+       "rows": [
+        [
+         "False"
+        ],
+        [
+         "True"
+        ],
+        [
+         "True"
+        ]
+       ]
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "df": "DataFrame 3×1",
+     "adult": "Series 3"
+    },
+    "parts": {
+     "df": {
+      "grid": {
+       "cols": [
+        "age"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2"
+       ],
+       "rows": [
+        [
+         "9"
+        ],
+        [
+         "25"
+        ],
+        [
+         "31"
+        ]
+       ]
+      }
+     },
+     "adult": {
+      "grid": {
+       "cols": [
+        "age"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2"
+       ],
+       "rows": [
+        [
+         "False"
+        ],
+        [
+         "True"
+        ],
+        [
+         "True"
+        ]
+       ]
+      }
+     }
+    },
+    "picks": {
+     "df": {
+      "rows": [
+       "1",
+       "2"
+      ],
+      "cols": null
+     }
+    },
+    "out": "[False, True, True]\n"
+   },
+   {
+    "line": null,
+    "vars": {
+     "df": "DataFrame 3×1",
+     "adult": "Series 3"
+    },
+    "parts": {
+     "df": {
+      "grid": {
+       "cols": [
+        "age"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2"
+       ],
+       "rows": [
+        [
+         "9"
+        ],
+        [
+         "25"
+        ],
+        [
+         "31"
+        ]
+       ]
+      }
+     },
+     "adult": {
+      "grid": {
+       "cols": [
+        "age"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2"
+       ],
+       "rows": [
+        [
+         "False"
+        ],
+        [
+         "True"
+        ],
+        [
+         "True"
+        ]
+       ]
+      }
+     }
+    },
+    "out": "[False, True, True]\n2\n"
+   }
+  ],
+  "both": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "df": "DataFrame 3×1"
+    },
+    "parts": {
+     "df": {
+      "grid": {
+       "cols": [
+        "age"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2"
+       ],
+       "rows": [
+        [
+         "9"
+        ],
+        [
+         "25"
+        ],
+        [
+         "31"
+        ]
+       ]
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "df": "DataFrame 3×2"
+    },
+    "parts": {
+     "df": {
+      "grid": {
+       "cols": [
+        "age",
+        "city"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2"
+       ],
+       "rows": [
+        [
+         "9",
+         "A"
+        ],
+        [
+         "25",
+         "B"
+        ],
+        [
+         "31",
+         "A"
+        ]
+       ]
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "df": "DataFrame 3×2",
+     "ok": "Series 3"
+    },
+    "parts": {
+     "df": {
+      "grid": {
+       "cols": [
+        "age",
+        "city"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2"
+       ],
+       "rows": [
+        [
+         "9",
+         "A"
+        ],
+        [
+         "25",
+         "B"
+        ],
+        [
+         "31",
+         "A"
+        ]
+       ]
+      }
+     },
+     "ok": {
+      "grid": {
+       "cols": [
+        "0"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2"
+       ],
+       "rows": [
+        [
+         "False"
+        ],
+        [
+         "False"
+        ],
+        [
+         "True"
+        ]
+       ]
+      }
+     }
+    },
+    "picks": {
+     "df": {
+      "rows": [
+       "2"
+      ],
+      "cols": [
+       "age"
+      ]
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "df": "DataFrame 3×2",
+     "ok": "Series 3"
+    },
+    "parts": {
+     "df": {
+      "grid": {
+       "cols": [
+        "age",
+        "city"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2"
+       ],
+       "rows": [
+        [
+         "9",
+         "A"
+        ],
+        [
+         "25",
+         "B"
+        ],
+        [
+         "31",
+         "A"
+        ]
+       ]
+      }
+     },
+     "ok": {
+      "grid": {
+       "cols": [
+        "0"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2"
+       ],
+       "rows": [
+        [
+         "False"
+        ],
+        [
+         "False"
+        ],
+        [
+         "True"
+        ]
+       ]
+      }
+     }
+    },
+    "out": "[31]\n"
+   }
+  ],
+  "isin": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "df": "DataFrame 4×1"
+    },
+    "parts": {
+     "df": {
+      "grid": {
+       "cols": [
+        "c"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2",
+        "3"
+       ],
+       "rows": [
+        [
+         "A"
+        ],
+        [
+         "B"
+        ],
+        [
+         "C"
+        ],
+        [
+         "A"
+        ]
+       ]
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "df": "DataFrame 4×1",
+     "hit": "Series 4"
+    },
+    "parts": {
+     "df": {
+      "grid": {
+       "cols": [
+        "c"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2",
+        "3"
+       ],
+       "rows": [
+        [
+         "A"
+        ],
+        [
+         "B"
+        ],
+        [
+         "C"
+        ],
+        [
+         "A"
+        ]
+       ]
+      }
+     },
+     "hit": {
+      "grid": {
+       "cols": [
+        "c"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2",
+        "3"
+       ],
+       "rows": [
+        [
+         "True"
+        ],
+        [
+         "False"
+        ],
+        [
+         "True"
+        ],
+        [
+         "True"
+        ]
+       ]
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "df": "DataFrame 4×1",
+     "hit": "Series 4"
+    },
+    "parts": {
+     "df": {
+      "grid": {
+       "cols": [
+        "c"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2",
+        "3"
+       ],
+       "rows": [
+        [
+         "A"
+        ],
+        [
+         "B"
+        ],
+        [
+         "C"
+        ],
+        [
+         "A"
+        ]
+       ]
+      }
+     },
+     "hit": {
+      "grid": {
+       "cols": [
+        "c"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2",
+        "3"
+       ],
+       "rows": [
+        [
+         "True"
+        ],
+        [
+         "False"
+        ],
+        [
+         "True"
+        ],
+        [
+         "True"
+        ]
+       ]
+      }
+     }
+    },
+    "picks": {
+     "df": {
+      "rows": [
+       "0",
+       "2",
+       "3"
+      ],
+      "cols": null
+     }
+    },
+    "out": "[True, False, True, True]\n"
+   },
+   {
+    "line": null,
+    "vars": {
+     "df": "DataFrame 4×1",
+     "hit": "Series 4"
+    },
+    "parts": {
+     "df": {
+      "grid": {
+       "cols": [
+        "c"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2",
+        "3"
+       ],
+       "rows": [
+        [
+         "A"
+        ],
+        [
+         "B"
+        ],
+        [
+         "C"
+        ],
+        [
+         "A"
+        ]
+       ]
+      }
+     },
+     "hit": {
+      "grid": {
+       "cols": [
+        "c"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2",
+        "3"
+       ],
+       "rows": [
+        [
+         "True"
+        ],
+        [
+         "False"
+        ],
+        [
+         "True"
+        ],
+        [
+         "True"
+        ]
+       ]
+      }
+     }
+    },
+    "out": "[True, False, True, True]\n3\n"
+   }
+  ],
+  "loccols": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "df": "DataFrame 3×1"
+    },
+    "parts": {
+     "df": {
+      "grid": {
+       "cols": [
+        "age"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2"
+       ],
+       "rows": [
+        [
+         "9"
+        ],
+        [
+         "25"
+        ],
+        [
+         "31"
+        ]
+       ]
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "df": "DataFrame 3×2"
+    },
+    "parts": {
+     "df": {
+      "grid": {
+       "cols": [
+        "age",
+        "name"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2"
+       ],
+       "rows": [
+        [
+         "9",
+         "Ali"
+        ],
+        [
+         "25",
+         "Lola"
+        ],
+        [
+         "31",
+         "Vali"
+        ]
+       ]
+      }
+     }
+    },
+    "picks": {
+     "df": {
+      "rows": [
+       "1",
+       "2"
+      ],
+      "cols": [
+       "name"
+      ]
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "df": "DataFrame 3×2",
+     "pick": "Series 2"
+    },
+    "parts": {
+     "df": {
+      "grid": {
+       "cols": [
+        "age",
+        "name"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2"
+       ],
+       "rows": [
+        [
+         "9",
+         "Ali"
+        ],
+        [
+         "25",
+         "Lola"
+        ],
+        [
+         "31",
+         "Vali"
+        ]
+       ]
+      }
+     },
+     "pick": {
+      "grid": {
+       "cols": [
+        "name"
+       ],
+       "index": [
+        "1",
+        "2"
+       ],
+       "rows": [
+        [
+         "Lola"
+        ],
+        [
+         "Vali"
+        ]
+       ]
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "df": "DataFrame 3×2",
+     "pick": "Series 2"
+    },
+    "parts": {
+     "df": {
+      "grid": {
+       "cols": [
+        "age",
+        "name"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2"
+       ],
+       "rows": [
+        [
+         "9",
+         "Ali"
+        ],
+        [
+         "25",
+         "Lola"
+        ],
+        [
+         "31",
+         "Vali"
+        ]
+       ]
+      }
+     },
+     "pick": {
+      "grid": {
+       "cols": [
+        "name"
+       ],
+       "index": [
+        "1",
+        "2"
+       ],
+       "rows": [
+        [
+         "Lola"
+        ],
+        [
+         "Vali"
+        ]
+       ]
+      }
+     }
+    },
+    "out": "['Lola', 'Vali']\n"
+   }
+  ],
+  "slices": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "df": "DataFrame 4×1"
+    },
+    "parts": {
+     "df": {
+      "grid": {
+       "cols": [
+        "n"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2",
+        "3"
+       ],
+       "rows": [
+        [
+         "5"
+        ],
+        [
+         "6"
+        ],
+        [
+         "7"
+        ],
+        [
+         "8"
+        ]
+       ]
+      }
+     }
+    },
+    "picks": {
+     "df": {
+      "rows": [
+       "0",
+       "1",
+       "2"
+      ],
+      "cols": null
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "df": "DataFrame 4×1"
+    },
+    "parts": {
+     "df": {
+      "grid": {
+       "cols": [
+        "n"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2",
+        "3"
+       ],
+       "rows": [
+        [
+         "5"
+        ],
+        [
+         "6"
+        ],
+        [
+         "7"
+        ],
+        [
+         "8"
+        ]
+       ]
+      }
+     }
+    },
+    "picks": {
+     "df": {
+      "rows": [
+       "0",
+       "1"
+      ],
+      "cols": null
+     }
+    },
+    "out": "3\n"
+   },
+   {
+    "line": null,
+    "vars": {
+     "df": "DataFrame 4×1"
+    },
+    "parts": {
+     "df": {
+      "grid": {
+       "cols": [
+        "n"
+       ],
+       "index": [
+        "0",
+        "1",
+        "2",
+        "3"
+       ],
+       "rows": [
+        [
+         "5"
+        ],
+        [
+         "6"
+        ],
+        [
+         "7"
+        ],
+        [
+         "8"
+        ]
+       ]
+      }
+     }
+    },
+    "out": "3\n2\n"
+   }
+  ]
  }
 };

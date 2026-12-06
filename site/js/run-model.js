@@ -115,9 +115,11 @@ export function caption(before, now) {
   if (printed) said.push(T(`Printed: ${printed}`, `Ekranga chiqdi: ${printed}`));
   if (now.line === null) said.push(T('The program has finished.', 'Dastur tugadi.'));
   for (const [n, { rows, cols }] of Object.entries(now.picks ?? {})) {
-    const r = rows.join(', '), c = cols?.join(', ');
-    said.push(c ? T(`This line picks row ${r}, column ${c} of ${n}.`, `Bu qator ${n} ning ${r} qatori va ${c} ustunini tanlaydi.`)
-      : T(`This line picks row ${r} of ${n}.`, `Bu qator ${n} ning ${r} qatorini tanlaydi.`));
+    const r = rows.join(', '), c = cols?.join(', '), many = rows.length > 1, columns = cols?.length > 1;
+    said.push(!rows.length ? T(`This line picks no rows of ${n}.`, `Bu qator ${n} dan hech qaysi qatorni tanlamaydi.`)
+      : c ? T(`This line picks ${many ? 'rows' : 'row'} ${r}, ${columns ? 'columns' : 'column'} ${c} of ${n}.`,
+          `Bu qator ${n} ning ${r} ${many ? 'qatorlari' : 'qatori'} va ${c} ${columns ? 'ustunlarini' : 'ustunini'} tanlaydi.`)
+      : T(`This line picks ${many ? 'rows' : 'row'} ${r} of ${n}.`, `Bu qator ${n} ning ${r} ${many ? 'qatorlarini' : 'qatorini'} tanlaydi.`));
   }
   if (!said.length) said.push(T('No value changed.', "Hech qaysi qiymat o'zgarmadi."));
   return T(said.map(s => s.en).join(' '), said.map(s => s.uz).join(' '));

@@ -11,6 +11,7 @@ const UI = {
   right: T("Right. Now press Step.", "To'g'ri. Endi Qadam tugmasini bosing."),
   wrong: T('Not yet. Look at the values now.', 'Hali emas. Hozirgi qiymatlarga qarang.'),
   unlocked: T('Press Step to see the answer.', "Javobni ko'rish uchun Qadam tugmasini bosing."),
+  inside: call => T(`inside ${call}`, `${call} ichida`), returns: value => T(`returns ${value}`, `${value} ni qaytaradi`),
 };
 const question = name => T(`Before you step: what will ${name} be after this line?`,
   `Qadam bosishdan oldin: bu qatordan keyin ${name} nechaga teng bo'ladi?`);
@@ -68,6 +69,18 @@ export function runView(q, steps, onEnd) {
   const names = [...new Set(steps.flatMap(s => Object.keys(s.vars)))];
   const cards = el('ul', { className: 'vars' });
   const out = el('pre', { className: 'out' });
+  // The variables of the function that is running, in a box of their own that goes when it returns.
+  const callBox = el('div', { className: 'call' }), callName = el('small'), own = el('ul', { className: 'vars' }), gives = el('p');
+  callBox.append(callName, own, gives);
+  const paintCall = (before, call) => {
+    const old = before?.call?.id === call.id ? before.call.vars : null;
+    tx(callName, UI.inside(call.label));
+    fill(own, ...Object.entries(call.vars).map(([name, text]) =>
+      el('li', { className: !old || old[name] !== text ? 'new' : '' }, el('small', { textContent: name }), el('b', { textContent: text }))));
+    gives.hidden = call.returns === undefined;
+    if (!gives.hidden) tx(gives, UI.returns(call.returns));
+    callBox.classList.toggle('done', !gives.hidden);
+  };
 
   let shownAt;
   const paint = () => {
@@ -102,6 +115,8 @@ export function runView(q, steps, onEnd) {
       const changed = set && before && before.vars[name] !== now.vars[name];
       return el('li', { className: changed ? 'new' : '' }, el('small', { textContent: name }), value);
     }));
+    callBox.hidden = !now.call;
+    if (now.call) paintCall(before, now.call);
     out.textContent = now.out;
 
     // A button that turns off would take the keyboard focus with it.
@@ -125,6 +140,6 @@ export function runView(q, steps, onEnd) {
   };
   paint();
   return el('div', { className: 'run-view' }, el('pre', { className: 'run-code' }, ...lines),
-    el('div', { className: 'row' }, step, back, again), say, ...(items ? [items.svg] : []), cards, form,
+    el('div', { className: 'row' }, step, back, again), say, ...(items ? [items.svg] : []), cards, callBox, form,
     tx(el('span'), UI.output), out);
 }

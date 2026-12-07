@@ -7327,5 +7327,537 @@ export const TRACES = {
     "out": "[(1, 7), (2, 5)]\n"
    }
   ]
+ },
+ "learn/lesson-08": {
+  "give": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {},
+    "defs": [
+     "double"
+    ],
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "defs": [
+     "double"
+    ],
+    "call": {
+     "id": 1,
+     "name": "double",
+     "label": "double(4)",
+     "vars": {
+      "n": "4"
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "defs": [
+     "double"
+    ],
+    "call": {
+     "id": 1,
+     "name": "double",
+     "label": "double(4)",
+     "vars": {
+      "n": "4"
+     },
+     "returns": "8"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "x": "8"
+    },
+    "defs": [
+     "double"
+    ],
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "x": "8"
+    },
+    "defs": [
+     "double"
+    ],
+    "out": "9\n"
+   }
+  ],
+  "default": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {},
+    "defs": [
+     "greet"
+    ],
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "defs": [
+     "greet"
+    ],
+    "call": {
+     "id": 1,
+     "name": "greet",
+     "label": "greet(\"Ali\")",
+     "vars": {
+      "name": "'Ali'",
+      "word": "'Hi'"
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "defs": [
+     "greet"
+    ],
+    "call": {
+     "id": 1,
+     "name": "greet",
+     "label": "greet(\"Ali\")",
+     "vars": {
+      "name": "'Ali'",
+      "word": "'Hi'"
+     },
+     "returns": "'Hi Ali'"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "a": "'Hi Ali'"
+    },
+    "defs": [
+     "greet"
+    ],
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "a": "'Hi Ali'"
+    },
+    "defs": [
+     "greet"
+    ],
+    "call": {
+     "id": 2,
+     "name": "greet",
+     "label": "greet(\"Ali\", \"Hey\")",
+     "vars": {
+      "name": "'Ali'",
+      "word": "'Hey'"
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "a": "'Hi Ali'"
+    },
+    "defs": [
+     "greet"
+    ],
+    "call": {
+     "id": 2,
+     "name": "greet",
+     "label": "greet(\"Ali\", \"Hey\")",
+     "vars": {
+      "name": "'Ali'",
+      "word": "'Hey'"
+     },
+     "returns": "'Hey Ali'"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "a": "'Hi Ali'",
+     "b": "'Hey Ali'"
+    },
+    "defs": [
+     "greet"
+    ],
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "a": "'Hi Ali'",
+     "b": "'Hey Ali'"
+    },
+    "defs": [
+     "greet"
+    ],
+    "out": "Hi Ali, Hey Ali\n"
+   }
+  ],
+  "scope": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "n": "10"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "n": "10"
+    },
+    "defs": [
+     "change"
+    ],
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "n": "10"
+    },
+    "defs": [
+     "change"
+    ],
+    "call": {
+     "id": 1,
+     "name": "change",
+     "label": "change()",
+     "vars": {}
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "n": "10"
+    },
+    "defs": [
+     "change"
+    ],
+    "call": {
+     "id": 1,
+     "name": "change",
+     "label": "change()",
+     "vars": {
+      "n": "99"
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "n": "10"
+    },
+    "defs": [
+     "change"
+    ],
+    "call": {
+     "id": 1,
+     "name": "change",
+     "label": "change()",
+     "vars": {
+      "n": "99"
+     },
+     "returns": "99"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "n": "10",
+     "a": "99"
+    },
+    "defs": [
+     "change"
+    ],
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "n": "10",
+     "a": "99"
+    },
+    "defs": [
+     "change"
+    ],
+    "out": "10 99\n"
+   }
+  ],
+  "many": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {},
+    "defs": [
+     "count"
+    ],
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "defs": [
+     "count"
+    ],
+    "call": {
+     "id": 1,
+     "name": "count",
+     "label": "count()",
+     "vars": {
+      "items": "()"
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "defs": [
+     "count"
+    ],
+    "call": {
+     "id": 1,
+     "name": "count",
+     "label": "count()",
+     "vars": {
+      "items": "()"
+     },
+     "returns": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "a": "0"
+    },
+    "defs": [
+     "count"
+    ],
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "a": "0"
+    },
+    "defs": [
+     "count"
+    ],
+    "call": {
+     "id": 2,
+     "name": "count",
+     "label": "count(\"x\", \"y\", \"z\")",
+     "vars": {
+      "items": "('x', 'y', 'z')"
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "a": "0"
+    },
+    "defs": [
+     "count"
+    ],
+    "call": {
+     "id": 2,
+     "name": "count",
+     "label": "count(\"x\", \"y\", \"z\")",
+     "vars": {
+      "items": "('x', 'y', 'z')"
+     },
+     "returns": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "a": "0",
+     "b": "3"
+    },
+    "defs": [
+     "count"
+    ],
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "a": "0",
+     "b": "3"
+    },
+    "defs": [
+     "count"
+    ],
+    "out": "0 3\n"
+   }
+  ],
+  "loop": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {},
+    "defs": [
+     "first_big"
+    ],
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "defs": [
+     "first_big"
+    ],
+    "call": {
+     "id": 1,
+     "name": "first_big",
+     "label": "first_big([2, 8, 9])",
+     "vars": {
+      "nums": "[2, 8, 9]"
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {},
+    "defs": [
+     "first_big"
+    ],
+    "call": {
+     "id": 1,
+     "name": "first_big",
+     "label": "first_big([2, 8, 9])",
+     "vars": {
+      "nums": "[2, 8, 9]",
+      "n": "2"
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "defs": [
+     "first_big"
+    ],
+    "call": {
+     "id": 1,
+     "name": "first_big",
+     "label": "first_big([2, 8, 9])",
+     "vars": {
+      "nums": "[2, 8, 9]",
+      "n": "2"
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {},
+    "defs": [
+     "first_big"
+    ],
+    "call": {
+     "id": 1,
+     "name": "first_big",
+     "label": "first_big([2, 8, 9])",
+     "vars": {
+      "nums": "[2, 8, 9]",
+      "n": "8"
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {},
+    "defs": [
+     "first_big"
+    ],
+    "call": {
+     "id": 1,
+     "name": "first_big",
+     "label": "first_big([2, 8, 9])",
+     "vars": {
+      "nums": "[2, 8, 9]",
+      "n": "8"
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {},
+    "defs": [
+     "first_big"
+    ],
+    "call": {
+     "id": 1,
+     "name": "first_big",
+     "label": "first_big([2, 8, 9])",
+     "vars": {
+      "nums": "[2, 8, 9]",
+      "n": "8"
+     },
+     "returns": "8"
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {},
+    "defs": [
+     "first_big"
+    ],
+    "out": "8\n"
+   }
+  ]
  }
 };

@@ -113,6 +113,20 @@ function inside(before, now, n) {
   ];
 }
 
+// What the running function did: it was called, a value of its own changed, or it gives a result back.
+function called(before, call) {
+  const { name, label, vars, returns } = call, old = before.call?.id === call.id ? before.call.vars : null;
+  const said = old ? [] : [T(`${label} was called.`, `${label} chaqirildi.`)];
+  if (returns !== undefined) said.push(T(`${name} returns ${returns}.`, `${name} ${returns} ni qaytaradi.`));
+  else if (old) {
+    for (const [n, v] of Object.entries(vars)) {
+      if (!has(old, n)) said.push(T(`${n} is now ${v}.`, `${n} endi ${v} ga teng.`));
+      else if (old[n] !== v) said.push(T(`${n} changed from ${old[n]} to ${v}.`, `${n} ${old[n]} dan ${v} ga o'zgardi.`));
+    }
+  }
+  return said;
+}
+
 export function caption(before, now) {
   if (!before) return T('Nothing has run yet. Press Step.', 'Hali hech narsa bajarilmadi. Qadam tugmasini bosing.');
   const names = Object.keys(now.vars);
@@ -124,6 +138,10 @@ export function caption(before, now) {
       return detail.length ? detail : [T(`${n} changed from ${before.vars[n]} to ${now.vars[n]}.`, `${n} ${before.vars[n]} dan ${now.vars[n]} ga o'zgardi.`)];
     }),
   ];
+  for (const f of now.defs ?? []) {
+    if (!before.defs?.includes(f)) said.push(T(`The function ${f} is ready. Its lines run only when it is called.`, `${f} funksiyasi tayyor. Uning qatorlari faqat chaqirilganda bajariladi.`));
+  }
+  if (now.call) said.push(...called(before, now.call));
   const printed = now.out.slice(before.out.length).trim();
   if (printed) said.push(T(`Printed: ${printed}`, `Ekranga chiqdi: ${printed}`));
   if (now.line === null) said.push(T('The program has finished.', 'Dastur tugadi.'));

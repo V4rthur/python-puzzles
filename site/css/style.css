@@ -323,6 +323,10 @@ html.theme-fade, html.theme-fade * { transition: background-color .45s ease, bor
 .vars b { display: block; font-size: 22px; }
 .vars li.wide { flex-basis: 100%; }
 .vars b.date { font-size: 18px; white-space: nowrap; }
+.call { margin: 0 0 8px; padding: 8px 10px 0; border: 2px solid var(--line); border-radius: 12px; }
+.call.done { border-color: var(--gold); }
+.call > small { color: var(--ink-2); }
+.call > p { margin: 0 0 8px; color: var(--gold); font-family: var(--code); font-weight: 600; }
 .vars .grid { margin-top: 5px; overflow-x: auto; }
 .vars table { width: auto; border-collapse: separate; border-spacing: 4px; font-size: 15px; }
 .vars th, .vars td { padding: 3px 7px; border: 2px solid transparent; border-radius: 8px; text-align: right; background: var(--surface-2); font-weight: 600; }

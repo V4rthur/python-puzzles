@@ -60,7 +60,7 @@ export function gridOf(before, now, name) {
     const oc = old.cols.indexOf(g.cols[c]), or = relabelled ? r : old.index.indexOf(g.index[r]);
     return oc < 0 || or < 0 || old.rows[or][oc] !== cell;
   }));
-  return { ...g, changed, labels: g.index.map(() => relabelled), pick: now.picks?.[name] ?? null };
+  return { ...g, changed, labels: g.index.map(() => relabelled), pick: now.picks?.[name] ?? null, groups: now.groups?.[name] ?? null };
 }
 
 const rows = k => k === 1 ? 'row' : 'rows';
@@ -114,6 +114,10 @@ export function caption(before, now) {
   const printed = now.out.slice(before.out.length).trim();
   if (printed) said.push(T(`Printed: ${printed}`, `Ekranga chiqdi: ${printed}`));
   if (now.line === null) said.push(T('The program has finished.', 'Dastur tugadi.'));
+  for (const [n, { by, keys }] of Object.entries(now.groups ?? {})) {
+    const names = [...new Set(keys)].join(', ');
+    said.push(T(`This line splits ${n} into groups by ${by}: ${names}.`, `Bu qator ${n} ni ${by} bo'yicha guruhlarga ajratadi: ${names}.`));
+  }
   for (const [n, { rows, cols }] of Object.entries(now.picks ?? {})) {
     const r = rows.join(', '), c = cols?.join(', '), many = rows.length > 1, columns = cols?.length > 1;
     said.push(!rows.length ? T(`This line picks no rows of ${n}.`, `Bu qator ${n} dan hech qaysi qatorni tanlamaydi.`)

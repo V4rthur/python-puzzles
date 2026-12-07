@@ -22,8 +22,9 @@ function tableCard(before, name, g) {
   // What .loc or .iloc is about to pick: its rows, in all columns or only the named ones.
   const rowPicked = r => Boolean(g.pick?.rows.includes(g.index[r]));
   const picked = (r, i) => rowPicked(r) && (!g.pick.cols || g.pick.cols.includes(g.cols[i]));
-  const head = el('tr', {}, el('th'), ...g.cols.map(c => cell('th', c)));
+  const head = el('tr', {}, el('th'), ...(g.groups ? [cell('th', `by ${g.groups.by}`, false, true)] : []), ...g.cols.map(c => cell('th', c)));
   const body = g.rows.map((row, r) => el('tr', {}, cell('th', g.index[r], g.labels[r], rowPicked(r)),
+    ...(g.groups ? [cell('td', g.groups.keys[r], false, true)] : []),
     ...row.map((c, i) => cell('td', c, g.changed[r][i], picked(r, i)))));
   return el('li', { className: `wide${before && !before.parts?.[name] ? ' new' : ''}` },
     el('small', {}, `${name} \u00b7 `, tx(el('span'), UI.table)),

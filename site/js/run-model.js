@@ -127,6 +127,22 @@ function called(before, call) {
   return said;
 }
 
+// What happened to the files the program has written.
+function written(before, now) {
+  return Object.entries(now.files ?? {}).flatMap(([f, lines]) => {
+    const old = before.files?.[f];
+    if (!old) return [T(`The file ${f} was created.`, `${f} fayli yaratildi.`)];
+    if (old.join('\n') === lines.join('\n')) return [];
+    if (!lines.length) return [T(`${f} is now empty.`, `${f} endi bo'sh.`)];
+    const last = lines[lines.length - 1], added = lines.length - old.length;
+    const grew = added > 0 && old.every((x, i) => x === lines[i]);
+    if (grew && added > 1) return [T(`${f} has ${added} new lines.`, `${f} faylida ${added} ta yangi qator.`)];
+    return [grew
+      ? T(`${f} has a new line: ${last}`, `${f} faylida yangi qator: ${last}`)
+      : T(`${f} changed.`, `${f} o'zgardi.`)];
+  });
+}
+
 export function caption(before, now) {
   if (!before) return T('Nothing has run yet. Press Step.', 'Hali hech narsa bajarilmadi. Qadam tugmasini bosing.');
   const names = Object.keys(now.vars);
@@ -142,6 +158,10 @@ export function caption(before, now) {
     if (!before.defs?.includes(f)) said.push(T(`The function ${f} is ready. Its lines run only when it is called.`, `${f} funksiyasi tayyor. Uning qatorlari faqat chaqirilganda bajariladi.`));
   }
   if (now.call) said.push(...called(before, now.call));
+  // shortcut: says "except" for every caught error, change it if a program catches with finally only
+  if (now.error) said.unshift(T(`${now.error.name} on line ${now.error.line}. Python jumps to except.`,
+    `${now.error.line}-qatorda ${now.error.name}. Python except ga o'tadi.`));
+  said.push(...written(before, now));
   const printed = now.out.slice(before.out.length).trim();
   if (printed) said.push(T(`Printed: ${printed}`, `Ekranga chiqdi: ${printed}`));
   if (now.line === null) said.push(T('The program has finished.', 'Dastur tugadi.'));

@@ -323,6 +323,11 @@ html.theme-fade, html.theme-fade * { transition: background-color .45s ease, bor
 .vars b { display: block; font-size: 22px; }
 .vars li.wide { flex-basis: 100%; }
 .vars b.date { font-size: 18px; white-space: nowrap; }
+.fault { margin-top: 8px; padding: 6px 10px; border: 2px solid var(--bad); border-radius: 10px; background: var(--paper); font-family: var(--code); }
+.fault small { display: block; color: var(--ink-2); }
+.fault b { color: var(--bad); }
+.vars .fline { display: block; margin-top: 5px; padding: 3px 10px; border: 2px solid transparent; border-radius: 8px; background: var(--surface-2); white-space: pre-wrap; }
+.vars .fline.new { border-color: var(--go); }
 .call { margin: 0 0 8px; padding: 8px 10px 0; border: 2px solid var(--line); border-radius: 12px; }
 .call.done { border-color: var(--gold); }
 .call > small { color: var(--ink-2); }

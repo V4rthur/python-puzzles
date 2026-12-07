@@ -7859,5 +7859,365 @@ export const TRACES = {
     "out": "8\n"
    }
   ]
+ },
+ "learn/lesson-09": {
+  "try": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {},
+    "error": {
+     "name": "ValueError",
+     "line": 2
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "n": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "n": "0"
+    },
+    "out": "0\n"
+   }
+  ],
+  "name": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "nums": "[4, 0]"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "nums": "[4, 0]"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "nums": "[4, 0]"
+    },
+    "error": {
+     "name": "IndexError",
+     "line": 3
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "nums": "[4, 0]"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "nums": "[4, 0]"
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "nums": "[4, 0]"
+    },
+    "out": "no item\n"
+   }
+  ],
+  "finally": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "n": "8"
+    },
+    "out": ""
+   },
+   {
+    "line": 8,
+    "vars": {
+     "n": "8"
+    },
+    "out": "16\n"
+   },
+   {
+    "line": null,
+    "vars": {
+     "n": "8"
+    },
+    "out": "16\nend\n"
+   }
+  ],
+  "read": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "files": {
+     "m.txt": []
+    },
+    "out": ""
+   },
+   {
+    "line": 1,
+    "vars": {},
+    "files": {
+     "m.txt": [
+      "tea",
+      "bun"
+     ]
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {},
+    "files": {
+     "m.txt": [
+      "tea",
+      "bun"
+     ]
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {},
+    "files": {
+     "m.txt": [
+      "tea",
+      "bun"
+     ]
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "line": "'tea\\n'"
+    },
+    "files": {
+     "m.txt": [
+      "tea",
+      "bun"
+     ]
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "line": "'tea\\n'"
+    },
+    "files": {
+     "m.txt": [
+      "tea",
+      "bun"
+     ]
+    },
+    "out": "TEA\n"
+   },
+   {
+    "line": 5,
+    "vars": {
+     "line": "'bun\\n'"
+    },
+    "files": {
+     "m.txt": [
+      "tea",
+      "bun"
+     ]
+    },
+    "out": "TEA\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "line": "'bun\\n'"
+    },
+    "files": {
+     "m.txt": [
+      "tea",
+      "bun"
+     ]
+    },
+    "out": "TEA\nBUN\n"
+   },
+   {
+    "line": 3,
+    "vars": {
+     "line": "'bun\\n'"
+    },
+    "files": {
+     "m.txt": [
+      "tea",
+      "bun"
+     ]
+    },
+    "out": "TEA\nBUN\n"
+   },
+   {
+    "line": null,
+    "vars": {
+     "line": "'bun\\n'"
+    },
+    "files": {
+     "m.txt": [
+      "tea",
+      "bun"
+     ]
+    },
+    "out": "TEA\nBUN\n"
+   }
+  ],
+  "modes": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "files": {
+     "d.txt": []
+    },
+    "out": ""
+   },
+   {
+    "line": 1,
+    "vars": {},
+    "files": {
+     "d.txt": [
+      "one"
+     ]
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {},
+    "files": {
+     "d.txt": [
+      "one"
+     ]
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {},
+    "files": {
+     "d.txt": []
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {},
+    "files": {
+     "d.txt": [
+      "two"
+     ]
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {},
+    "files": {
+     "d.txt": [
+      "two"
+     ]
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {},
+    "files": {
+     "d.txt": [
+      "two"
+     ]
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {},
+    "files": {
+     "d.txt": [
+      "two",
+      "six"
+     ]
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {},
+    "files": {
+     "d.txt": [
+      "two",
+      "six"
+     ]
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {},
+    "files": {
+     "d.txt": [
+      "two",
+      "six"
+     ]
+    },
+    "out": "['two', 'six']\n"
+   }
+  ]
  }
 };

@@ -11,6 +11,7 @@ const UI = {
   right: T("Right. Now press Step.", "To'g'ri. Endi Qadam tugmasini bosing."),
   wrong: T('Not yet. Look at the values now.', 'Hali emas. Hozirgi qiymatlarga qarang.'),
   unlocked: T('Press Step to see the answer.', "Javobni ko'rish uchun Qadam tugmasini bosing."),
+  error: T('error', 'xato'), file: T('file', 'fayl'), absent: T('not there yet', "hali yo'q"),
   inside: call => T(`inside ${call}`, `${call} ichida`), returns: value => T(`returns ${value}`, `${value} ni qaytaradi`),
 };
 const question = name => T(`Before you step: what will ${name} be after this line?`,
@@ -48,6 +49,15 @@ function drawnCard(before, now, name, list) {
     ...(parts.length ? parts : [tx(el('em'), UI.empty)]));
 }
 
+// A file's card has a row for each of its lines.
+function fileCard(before, now, name) {
+  const lines = now.files?.[name], old = before?.files?.[name];
+  const rows = !lines ? [tx(el('em'), UI.absent)] : !lines.length ? [tx(el('em'), UI.empty)]
+    : lines.map((text, i) => el('span', { className: `fline${before && old?.[i] !== text ? ' new' : ''}`, textContent: text }));
+  return el('li', { className: `wide${before && lines && !old ? ' new' : ''}` },
+    el('small', {}, `${name} \u00b7 `, tx(el('span'), UI.file)), ...rows);
+}
+
 // onEnd() is called each time the last step is shown.
 export function runView(q, steps, onEnd) {
   const { ask: asked, row } = q.trace, run = createRun(steps, asked);
@@ -68,6 +78,9 @@ export function runView(q, steps, onEnd) {
   // One card for every variable the run ever has, so cards do not appear and move while stepping.
   const names = [...new Set(steps.flatMap(s => Object.keys(s.vars)))];
   const cards = el('ul', { className: 'vars' });
+  const files = [...new Set(steps.flatMap(s => Object.keys(s.files ?? {})))];
+  // The error that has just happened, named above the values.
+  const faultName = el('b'), fault = el('div', { className: 'fault' }, tx(el('small'), UI.error), faultName);
   const out = el('pre', { className: 'out' });
   // The variables of the function that is running, in a box of their own that goes when it returns.
   const callBox = el('div', { className: 'call' }), callName = el('small'), own = el('ul', { className: 'vars' }), gives = el('p');
@@ -114,7 +127,9 @@ export function runView(q, steps, onEnd) {
       if (set && /^\d{4}-\d\d-\d\d/.test(now.vars[name])) value.className = 'date'; // a date stays on one line
       const changed = set && before && before.vars[name] !== now.vars[name];
       return el('li', { className: changed ? 'new' : '' }, el('small', { textContent: name }), value);
-    }));
+    }), ...files.map(name => fileCard(before, now, name)));
+    fault.hidden = !now.error;
+    faultName.textContent = now.error ? now.error.name : '';
     callBox.hidden = !now.call;
     if (now.call) paintCall(before, now.call);
     out.textContent = now.out;
@@ -140,6 +155,6 @@ export function runView(q, steps, onEnd) {
   };
   paint();
   return el('div', { className: 'run-view' }, el('pre', { className: 'run-code' }, ...lines),
-    el('div', { className: 'row' }, step, back, again), say, ...(items ? [items.svg] : []), cards, callBox, form,
+    el('div', { className: 'row' }, step, back, again), say, ...(items ? [items.svg] : []), fault, cards, callBox, form,
     tx(el('span'), UI.output), out);
 }

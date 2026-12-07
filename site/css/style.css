@@ -317,13 +317,14 @@ html.theme-fade, html.theme-fade * { transition: background-color .45s ease, bor
 .run-view form { max-width: none; }
 .run-view .out { min-height: 2.6em; }
 .vars { display: flex; flex-wrap: wrap; margin: 8px 0 0; padding: 0; list-style: none; font-family: var(--code); }
-.vars li { flex: 1 1 80px; min-width: 0; overflow-wrap: break-word; margin: 0 8px 8px 0; padding: 6px 10px; border: 2px solid transparent; border-radius: 10px; background: var(--paper); }
+.vars li { flex: 1 1 80px; max-width: calc(100% - 8px); overflow-wrap: break-word; margin: 0 8px 8px 0; padding: 6px 10px; border: 2px solid transparent; border-radius: 10px; background: var(--paper); }
 .vars li.new { border-color: var(--go); }
 .vars small { display: block; color: var(--ink-2); }
 .vars b { display: block; font-size: 22px; }
 .vars li.wide { flex-basis: 100%; }
 .vars li.shared { border-color: var(--gold); }
 .vars b.date { font-size: 18px; white-space: nowrap; }
+.vars b.html { font-size: 16px; }
 .fault { margin-top: 8px; padding: 6px 10px; border: 2px solid var(--bad); border-radius: 10px; background: var(--paper); font-family: var(--code); }
 .fault small { display: block; color: var(--ink-2); }
 .fault b { color: var(--bad); }

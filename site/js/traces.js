@@ -10274,5 +10274,289 @@ export const TRACES = {
     "out": "failed 500\n"
    }
   ]
+ },
+ "learn/lesson-15": {
+  "find": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "page": "'<h1>Menu</h1><p>Plov</p>'"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "page": "'<h1>Menu</h1><p>Plov</p>'"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "page": "'<h1>Menu</h1><p>Plov</p>'",
+     "tag": "<p>Plov</p>"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "page": "'<h1>Menu</h1><p>Plov</p>'",
+     "tag": "<p>Plov</p>",
+     "word": "'Plov'"
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "page": "'<h1>Menu</h1><p>Plov</p>'",
+     "tag": "<p>Plov</p>",
+     "word": "'Plov'"
+    },
+    "out": "Plov\n"
+   }
+  ],
+  "all": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "page": "'<li>Tea</li><li>Milk</li>'"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "page": "'<li>Tea</li><li>Milk</li>'"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "page": "'<li>Tea</li><li>Milk</li>'",
+     "items": "[<li>Tea</li>, <li>Milk</li>]"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "page": "'<li>Tea</li><li>Milk</li>'",
+     "items": "[<li>Tea</li>, <li>Milk</li>]",
+     "count": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "page": "'<li>Tea</li><li>Milk</li>'",
+     "items": "[<li>Tea</li>, <li>Milk</li>]",
+     "count": "2",
+     "last": "'Milk'"
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "page": "'<li>Tea</li><li>Milk</li>'",
+     "items": "[<li>Tea</li>, <li>Milk</li>]",
+     "count": "2",
+     "last": "'Milk'"
+    },
+    "out": "2 Milk\n"
+   }
+  ],
+  "class": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "page": "'<p class=\"hot\">Soup</p><p>Ice</p>'"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "page": "'<p class=\"hot\">Soup</p><p>Ice</p>'"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "page": "'<p class=\"hot\">Soup</p><p>Ice</p>'",
+     "one": "<p class=\"hot\">Soup</p>"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "page": "'<p class=\"hot\">Soup</p><p>Ice</p>'",
+     "one": "<p class=\"hot\">Soup</p>",
+     "both": "[<p class=\"hot\">Soup</p>, <p>Ice</p>]"
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "page": "'<p class=\"hot\">Soup</p><p>Ice</p>'",
+     "one": "<p class=\"hot\">Soup</p>",
+     "both": "[<p class=\"hot\">Soup</p>, <p>Ice</p>]"
+    },
+    "out": "Soup 2\n"
+   }
+  ],
+  "attr": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "page": "'<a href=\"/home\">Start</a>'"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "page": "'<a href=\"/home\">Start</a>'"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "page": "'<a href=\"/home\">Start</a>'",
+     "link": "<a href=\"/home\">Start</a>"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "page": "'<a href=\"/home\">Start</a>'",
+     "link": "<a href=\"/home\">Start</a>",
+     "where": "'/home'"
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "page": "'<a href=\"/home\">Start</a>'",
+     "link": "<a href=\"/home\">Start</a>",
+     "where": "'/home'"
+    },
+    "out": "/home Start\n"
+   }
+  ],
+  "clean": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "page": "'<td>  $8  </td><td>  $5  </td>'"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "page": "'<td>  $8  </td><td>  $5  </td>'"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "page": "'<td>  $8  </td><td>  $5  </td>'",
+     "cell": "<td>  $8  </td>"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "page": "'<td>  $8  </td><td>  $5  </td>'",
+     "cell": "<td>  $8  </td>",
+     "text": "'$8'"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "page": "'<td>  $8  </td><td>  $5  </td>'",
+     "cell": "<td>  $8  </td>",
+     "text": "'$8'",
+     "number": "8"
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "page": "'<td>  $8  </td><td>  $5  </td>'",
+     "cell": "<td>  $8  </td>",
+     "text": "'$8'",
+     "number": "8"
+    },
+    "out": "9\n"
+   }
+  ]
  }
 };

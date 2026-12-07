@@ -138,7 +138,9 @@ export function runView(q, steps, onEnd) {
       else tx(value, UI.unset);
       if (set && /^\d{4}-\d\d-\d\d/.test(now.vars[name])) value.className = 'date'; // a date stays on one line
       const changed = set && before && before.vars[name] !== now.vars[name];
-      return el('li', { className: changed ? 'new' : '' }, el('small', { textContent: name }), value);
+      const html = set && /<\/\w+>/.test(now.vars[name]); // HTML is long: a smaller type on a row of its own
+      if (html) value.className = 'html';
+      return el('li', { className: [changed && 'new', html && 'wide'].filter(Boolean).join(' ') }, el('small', { textContent: name }), value);
     }), ...files.map(name => fileCard(before, now, name)));
     fault.hidden = !now.error;
     faultName.textContent = now.error ? now.error.name : '';

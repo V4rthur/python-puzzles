@@ -324,7 +324,7 @@ html.theme-fade, html.theme-fade * { transition: background-color .45s ease, bor
 .vars li.wide { flex-basis: 100%; }
 .vars .grid { margin-top: 5px; overflow-x: auto; }
 .vars table { width: auto; border-collapse: separate; border-spacing: 4px; font-size: 15px; }
-.vars th, .vars td { padding: 3px 10px; border: 2px solid transparent; border-radius: 8px; text-align: right; background: var(--surface-2); font-weight: 600; }
+.vars th, .vars td { padding: 3px 7px; border: 2px solid transparent; border-radius: 8px; text-align: right; background: var(--surface-2); font-weight: 600; }
 .vars thead th { color: var(--ink-2); }
 .vars tbody th { color: var(--ink-2); background: none; font-weight: 400; }
 .vars thead th:first-child { background: none; }

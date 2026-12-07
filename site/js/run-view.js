@@ -7,7 +7,7 @@ import { T, el, tx, fill } from './ui.js';
 const UI = {
   step: T('Step', 'Qadam'), back: T('Back', 'Orqaga'), again: T('Start again', 'Qaytadan'),
   check: T('Check', 'Tekshirish'), output: T('Output', 'Natija'), unset: T('not set', 'berilmagan'),
-  table: T('table', 'jadval'), dict: T('dictionary', "lug'at"), set: T('set', "to'plam"), empty: T('empty', "bo'sh"),
+  table: T('table', 'jadval'), array: T('array', 'massiv'), dict: T('dictionary', "lug'at"), set: T('set', "to'plam"), empty: T('empty', "bo'sh"),
   right: T("Right. Now press Step.", "To'g'ri. Endi Qadam tugmasini bosing."),
   wrong: T('Not yet. Look at the values now.', 'Hali emas. Hozirgi qiymatlarga qarang.'),
   unlocked: T('Press Step to see the answer.', "Javobni ko'rish uchun Qadam tugmasini bosing."),
@@ -27,7 +27,7 @@ function tableCard(before, name, g) {
     ...(g.groups ? [cell('td', g.groups.keys[r], false, true)] : []),
     ...row.map((c, i) => cell('td', c, g.changed[r][i], picked(r, i)))));
   return el('li', { className: `wide${before && !before.parts?.[name] ? ' new' : ''}` },
-    el('small', {}, `${name} \u00b7 `, tx(el('span'), UI.table)),
+    el('small', {}, `${name} \u00b7 `, tx(el('span'), g.kind === 'array' ? UI.array : UI.table)),
     el('div', { className: 'grid' }, el('table', {}, el('thead', {}, head), el('tbody', {}, ...body))));
 }
 

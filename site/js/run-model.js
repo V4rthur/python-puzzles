@@ -69,6 +69,19 @@ const rows = k => k === 1 ? 'row' : 'rows';
 function inside(before, now, n) {
   const old = before.parts?.[n], parts = now.parts?.[n];
   if (!parts || kindOf(old) !== kindOf(parts)) return [];
+  if (parts.grid?.kind === 'array') {
+    const g = parts.grid, o = old.grid, flat = x => x.rows.flat(), count = flat(g).length;
+    if (g.cols.length !== o.cols.length || g.index.length !== o.index.length) {
+      return [g.index.length === 1 ? T(`${n} now has ${count} values.`, `${n} da endi ${count} ta qiymat bor.`)
+        : T(`${n} is now ${g.index.length}\u00d7${g.cols.length}.`, `${n} endi ${g.index.length}\u00d7${g.cols.length}.`)];
+    }
+    const changed = [];
+    g.rows.forEach((row, r) => row.forEach((v, c) => {
+      if (v !== o.rows[r][c]) changed.push({ at: g.index.length === 1 ? `${c}` : `${r}, ${c}`, was: o.rows[r][c], v });
+    }));
+    return changed.length > 3 ? [T(`${changed.length} values of ${n} changed.`, `${n} ning ${changed.length} ta qiymati o'zgardi.`)]
+      : changed.map(x => T(`${n}[${x.at}] changed from ${x.was} to ${x.v}.`, `${n}[${x.at}] ${x.was} dan ${x.v} ga o'zgardi.`));
+  }
   if (parts.grid) {
     const g = parts.grid, o = old.grid, was = o.cols.filter(c => g.cols.includes(c));
     if (relabels(o, g) && g.cols.join() === o.cols.join() && g.rows.join() === o.rows.join()) {
@@ -120,6 +133,12 @@ export function caption(before, now) {
   }
   for (const [n, { rows, cols }] of Object.entries(now.picks ?? {})) {
     const r = rows.join(', '), c = cols?.join(', '), many = rows.length > 1, columns = cols?.length > 1;
+    const row = now.parts?.[n]?.grid?.kind === 'array' && rows.length === 1 && rows[0] === '';
+    if (row) {
+      said.push(!cols.length ? T(`This line picks no values of ${n}.`, `Bu qator ${n} dan hech qaysi qiymatni tanlamaydi.`)
+        : T(`This line picks ${columns ? 'positions' : 'position'} ${c} of ${n}.`, `Bu qator ${n} ning ${c} ${columns ? "o'rinlarini" : "o'rnini"} tanlaydi.`));
+      continue;
+    }
     said.push(!rows.length ? T(`This line picks no rows of ${n}.`, `Bu qator ${n} dan hech qaysi qatorni tanlamaydi.`)
       : c ? T(`This line picks ${many ? 'rows' : 'row'} ${r}, ${columns ? 'columns' : 'column'} ${c} of ${n}.`,
           `Bu qator ${n} ning ${r} ${many ? 'qatorlari' : 'qatori'} va ${c} ${columns ? 'ustunlarini' : 'ustunini'} tanlaydi.`)

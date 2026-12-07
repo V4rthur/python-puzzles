@@ -14,7 +14,14 @@ const BASE = 'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/';
   const flush = () => { try { py.runPython('import sys; sys.stdout.flush()'); } catch {} };
   // Downloaded and imported once, outside the program's time limit.
   const ready = new Set();
-  const PACKAGES = { sqlite3: 'sqlite3', numpy: 'numpy', pandas: 'pandas', bs4: 'beautifulsoup4', matplotlib: 'matplotlib' }; // import name: download name
+  // requests is the site's own stand-in file, not a download: there is no internet to ask.
+  const PACKAGES = { sqlite3: 'sqlite3', numpy: 'numpy', pandas: 'pandas', bs4: 'beautifulsoup4', matplotlib: 'matplotlib', requests: '../py/requests.py' }; // import name: download name
+  const own = async path => {
+    const reply = await fetch(path);
+    if (!reply.ok) throw new Error(path);
+    py.FS.writeFile('requests.py', await reply.text());
+    py.runPython('import importlib; importlib.invalidate_caches()');
+  };
   const prepare = async (id, code) => {
     const needed = Object.keys(PACKAGES).filter(name => !ready.has(name) &&
       new RegExp(`^\\s*(import|from)\\s+${name}\\b`, 'm').test(code));
@@ -22,7 +29,7 @@ const BASE = 'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/';
     postMessage({ id, loading: true });
     for (const name of needed) {
       try {
-        await py.loadPackage(PACKAGES[name]);
+        await (name === 'requests' ? own(PACKAGES[name]) : py.loadPackage(PACKAGES[name]));
         // A worker has no screen, so Matplotlib must draw into memory.
         py.runPython(name === 'matplotlib' ? 'import os; os.environ["MPLBACKEND"] = "Agg"\nimport matplotlib.pyplot' : `import ${name}`);
         ready.add(name);

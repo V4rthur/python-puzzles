@@ -9740,5 +9740,539 @@ export const TRACES = {
     "out": "10.0 5\n"
    }
   ]
+ },
+ "learn/lesson-14": {
+  "json": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "text": "'{\"item\": \"tea\", \"sum\": 7}'"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "text": "'{\"item\": \"tea\", \"sum\": 7}'",
+     "data": "{'item': 'tea', 'sum': 7}"
+    },
+    "parts": {
+     "data": {
+      "pairs": [
+       [
+        "'item'",
+        "'tea'"
+       ],
+       [
+        "'sum'",
+        "7"
+       ]
+      ]
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "text": "'{\"item\": \"tea\", \"sum\": 7}'",
+     "data": "{'item': 'tea', 'sum': 8}"
+    },
+    "parts": {
+     "data": {
+      "pairs": [
+       [
+        "'item'",
+        "'tea'"
+       ],
+       [
+        "'sum'",
+        "8"
+       ]
+      ]
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "text": "'{\"item\": \"tea\", \"sum\": 7}'",
+     "data": "{'item': 'tea', 'sum': 8}",
+     "back": "'{\"item\": \"tea\", \"sum\": 8}'"
+    },
+    "parts": {
+     "data": {
+      "pairs": [
+       [
+        "'item'",
+        "'tea'"
+       ],
+       [
+        "'sum'",
+        "8"
+       ]
+      ]
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "text": "'{\"item\": \"tea\", \"sum\": 7}'",
+     "data": "{'item': 'tea', 'sum': 8}",
+     "back": "'{\"item\": \"tea\", \"sum\": 8}'"
+    },
+    "parts": {
+     "data": {
+      "pairs": [
+       [
+        "'item'",
+        "'tea'"
+       ],
+       [
+        "'sum'",
+        "8"
+       ]
+      ]
+     }
+    },
+    "out": "{\"item\": \"tea\", \"sum\": 8}\n"
+   }
+  ],
+  "get": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "url": "'https://api.example.com/books/1'"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "url": "'https://api.example.com/books/1'",
+     "r": "Response object"
+    },
+    "parts": {
+     "r": {
+      "object": "Response",
+      "pairs": [
+       [
+        "status_code",
+        "200"
+       ]
+      ]
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "url": "'https://api.example.com/books/1'",
+     "r": "Response object",
+     "data": "{'title': 'Dunyo', 'pages': 200}"
+    },
+    "parts": {
+     "r": {
+      "object": "Response",
+      "pairs": [
+       [
+        "status_code",
+        "200"
+       ]
+      ]
+     },
+     "data": {
+      "pairs": [
+       [
+        "'title'",
+        "'Dunyo'"
+       ],
+       [
+        "'pages'",
+        "200"
+       ]
+      ]
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "url": "'https://api.example.com/books/1'",
+     "r": "Response object",
+     "data": "{'title': 'Dunyo', 'pages': 200}"
+    },
+    "parts": {
+     "r": {
+      "object": "Response",
+      "pairs": [
+       [
+        "status_code",
+        "200"
+       ]
+      ]
+     },
+     "data": {
+      "pairs": [
+       [
+        "'title'",
+        "'Dunyo'"
+       ],
+       [
+        "'pages'",
+        "200"
+       ]
+      ]
+     }
+    },
+    "out": "200 Dunyo\n"
+   }
+  ],
+  "dig": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "url": "'https://api.example.com/team'"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "url": "'https://api.example.com/team'",
+     "team": "{'name': 'Owls', 'coach': {'name': 'Nodira'}, 'players': ['Aziz', 'Sevara']}"
+    },
+    "parts": {
+     "team": {
+      "pairs": [
+       [
+        "'name'",
+        "'Owls'"
+       ],
+       [
+        "'coach'",
+        "{'name': 'Nodira'}"
+       ],
+       [
+        "'players'",
+        "['Aziz', 'Sevara']"
+       ]
+      ]
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "url": "'https://api.example.com/team'",
+     "team": "{'name': 'Owls', 'coach': {'name': 'Nodira'}, 'players': ['Aziz', 'Sevara']}",
+     "coach": "{'name': 'Nodira'}"
+    },
+    "parts": {
+     "team": {
+      "pairs": [
+       [
+        "'name'",
+        "'Owls'"
+       ],
+       [
+        "'coach'",
+        "{'name': 'Nodira'}"
+       ],
+       [
+        "'players'",
+        "['Aziz', 'Sevara']"
+       ]
+      ]
+     },
+     "coach": {
+      "pairs": [
+       [
+        "'name'",
+        "'Nodira'"
+       ]
+      ]
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "url": "'https://api.example.com/team'",
+     "team": "{'name': 'Owls', 'coach': {'name': 'Nodira'}, 'players': ['Aziz', 'Sevara']}",
+     "coach": "{'name': 'Nodira'}",
+     "second": "'Sevara'"
+    },
+    "parts": {
+     "team": {
+      "pairs": [
+       [
+        "'name'",
+        "'Owls'"
+       ],
+       [
+        "'coach'",
+        "{'name': 'Nodira'}"
+       ],
+       [
+        "'players'",
+        "['Aziz', 'Sevara']"
+       ]
+      ]
+     },
+     "coach": {
+      "pairs": [
+       [
+        "'name'",
+        "'Nodira'"
+       ]
+      ]
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "url": "'https://api.example.com/team'",
+     "team": "{'name': 'Owls', 'coach': {'name': 'Nodira'}, 'players': ['Aziz', 'Sevara']}",
+     "coach": "{'name': 'Nodira'}",
+     "second": "'Sevara'"
+    },
+    "parts": {
+     "team": {
+      "pairs": [
+       [
+        "'name'",
+        "'Owls'"
+       ],
+       [
+        "'coach'",
+        "{'name': 'Nodira'}"
+       ],
+       [
+        "'players'",
+        "['Aziz', 'Sevara']"
+       ]
+      ]
+     },
+     "coach": {
+      "pairs": [
+       [
+        "'name'",
+        "'Nodira'"
+       ]
+      ]
+     }
+    },
+    "out": "Nodira Sevara\n"
+   }
+  ],
+  "params": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "base": "'https://api.example.com/weather'"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "base": "'https://api.example.com/weather'",
+     "q": "{'city': 'Khiva'}"
+    },
+    "parts": {
+     "q": {
+      "pairs": [
+       [
+        "'city'",
+        "'Khiva'"
+       ]
+      ]
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "base": "'https://api.example.com/weather'",
+     "q": "{'city': 'Khiva'}",
+     "r": "Response object"
+    },
+    "parts": {
+     "q": {
+      "pairs": [
+       [
+        "'city'",
+        "'Khiva'"
+       ]
+      ]
+     },
+     "r": {
+      "object": "Response",
+      "pairs": [
+       [
+        "status_code",
+        "200"
+       ]
+      ]
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "base": "'https://api.example.com/weather'",
+     "q": "{'city': 'Khiva'}",
+     "r": "Response object"
+    },
+    "parts": {
+     "q": {
+      "pairs": [
+       [
+        "'city'",
+        "'Khiva'"
+       ]
+      ]
+     },
+     "r": {
+      "object": "Response",
+      "pairs": [
+       [
+        "status_code",
+        "200"
+       ]
+      ]
+     }
+    },
+    "out": "200 27\n"
+   }
+  ],
+  "check": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "url": "'https://api.example.com/down'"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "url": "'https://api.example.com/down'",
+     "r": "Response object"
+    },
+    "parts": {
+     "r": {
+      "object": "Response",
+      "pairs": [
+       [
+        "status_code",
+        "500"
+       ]
+      ]
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "url": "'https://api.example.com/down'",
+     "r": "Response object"
+    },
+    "parts": {
+     "r": {
+      "object": "Response",
+      "pairs": [
+       [
+        "status_code",
+        "500"
+       ]
+      ]
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "url": "'https://api.example.com/down'",
+     "r": "Response object"
+    },
+    "parts": {
+     "r": {
+      "object": "Response",
+      "pairs": [
+       [
+        "status_code",
+        "500"
+       ]
+      ]
+     }
+    },
+    "out": "failed 500\n"
+   }
+  ]
  }
 };

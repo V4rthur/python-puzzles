@@ -32,13 +32,42 @@ export function createRun(steps, name) {
   };
 }
 
-const kindOf = parts => parts && (parts.pairs ? 'pairs' : parts.items ? 'items' : 'grid');
+const kindOf = parts => parts && (parts.pairs ? 'pairs' : parts.items ? 'items' : parts.chart ? 'chart' : 'grid');
+
+// A chart, with what differs from the step before marked. A new chart marks nothing: its whole card is marked.
+export function chartOf(before, now, name) {
+  const c = now.parts?.[name]?.chart;
+  if (!c) return null;
+  const old = before?.parts?.[name]?.chart;
+  const differs = (a, b) => Boolean(old) && JSON.stringify(a) !== JSON.stringify(b);
+  return {
+    ...c,
+    fresh: {
+      title: differs(c.title, old?.title), x: differs(c.x, old?.x), y: differs(c.y, old?.y), legend: differs(c.legend, old?.legend),
+      bars: c.bars.map((v, i) => differs(v, old?.bars[i])), lines: c.lines.map((v, i) => differs(v, old?.lines[i])),
+    },
+  };
+}
+
+// What was added to a chart.
+function drawnOn(old, c, n) {
+  const bars = c.bars.length - old.bars.length, lines = c.lines.length - old.lines.length;
+  const said = [
+    ...(bars > 0 ? [T(`${bars} ${bars === 1 ? 'bar was' : 'bars were'} added to ${n}.`, `${n} ga ${bars} ta ustun qo'shildi.`)] : []),
+    ...(lines > 0 ? [T(`${lines === 1 ? 'A line was' : `${lines} lines were`} added to ${n}.`, `${n} ga ${lines} ta chiziq qo'shildi.`)] : []),
+  ];
+  if (c.title !== old.title) said.push(T(`${n} has a title: ${c.title}.`, `${n} sarlavhasi: ${c.title}.`));
+  if (c.x !== old.x) said.push(T(`The bottom of ${n} is labelled ${c.x}.`, `${n} ning pastki o'qi: ${c.x}.`));
+  if (c.y !== old.y) said.push(T(`The side of ${n} is labelled ${c.y}.`, `${n} ning yon o'qi: ${c.y}.`));
+  if (c.legend.join() !== old.legend.join()) said.push(T(`${n} now has a legend: ${c.legend.join(', ')}.`, `${n} da endi izoh bor: ${c.legend.join(', ')}.`));
+  return said;
+}
 
 // The rows of a dictionary or the items of a set (null for anything else), marked where they differ from
 // the step before. A variable that was not one then marks nothing: its whole card is marked instead.
 export function entries(before, now, name) {
   const parts = now.parts?.[name];
-  if (!parts || parts.grid) return null;
+  if (!parts || parts.grid || parts.chart) return null;
   const old = before?.parts?.[name], same = kindOf(old) === kindOf(parts);
   return parts.pairs
     ? parts.pairs.map(([key, value]) => ({ key, value, changed: same && !old.pairs.some(([k, v]) => k === key && v === value) }))
@@ -69,6 +98,7 @@ const rows = k => k === 1 ? 'row' : 'rows';
 function inside(before, now, n) {
   const old = before.parts?.[n], parts = now.parts?.[n];
   if (!parts || kindOf(old) !== kindOf(parts)) return [];
+  if (parts.chart) return drawnOn(old.chart, parts.chart, n);
   if (parts.grid?.kind === 'array') {
     const g = parts.grid, o = old.grid, flat = x => x.rows.flat(), count = flat(g).length;
     if (g.cols.length !== o.cols.length || g.index.length !== o.index.length) {
@@ -165,7 +195,8 @@ export function caption(before, now) {
   const said = [
     ...names.filter(n => !has(before.vars, n) && !now.parts?.[n]?.shared).map(n => {
       const kind = now.parts?.[n]?.object;
-      return kind ? T(`${n} is now a ${kind} object.`, `${n} endi ${kind} obyekti.`)
+      if (now.parts?.[n]?.chart) return T(`The chart ${n} is ready.`, `${n} diagrammasi tayyor.`);
+      return kind ?T(`${n} is now a ${kind} object.`, `${n} endi ${kind} obyekti.`)
         : T(`${n} is now ${now.vars[n]}.`, `${n} endi ${now.vars[n]} ga teng.`);
     }),
     ...names.filter(n => has(before.vars, n) && (before.vars[n] !== now.vars[n] || JSON.stringify(before.parts?.[n]) !== JSON.stringify(now.parts?.[n]))).flatMap(n => {

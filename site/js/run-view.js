@@ -1,13 +1,14 @@
 // "See it run": a recorded run of a question's code, one line at a time. Nothing here is scored, saved or sent.
 import { itemRow } from './figures.js';
-import { createRun, caption, entries, gridOf } from './run-model.js';
+import { createRun, caption, entries, gridOf, chartOf } from './run-model.js';
+import { plot } from './plot.js';
 import { coloredLines } from './highlight.js';
 import { T, el, tx, fill } from './ui.js';
 
 const UI = {
   step: T('Step', 'Qadam'), back: T('Back', 'Orqaga'), again: T('Start again', 'Qaytadan'),
   check: T('Check', 'Tekshirish'), output: T('Output', 'Natija'), unset: T('not set', 'berilmagan'),
-  table: T('table', 'jadval'), array: T('array', 'massiv'), dict: T('dictionary', "lug'at"), set: T('set', "to'plam"), empty: T('empty', "bo'sh"),
+  chart: T('chart', 'diagramma'), table: T('table', 'jadval'),array: T('array', 'massiv'), dict: T('dictionary', "lug'at"), set: T('set', "to'plam"), empty: T('empty', "bo'sh"),
   right: T("Right. Now press Step.", "To'g'ri. Endi Qadam tugmasini bosing."),
   wrong: T('Not yet. Look at the values now.', 'Hali emas. Hozirgi qiymatlarga qarang.'),
   unlocked: T('Press Step to see the answer.', "Javobni ko'rish uchun Qadam tugmasini bosing."),
@@ -129,6 +130,11 @@ export function runView(q, steps, onEnd) {
 
     if (items) items.set(has(now.vars, row.name) ? row.values.indexOf(now.vars[row.name]) : -1, now.line === null);
     fill(cards, ...names.map(name => {
+      const chart = chartOf(before, now, name);
+      if (chart) {
+        return el('li', { className: `wide${before && !before.parts?.[name] ? ' new' : ''}` },
+          el('small', {}, `${name} · `, tx(el('span'), UI.chart)), plot(chart));
+      }
       const grid = gridOf(before, now, name);
       if (grid) return tableCard(before, name, grid);
       const list = entries(before, now, name);

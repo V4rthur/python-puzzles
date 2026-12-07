@@ -325,6 +325,18 @@ html.theme-fade, html.theme-fade * { transition: background-color .45s ease, bor
 .vars li.shared { border-color: var(--gold); }
 .vars b.date { font-size: 18px; white-space: nowrap; }
 .vars b.html { font-size: 16px; }
+.vars .plot { display: block; width: 100%; max-width: 420px; height: auto; margin-top: 5px; }
+.plot text { fill: var(--ink-2); font-size: 11px; }
+.plot text.title { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.plot text.new, .plot text.title.new { fill: var(--gold); }
+.plot .axis { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.plot .bar { fill: var(--go-top); stroke: var(--go); stroke-width: 2; }
+.plot .line { fill: none; stroke: var(--go); stroke-width: 2.5; }
+.plot .dot { fill: var(--go); }
+.plot .line.l1 { stroke: var(--ink); }
+.plot .dot.l1 { fill: var(--ink); }
+.plot .bar.new, .plot .line.new { stroke: var(--gold); }
+.plot .dot.new { fill: var(--gold); }
 .fault { margin-top: 8px; padding: 6px 10px; border: 2px solid var(--bad); border-radius: 10px; background: var(--paper); font-family: var(--code); }
 .fault small { display: block; color: var(--ink-2); }
 .fault b { color: var(--bad); }

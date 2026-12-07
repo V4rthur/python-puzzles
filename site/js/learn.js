@@ -321,6 +321,7 @@ async function start() {
       return render();
     }
     tx(s.out, shown);
+    if (shown.image) s.out.append(el('img', { src: `data:image/png;base64,${shown.image}`, alt: 'Your chart / Diagrammangiz', className: 'chart' }));
     if (!s.noPython && fresh) {
       lesson.ran(from, printed);
       if (!timedOut) s.judged = source; // a slow run may be quick enough next time

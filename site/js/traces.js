@@ -10558,5 +10558,724 @@ export const TRACES = {
     "out": "9\n"
    }
   ]
+ },
+ "learn/lesson-23": {
+  "line": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "ax": "chart"
+    },
+    "parts": {
+     "ax": {
+      "chart": {
+       "title": "",
+       "x": "",
+       "y": "",
+       "names": [],
+       "bars": [],
+       "lines": [],
+       "legend": []
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "ax": "chart",
+     "temps": "[3, 6, 5, 9]"
+    },
+    "parts": {
+     "ax": {
+      "chart": {
+       "title": "",
+       "x": "",
+       "y": "",
+       "names": [],
+       "bars": [],
+       "lines": [],
+       "legend": []
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "ax": "chart",
+     "temps": "[3, 6, 5, 9]"
+    },
+    "parts": {
+     "ax": {
+      "chart": {
+       "title": "",
+       "x": "",
+       "y": "",
+       "names": [
+        "0",
+        "1",
+        "2",
+        "3"
+       ],
+       "bars": [],
+       "lines": [
+        [
+         3,
+         6,
+         5,
+         9
+        ]
+       ],
+       "legend": []
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "ax": "chart",
+     "temps": "[3, 6, 5, 9]"
+    },
+    "parts": {
+     "ax": {
+      "chart": {
+       "title": "",
+       "x": "",
+       "y": "",
+       "names": [
+        "0",
+        "1",
+        "2",
+        "3"
+       ],
+       "bars": [],
+       "lines": [
+        [
+         3,
+         6,
+         5,
+         9
+        ]
+       ],
+       "legend": []
+      }
+     }
+    },
+    "out": "1 4\n"
+   }
+  ],
+  "bar": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "ax": "chart"
+    },
+    "parts": {
+     "ax": {
+      "chart": {
+       "title": "",
+       "x": "",
+       "y": "",
+       "names": [],
+       "bars": [],
+       "lines": [],
+       "legend": []
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "ax": "chart",
+     "shops": "['A', 'B', 'C']"
+    },
+    "parts": {
+     "ax": {
+      "chart": {
+       "title": "",
+       "x": "",
+       "y": "",
+       "names": [],
+       "bars": [],
+       "lines": [],
+       "legend": []
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "ax": "chart",
+     "shops": "['A', 'B', 'C']"
+    },
+    "parts": {
+     "ax": {
+      "chart": {
+       "title": "",
+       "x": "",
+       "y": "",
+       "names": [
+        "A",
+        "B",
+        "C"
+       ],
+       "bars": [
+        4,
+        7,
+        5
+       ],
+       "lines": [],
+       "legend": []
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "ax": "chart",
+     "shops": "['A', 'B', 'C']"
+    },
+    "parts": {
+     "ax": {
+      "chart": {
+       "title": "",
+       "x": "",
+       "y": "",
+       "names": [
+        "A",
+        "B",
+        "C"
+       ],
+       "bars": [
+        4,
+        7,
+        5
+       ],
+       "lines": [],
+       "legend": []
+      }
+     }
+    },
+    "out": "3\n"
+   }
+  ],
+  "labels": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "ax": "chart"
+    },
+    "parts": {
+     "ax": {
+      "chart": {
+       "title": "",
+       "x": "",
+       "y": "",
+       "names": [],
+       "bars": [],
+       "lines": [],
+       "legend": []
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "ax": "chart"
+    },
+    "parts": {
+     "ax": {
+      "chart": {
+       "title": "",
+       "x": "",
+       "y": "",
+       "names": [
+        "Mon",
+        "Tue"
+       ],
+       "bars": [
+        4,
+        7
+       ],
+       "lines": [],
+       "legend": []
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "ax": "chart"
+    },
+    "parts": {
+     "ax": {
+      "chart": {
+       "title": "Cups",
+       "x": "",
+       "y": "",
+       "names": [
+        "Mon",
+        "Tue"
+       ],
+       "bars": [
+        4,
+        7
+       ],
+       "lines": [],
+       "legend": []
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "ax": "chart"
+    },
+    "parts": {
+     "ax": {
+      "chart": {
+       "title": "Cups",
+       "x": "",
+       "y": "sold",
+       "names": [
+        "Mon",
+        "Tue"
+       ],
+       "bars": [
+        4,
+        7
+       ],
+       "lines": [],
+       "legend": []
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "ax": "chart"
+    },
+    "parts": {
+     "ax": {
+      "chart": {
+       "title": "Cups",
+       "x": "",
+       "y": "sold",
+       "names": [
+        "Mon",
+        "Tue"
+       ],
+       "bars": [
+        4,
+        7
+       ],
+       "lines": [],
+       "legend": []
+      }
+     }
+    },
+    "out": "Cups sold\n"
+   }
+  ],
+  "legend": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "ax": "chart"
+    },
+    "parts": {
+     "ax": {
+      "chart": {
+       "title": "",
+       "x": "",
+       "y": "",
+       "names": [],
+       "bars": [],
+       "lines": [],
+       "legend": []
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "ax": "chart"
+    },
+    "parts": {
+     "ax": {
+      "chart": {
+       "title": "",
+       "x": "",
+       "y": "",
+       "names": [
+        "0",
+        "1",
+        "2"
+       ],
+       "bars": [],
+       "lines": [
+        [
+         2,
+         4,
+         6
+        ]
+       ],
+       "legend": []
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "ax": "chart"
+    },
+    "parts": {
+     "ax": {
+      "chart": {
+       "title": "",
+       "x": "",
+       "y": "",
+       "names": [
+        "0",
+        "1",
+        "2"
+       ],
+       "bars": [],
+       "lines": [
+        [
+         2,
+         4,
+         6
+        ],
+        [
+         5,
+         3,
+         4
+        ]
+       ],
+       "legend": []
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "ax": "chart"
+    },
+    "parts": {
+     "ax": {
+      "chart": {
+       "title": "",
+       "x": "",
+       "y": "",
+       "names": [
+        "0",
+        "1",
+        "2"
+       ],
+       "bars": [],
+       "lines": [
+        [
+         2,
+         4,
+         6
+        ],
+        [
+         5,
+         3,
+         4
+        ]
+       ],
+       "legend": [
+        "Ali",
+        "Lola"
+       ]
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "ax": "chart"
+    },
+    "parts": {
+     "ax": {
+      "chart": {
+       "title": "",
+       "x": "",
+       "y": "",
+       "names": [
+        "0",
+        "1",
+        "2"
+       ],
+       "bars": [],
+       "lines": [
+        [
+         2,
+         4,
+         6
+        ],
+        [
+         5,
+         3,
+         4
+        ]
+       ],
+       "legend": [
+        "Ali",
+        "Lola"
+       ]
+      }
+     }
+    },
+    "out": "2\n"
+   }
+  ],
+  "side": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "left": "chart",
+     "right": "chart"
+    },
+    "parts": {
+     "left": {
+      "chart": {
+       "title": "",
+       "x": "",
+       "y": "",
+       "names": [],
+       "bars": [],
+       "lines": [],
+       "legend": []
+      }
+     },
+     "right": {
+      "chart": {
+       "title": "",
+       "x": "",
+       "y": "",
+       "names": [],
+       "bars": [],
+       "lines": [],
+       "legend": []
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "left": "chart",
+     "right": "chart"
+    },
+    "parts": {
+     "left": {
+      "chart": {
+       "title": "",
+       "x": "",
+       "y": "",
+       "names": [
+        "a",
+        "b"
+       ],
+       "bars": [
+        3,
+        5
+       ],
+       "lines": [],
+       "legend": []
+      }
+     },
+     "right": {
+      "chart": {
+       "title": "",
+       "x": "",
+       "y": "",
+       "names": [],
+       "bars": [],
+       "lines": [],
+       "legend": []
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "left": "chart",
+     "right": "chart"
+    },
+    "parts": {
+     "left": {
+      "chart": {
+       "title": "",
+       "x": "",
+       "y": "",
+       "names": [
+        "a",
+        "b"
+       ],
+       "bars": [
+        3,
+        5
+       ],
+       "lines": [],
+       "legend": []
+      }
+     },
+     "right": {
+      "chart": {
+       "title": "",
+       "x": "",
+       "y": "",
+       "names": [
+        "0",
+        "1",
+        "2"
+       ],
+       "bars": [],
+       "lines": [
+        [
+         1,
+         4,
+         2
+        ]
+       ],
+       "legend": []
+      }
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "left": "chart",
+     "right": "chart"
+    },
+    "parts": {
+     "left": {
+      "chart": {
+       "title": "",
+       "x": "",
+       "y": "",
+       "names": [
+        "a",
+        "b"
+       ],
+       "bars": [
+        3,
+        5
+       ],
+       "lines": [],
+       "legend": []
+      }
+     },
+     "right": {
+      "chart": {
+       "title": "",
+       "x": "",
+       "y": "",
+       "names": [
+        "0",
+        "1",
+        "2"
+       ],
+       "bars": [],
+       "lines": [
+        [
+         1,
+         4,
+         2
+        ]
+       ],
+       "legend": []
+      }
+     }
+    },
+    "out": "2 1\n"
+   }
+  ]
  }
 };

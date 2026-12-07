@@ -56,7 +56,8 @@ _chart()`);
     output = '';
     decoder = new TextDecoder();
     try {
-      globals = py.toPy({}); // fresh for each program
+      // Fresh for each program, and named as a file run directly is: without this __name__ is 'builtins'.
+      globals = py.toPy(new Map([['__name__', '__main__']]));
       py.runPython(code, { globals });
       flush();
       postMessage({ id, error: '', output, image: chart() });

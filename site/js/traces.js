@@ -9493,5 +9493,252 @@ export const TRACES = {
     "out": "meow eats\n"
    }
   ]
+ },
+ "learn/lesson-11": {
+  "import": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "x": "3.5"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "x": "3.5",
+     "low": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "x": "3.5",
+     "low": "3",
+     "high": "4"
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "x": "3.5",
+     "low": "3",
+     "high": "4"
+    },
+    "out": "3 4\n"
+   }
+  ],
+  "from": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "a": "5.0"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "a": "5.0",
+     "b": "3.0"
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "a": "5.0",
+     "b": "3.0"
+    },
+    "out": "5.0 3.0\n"
+   }
+  ],
+  "random": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "a": "80"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "a": "80"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "a": "80",
+     "b": "80"
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "a": "80",
+     "b": "80"
+    },
+    "out": "True\n"
+   }
+  ],
+  "name": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {},
+    "defs": [
+     "greet"
+    ],
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {},
+    "defs": [
+     "greet"
+    ],
+    "out": "__main__\n"
+   },
+   {
+    "line": 5,
+    "vars": {},
+    "defs": [
+     "greet"
+    ],
+    "out": "__main__\n"
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "defs": [
+     "greet"
+    ],
+    "call": {
+     "id": 1,
+     "name": "greet",
+     "label": "greet()",
+     "vars": {}
+    },
+    "out": "__main__\n"
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "defs": [
+     "greet"
+    ],
+    "call": {
+     "id": 1,
+     "name": "greet",
+     "label": "greet()",
+     "vars": {},
+     "returns": "'hi'"
+    },
+    "out": "__main__\n"
+   },
+   {
+    "line": null,
+    "vars": {},
+    "defs": [
+     "greet"
+    ],
+    "out": "__main__\nhi\n"
+   }
+  ],
+  "tools": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "home": "(0, 0)"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "home": "(0, 0)",
+     "far": "(6, 8)"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "home": "(0, 0)",
+     "far": "(6, 8)",
+     "d": "10.0"
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "home": "(0, 0)",
+     "far": "(6, 8)",
+     "d": "10.0"
+    },
+    "out": "10.0 5\n"
+   }
+  ]
  }
 };

@@ -98,6 +98,7 @@ export function runView(q, steps, onEnd) {
       const set = has(now.vars, name), value = el('b');
       if (set) value.textContent = now.vars[name];
       else tx(value, UI.unset);
+      if (set && /^\d{4}-\d\d-\d\d/.test(now.vars[name])) value.className = 'date'; // a date stays on one line
       const changed = set && before && before.vars[name] !== now.vars[name];
       return el('li', { className: changed ? 'new' : '' }, el('small', { textContent: name }), value);
     }));

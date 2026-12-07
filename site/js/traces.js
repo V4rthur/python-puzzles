@@ -7065,5 +7065,267 @@ export const TRACES = {
     "out": "3\n"
    }
   ]
+ },
+ "learn/lesson-16": {
+  "where": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "q": "'SELECT n FROM t WHERE n > 5'"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "q": "'SELECT n FROM t WHERE n > 5'",
+     "rows": "[(8,)]"
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "q": "'SELECT n FROM t WHERE n > 5'",
+     "rows": "[(8,)]"
+    },
+    "out": "1\n"
+   }
+  ],
+  "order": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "q": "'SELECT n FROM t ORDER BY n'"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "q": "'SELECT n FROM t ORDER BY n'",
+     "rows": "[(3,), (8,)]"
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "q": "'SELECT n FROM t ORDER BY n'",
+     "rows": "[(3,), (8,)]"
+    },
+    "out": "[(3,), (8,)]\n"
+   }
+  ],
+  "fetch": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "a": "(8,)"
+    },
+    "out": ""
+   },
+   {
+    "line": 8,
+    "vars": {
+     "a": "(8,)",
+     "b": "(3,)"
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "a": "(8,)",
+     "b": "(3,)"
+    },
+    "out": "(8,) (3,)\n"
+   }
+  ],
+  "params": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "q": "'SELECT n FROM t WHERE n > ?'"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "q": "'SELECT n FROM t WHERE n > ?'",
+     "rows": "[(8,)]"
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "q": "'SELECT n FROM t WHERE n > ?'",
+     "rows": "[(8,)]"
+    },
+    "out": "[(8,)]\n"
+   }
+  ],
+  "total": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "q": "'SELECT a, SUM(n) FROM t GROUP BY a'"
+    },
+    "out": ""
+   },
+   {
+    "line": 8,
+    "vars": {
+     "q": "'SELECT a, SUM(n) FROM t GROUP BY a'",
+     "rows": "[(1, 7), (2, 5)]"
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "q": "'SELECT a, SUM(n) FROM t GROUP BY a'",
+     "rows": "[(1, 7), (2, 5)]"
+    },
+    "out": "[(1, 7), (2, 5)]\n"
+   }
+  ]
  }
 };

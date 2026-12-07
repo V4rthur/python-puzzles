@@ -8219,5 +8219,1279 @@ export const TRACES = {
     "out": "['two', 'six']\n"
    }
   ]
+ },
+ "learn/lesson-10": {
+  "object": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {},
+    "classes": [
+     "Dog"
+    ],
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {},
+    "classes": [
+     "Dog"
+    ],
+    "call": {
+     "id": 1,
+     "name": "__init__",
+     "label": "Dog(\"Rex\")",
+     "self": {
+      "object": "Dog",
+      "pairs": []
+     },
+     "vars": {
+      "name": "'Rex'"
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {},
+    "classes": [
+     "Dog"
+    ],
+    "call": {
+     "id": 1,
+     "name": "__init__",
+     "label": "Dog(\"Rex\")",
+     "self": {
+      "object": "Dog",
+      "pairs": [
+       [
+        "name",
+        "'Rex'"
+       ]
+      ]
+     },
+     "vars": {
+      "name": "'Rex'"
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "a": "Dog object"
+    },
+    "parts": {
+     "a": {
+      "pairs": [
+       [
+        "name",
+        "'Rex'"
+       ]
+      ],
+      "object": "Dog"
+     }
+    },
+    "classes": [
+     "Dog"
+    ],
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "a": "Dog object"
+    },
+    "parts": {
+     "a": {
+      "pairs": [
+       [
+        "name",
+        "'Rex'"
+       ]
+      ],
+      "object": "Dog"
+     }
+    },
+    "classes": [
+     "Dog"
+    ],
+    "call": {
+     "id": 2,
+     "name": "__init__",
+     "label": "Dog(\"Bo\")",
+     "self": {
+      "object": "Dog",
+      "pairs": []
+     },
+     "vars": {
+      "name": "'Bo'"
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "a": "Dog object"
+    },
+    "parts": {
+     "a": {
+      "pairs": [
+       [
+        "name",
+        "'Rex'"
+       ]
+      ],
+      "object": "Dog"
+     }
+    },
+    "classes": [
+     "Dog"
+    ],
+    "call": {
+     "id": 2,
+     "name": "__init__",
+     "label": "Dog(\"Bo\")",
+     "self": {
+      "object": "Dog",
+      "pairs": [
+       [
+        "name",
+        "'Bo'"
+       ]
+      ]
+     },
+     "vars": {
+      "name": "'Bo'"
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "a": "Dog object",
+     "b": "Dog object"
+    },
+    "parts": {
+     "a": {
+      "pairs": [
+       [
+        "name",
+        "'Rex'"
+       ]
+      ],
+      "object": "Dog"
+     },
+     "b": {
+      "pairs": [
+       [
+        "name",
+        "'Bo'"
+       ]
+      ],
+      "object": "Dog"
+     }
+    },
+    "classes": [
+     "Dog"
+    ],
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "a": "Dog object",
+     "b": "Dog object"
+    },
+    "parts": {
+     "a": {
+      "pairs": [
+       [
+        "name",
+        "'Rex'"
+       ]
+      ],
+      "object": "Dog"
+     },
+     "b": {
+      "pairs": [
+       [
+        "name",
+        "'Bo'"
+       ]
+      ],
+      "object": "Dog"
+     }
+    },
+    "classes": [
+     "Dog"
+    ],
+    "out": "Rex Bo\n"
+   }
+  ],
+  "method": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {},
+    "classes": [
+     "Counter"
+    ],
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {},
+    "classes": [
+     "Counter"
+    ],
+    "call": {
+     "id": 1,
+     "name": "__init__",
+     "label": "Counter()",
+     "self": {
+      "object": "Counter",
+      "pairs": []
+     },
+     "vars": {}
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {},
+    "classes": [
+     "Counter"
+    ],
+    "call": {
+     "id": 1,
+     "name": "__init__",
+     "label": "Counter()",
+     "self": {
+      "object": "Counter",
+      "pairs": [
+       [
+        "n",
+        "0"
+       ]
+      ]
+     },
+     "vars": {}
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "c": "Counter object"
+    },
+    "parts": {
+     "c": {
+      "pairs": [
+       [
+        "n",
+        "0"
+       ]
+      ],
+      "object": "Counter"
+     }
+    },
+    "classes": [
+     "Counter"
+    ],
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "c": "Counter object"
+    },
+    "parts": {
+     "c": {
+      "pairs": [
+       [
+        "n",
+        "0"
+       ]
+      ],
+      "object": "Counter"
+     }
+    },
+    "classes": [
+     "Counter"
+    ],
+    "call": {
+     "id": 2,
+     "name": "add",
+     "label": "c.add()",
+     "self": {
+      "object": "Counter",
+      "pairs": [
+       [
+        "n",
+        "0"
+       ]
+      ],
+      "of": "c"
+     },
+     "vars": {}
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "c": "Counter object"
+    },
+    "parts": {
+     "c": {
+      "pairs": [
+       [
+        "n",
+        "1"
+       ]
+      ],
+      "object": "Counter"
+     }
+    },
+    "classes": [
+     "Counter"
+    ],
+    "call": {
+     "id": 2,
+     "name": "add",
+     "label": "c.add()",
+     "self": {
+      "object": "Counter",
+      "pairs": [
+       [
+        "n",
+        "1"
+       ]
+      ],
+      "of": "c"
+     },
+     "vars": {},
+     "returns": "None"
+    },
+    "out": ""
+   },
+   {
+    "line": 8,
+    "vars": {
+     "c": "Counter object"
+    },
+    "parts": {
+     "c": {
+      "pairs": [
+       [
+        "n",
+        "1"
+       ]
+      ],
+      "object": "Counter"
+     }
+    },
+    "classes": [
+     "Counter"
+    ],
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "c": "Counter object"
+    },
+    "parts": {
+     "c": {
+      "pairs": [
+       [
+        "n",
+        "1"
+       ]
+      ],
+      "object": "Counter"
+     }
+    },
+    "classes": [
+     "Counter"
+    ],
+    "call": {
+     "id": 3,
+     "name": "add",
+     "label": "c.add()",
+     "self": {
+      "object": "Counter",
+      "pairs": [
+       [
+        "n",
+        "1"
+       ]
+      ],
+      "of": "c"
+     },
+     "vars": {}
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "c": "Counter object"
+    },
+    "parts": {
+     "c": {
+      "pairs": [
+       [
+        "n",
+        "2"
+       ]
+      ],
+      "object": "Counter"
+     }
+    },
+    "classes": [
+     "Counter"
+    ],
+    "call": {
+     "id": 3,
+     "name": "add",
+     "label": "c.add()",
+     "self": {
+      "object": "Counter",
+      "pairs": [
+       [
+        "n",
+        "2"
+       ]
+      ],
+      "of": "c"
+     },
+     "vars": {},
+     "returns": "None"
+    },
+    "out": ""
+   },
+   {
+    "line": 9,
+    "vars": {
+     "c": "Counter object"
+    },
+    "parts": {
+     "c": {
+      "pairs": [
+       [
+        "n",
+        "2"
+       ]
+      ],
+      "object": "Counter"
+     }
+    },
+    "classes": [
+     "Counter"
+    ],
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "c": "Counter object"
+    },
+    "parts": {
+     "c": {
+      "pairs": [
+       [
+        "n",
+        "2"
+       ]
+      ],
+      "object": "Counter"
+     }
+    },
+    "classes": [
+     "Counter"
+    ],
+    "out": "2\n"
+   }
+  ],
+  "shared": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "Team": "class"
+    },
+    "parts": {
+     "Team": {
+      "pairs": [
+       [
+        "members",
+        "[]"
+       ]
+      ],
+      "shared": true
+     }
+    },
+    "classes": [
+     "Team"
+    ],
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "Team": "class"
+    },
+    "parts": {
+     "Team": {
+      "pairs": [
+       [
+        "members",
+        "[]"
+       ]
+      ],
+      "shared": true
+     }
+    },
+    "classes": [
+     "Team"
+    ],
+    "call": {
+     "id": 1,
+     "name": "__init__",
+     "label": "Team(\"Navoi\")",
+     "self": {
+      "object": "Team",
+      "pairs": []
+     },
+     "vars": {
+      "city": "'Navoi'"
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "Team": "class"
+    },
+    "parts": {
+     "Team": {
+      "pairs": [
+       [
+        "members",
+        "[]"
+       ]
+      ],
+      "shared": true
+     }
+    },
+    "classes": [
+     "Team"
+    ],
+    "call": {
+     "id": 1,
+     "name": "__init__",
+     "label": "Team(\"Navoi\")",
+     "self": {
+      "object": "Team",
+      "pairs": [
+       [
+        "city",
+        "'Navoi'"
+       ]
+      ]
+     },
+     "vars": {
+      "city": "'Navoi'"
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "Team": "class",
+     "a": "Team object"
+    },
+    "parts": {
+     "Team": {
+      "pairs": [
+       [
+        "members",
+        "[]"
+       ]
+      ],
+      "shared": true
+     },
+     "a": {
+      "pairs": [
+       [
+        "city",
+        "'Navoi'"
+       ]
+      ],
+      "object": "Team"
+     }
+    },
+    "classes": [
+     "Team"
+    ],
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "Team": "class",
+     "a": "Team object"
+    },
+    "parts": {
+     "Team": {
+      "pairs": [
+       [
+        "members",
+        "[]"
+       ]
+      ],
+      "shared": true
+     },
+     "a": {
+      "pairs": [
+       [
+        "city",
+        "'Navoi'"
+       ]
+      ],
+      "object": "Team"
+     }
+    },
+    "classes": [
+     "Team"
+    ],
+    "call": {
+     "id": 2,
+     "name": "__init__",
+     "label": "Team(\"Urgench\")",
+     "self": {
+      "object": "Team",
+      "pairs": []
+     },
+     "vars": {
+      "city": "'Urgench'"
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "Team": "class",
+     "a": "Team object"
+    },
+    "parts": {
+     "Team": {
+      "pairs": [
+       [
+        "members",
+        "[]"
+       ]
+      ],
+      "shared": true
+     },
+     "a": {
+      "pairs": [
+       [
+        "city",
+        "'Navoi'"
+       ]
+      ],
+      "object": "Team"
+     }
+    },
+    "classes": [
+     "Team"
+    ],
+    "call": {
+     "id": 2,
+     "name": "__init__",
+     "label": "Team(\"Urgench\")",
+     "self": {
+      "object": "Team",
+      "pairs": [
+       [
+        "city",
+        "'Urgench'"
+       ]
+      ]
+     },
+     "vars": {
+      "city": "'Urgench'"
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "Team": "class",
+     "a": "Team object",
+     "b": "Team object"
+    },
+    "parts": {
+     "Team": {
+      "pairs": [
+       [
+        "members",
+        "[]"
+       ]
+      ],
+      "shared": true
+     },
+     "a": {
+      "pairs": [
+       [
+        "city",
+        "'Navoi'"
+       ]
+      ],
+      "object": "Team"
+     },
+     "b": {
+      "pairs": [
+       [
+        "city",
+        "'Urgench'"
+       ]
+      ],
+      "object": "Team"
+     }
+    },
+    "classes": [
+     "Team"
+    ],
+    "out": ""
+   },
+   {
+    "line": 8,
+    "vars": {
+     "Team": "class",
+     "a": "Team object",
+     "b": "Team object"
+    },
+    "parts": {
+     "Team": {
+      "pairs": [
+       [
+        "members",
+        "['Ali']"
+       ]
+      ],
+      "shared": true
+     },
+     "a": {
+      "pairs": [
+       [
+        "city",
+        "'Navoi'"
+       ]
+      ],
+      "object": "Team"
+     },
+     "b": {
+      "pairs": [
+       [
+        "city",
+        "'Urgench'"
+       ]
+      ],
+      "object": "Team"
+     }
+    },
+    "classes": [
+     "Team"
+    ],
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "Team": "class",
+     "a": "Team object",
+     "b": "Team object"
+    },
+    "parts": {
+     "Team": {
+      "pairs": [
+       [
+        "members",
+        "['Ali']"
+       ]
+      ],
+      "shared": true
+     },
+     "a": {
+      "pairs": [
+       [
+        "city",
+        "'Navoi'"
+       ]
+      ],
+      "object": "Team"
+     },
+     "b": {
+      "pairs": [
+       [
+        "city",
+        "'Urgench'"
+       ]
+      ],
+      "object": "Team"
+     }
+    },
+    "classes": [
+     "Team"
+    ],
+    "out": "['Ali'] Urgench\n"
+   }
+  ],
+  "dunder": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 8,
+    "vars": {},
+    "classes": [
+     "Box"
+    ],
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {},
+    "classes": [
+     "Box"
+    ],
+    "call": {
+     "id": 1,
+     "name": "__init__",
+     "label": "Box([4, 5])",
+     "self": {
+      "object": "Box",
+      "pairs": []
+     },
+     "vars": {
+      "items": "[4, 5]"
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {},
+    "classes": [
+     "Box"
+    ],
+    "call": {
+     "id": 1,
+     "name": "__init__",
+     "label": "Box([4, 5])",
+     "self": {
+      "object": "Box",
+      "pairs": [
+       [
+        "items",
+        "[4, 5]"
+       ]
+      ]
+     },
+     "vars": {
+      "items": "[4, 5]"
+     }
+    },
+    "out": ""
+   },
+   {
+    "line": 9,
+    "vars": {
+     "b": "Box object"
+    },
+    "parts": {
+     "b": {
+      "pairs": [
+       [
+        "items",
+        "[4, 5]"
+       ]
+      ],
+      "object": "Box"
+     }
+    },
+    "classes": [
+     "Box"
+    ],
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "b": "Box object"
+    },
+    "parts": {
+     "b": {
+      "pairs": [
+       [
+        "items",
+        "[4, 5]"
+       ]
+      ],
+      "object": "Box"
+     }
+    },
+    "classes": [
+     "Box"
+    ],
+    "call": {
+     "id": 2,
+     "name": "__len__",
+     "label": "b.__len__()",
+     "self": {
+      "object": "Box",
+      "pairs": [
+       [
+        "items",
+        "[4, 5]"
+       ]
+      ],
+      "of": "b"
+     },
+     "vars": {}
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "b": "Box object"
+    },
+    "parts": {
+     "b": {
+      "pairs": [
+       [
+        "items",
+        "[4, 5]"
+       ]
+      ],
+      "object": "Box"
+     }
+    },
+    "classes": [
+     "Box"
+    ],
+    "call": {
+     "id": 2,
+     "name": "__len__",
+     "label": "b.__len__()",
+     "self": {
+      "object": "Box",
+      "pairs": [
+       [
+        "items",
+        "[4, 5]"
+       ]
+      ],
+      "of": "b"
+     },
+     "vars": {},
+     "returns": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "b": "Box object"
+    },
+    "parts": {
+     "b": {
+      "pairs": [
+       [
+        "items",
+        "[4, 5]"
+       ]
+      ],
+      "object": "Box"
+     }
+    },
+    "classes": [
+     "Box"
+    ],
+    "call": {
+     "id": 3,
+     "name": "__str__",
+     "label": "b.__str__()",
+     "self": {
+      "object": "Box",
+      "pairs": [
+       [
+        "items",
+        "[4, 5]"
+       ]
+      ],
+      "of": "b"
+     },
+     "vars": {}
+    },
+    "out": "2 "
+   },
+   {
+    "line": 7,
+    "vars": {
+     "b": "Box object"
+    },
+    "parts": {
+     "b": {
+      "pairs": [
+       [
+        "items",
+        "[4, 5]"
+       ]
+      ],
+      "object": "Box"
+     }
+    },
+    "classes": [
+     "Box"
+    ],
+    "call": {
+     "id": 3,
+     "name": "__str__",
+     "label": "b.__str__()",
+     "self": {
+      "object": "Box",
+      "pairs": [
+       [
+        "items",
+        "[4, 5]"
+       ]
+      ],
+      "of": "b"
+     },
+     "vars": {},
+     "returns": "'box of toys'"
+    },
+    "out": "2 "
+   },
+   {
+    "line": null,
+    "vars": {
+     "b": "Box object"
+    },
+    "parts": {
+     "b": {
+      "pairs": [
+       [
+        "items",
+        "[4, 5]"
+       ]
+      ],
+      "object": "Box"
+     }
+    },
+    "classes": [
+     "Box"
+    ],
+    "out": "2 box of toys\n"
+   }
+  ],
+  "child": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {},
+    "classes": [
+     "Animal"
+    ],
+    "out": ""
+   },
+   {
+    "line": 9,
+    "vars": {},
+    "classes": [
+     "Animal",
+     "Cat"
+    ],
+    "out": ""
+   },
+   {
+    "line": 10,
+    "vars": {
+     "c": "Cat object"
+    },
+    "parts": {
+     "c": {
+      "pairs": [],
+      "object": "Cat"
+     }
+    },
+    "classes": [
+     "Animal",
+     "Cat"
+    ],
+    "out": ""
+   },
+   {
+    "line": 8,
+    "vars": {
+     "c": "Cat object"
+    },
+    "parts": {
+     "c": {
+      "pairs": [],
+      "object": "Cat"
+     }
+    },
+    "classes": [
+     "Animal",
+     "Cat"
+    ],
+    "call": {
+     "id": 1,
+     "name": "say",
+     "label": "c.say()",
+     "self": {
+      "object": "Cat",
+      "pairs": [],
+      "of": "c"
+     },
+     "vars": {}
+    },
+    "out": ""
+   },
+   {
+    "line": 8,
+    "vars": {
+     "c": "Cat object"
+    },
+    "parts": {
+     "c": {
+      "pairs": [],
+      "object": "Cat"
+     }
+    },
+    "classes": [
+     "Animal",
+     "Cat"
+    ],
+    "call": {
+     "id": 1,
+     "name": "say",
+     "label": "c.say()",
+     "self": {
+      "object": "Cat",
+      "pairs": [],
+      "of": "c"
+     },
+     "vars": {},
+     "returns": "'meow'"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "c": "Cat object"
+    },
+    "parts": {
+     "c": {
+      "pairs": [],
+      "object": "Cat"
+     }
+    },
+    "classes": [
+     "Animal",
+     "Cat"
+    ],
+    "call": {
+     "id": 2,
+     "name": "eat",
+     "label": "c.eat()",
+     "self": {
+      "object": "Cat",
+      "pairs": [],
+      "of": "c"
+     },
+     "vars": {}
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "c": "Cat object"
+    },
+    "parts": {
+     "c": {
+      "pairs": [],
+      "object": "Cat"
+     }
+    },
+    "classes": [
+     "Animal",
+     "Cat"
+    ],
+    "call": {
+     "id": 2,
+     "name": "eat",
+     "label": "c.eat()",
+     "self": {
+      "object": "Cat",
+      "pairs": [],
+      "of": "c"
+     },
+     "vars": {},
+     "returns": "'eats'"
+    },
+    "out": ""
+   },
+   {
+    "line": null,
+    "vars": {
+     "c": "Cat object"
+    },
+    "parts": {
+     "c": {
+      "pairs": [],
+      "object": "Cat"
+     }
+    },
+    "classes": [
+     "Animal",
+     "Cat"
+    ],
+    "out": "meow eats\n"
+   }
+  ]
  }
 };

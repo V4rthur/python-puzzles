@@ -12,6 +12,7 @@ const UI = {
   wrong: T('Not yet. Look at the values now.', 'Hali emas. Hozirgi qiymatlarga qarang.'),
   unlocked: T('Press Step to see the answer.', "Javobni ko'rish uchun Qadam tugmasini bosing."),
   error: T('error', 'xato'), file: T('file', 'fayl'), absent: T('not there yet', "hali yo'q"),
+  shared: T('class, shared', 'klass, umumiy'), none: T('nothing of its own', "o'ziniki yo'q"), fresh: kind => T(`new ${kind}`, `yangi ${kind}`),
   inside: call => T(`inside ${call}`, `${call} ichida`), returns: value => T(`returns ${value}`, `${value} ni qaytaradi`),
 };
 const question = name => T(`Before you step: what will ${name} be after this line?`,
@@ -35,7 +36,7 @@ function tableCard(before, name, g) {
 
 // A dictionary's card has a row for each pair, a set's card a pill for each item.
 function drawnCard(before, now, name, list) {
-  const pairs = Boolean(now.parts[name].pairs);
+  const { shared, object } = now.parts[name], pairs = Boolean(now.parts[name].pairs);
   const parts = list.map(({ key, value, changed }) => {
     const className = `${pairs ? 'pair' : 'item'}${changed ? ' new' : ''}`;
     if (!pairs) return el('span', { className, textContent: value });
@@ -44,9 +45,20 @@ function drawnCard(before, now, name, list) {
     return el('span', { className }, el('b', { textContent: key }), arrow, el('b', { textContent: value }));
   });
   const arrived = before && !before.parts?.[name];
-  return el('li', { className: `wide${arrived ? ' new' : ''}` },
-    el('small', {}, `${name} \u00b7 `, tx(el('span'), pairs ? UI.dict : UI.set)),
-    ...(parts.length ? parts : [tx(el('em'), UI.empty)]));
+  const kind = object ? el('span', { textContent: object }) : tx(el('span'), shared ? UI.shared : pairs ? UI.dict : UI.set);
+  return el('li', { className: `wide${arrived ? ' new' : ''}${shared ? ' shared' : ''}` },
+    el('small', {}, `${name} \u00b7 `, kind),
+    ...(parts.length ? parts : [tx(el('em'), object ? UI.none : UI.empty)]));
+}
+
+// self, as the box of a running method shows it: marked where it differs from the step before.
+function selfCard(old, me, method) {
+  const had = new Map(old?.pairs ?? []);
+  const kind = me.of ? el('span', { textContent: me.of })
+    : method === '__init__' ? tx(el('span'), UI.fresh(me.object)) : el('span', { textContent: me.object });
+  return el('li', { className: 'wide' }, el('small', {}, 'self \u00b7 ', kind),
+    ...(me.pairs.length ? me.pairs.map(([k, v]) => el('span', { className: `pair${old && had.get(k) !== v ? ' new' : ''}` },
+      el('b', { textContent: k }), el('i', { textContent: '\u2192' }), el('b', { textContent: v }))) : [tx(el('em'), UI.none)]));
 }
 
 // A file's card has a row for each of its lines.
@@ -86,9 +98,9 @@ export function runView(q, steps, onEnd) {
   const callBox = el('div', { className: 'call' }), callName = el('small'), own = el('ul', { className: 'vars' }), gives = el('p');
   callBox.append(callName, own, gives);
   const paintCall = (before, call) => {
-    const old = before?.call?.id === call.id ? before.call.vars : null;
+    const same = before?.call?.id === call.id ? before.call : null, old = same?.vars;
     tx(callName, UI.inside(call.label));
-    fill(own, ...Object.entries(call.vars).map(([name, text]) =>
+    fill(own, ...(call.self ? [selfCard(same?.self, call.self, call.name)] : []), ...Object.entries(call.vars).map(([name, text]) =>
       el('li', { className: !old || old[name] !== text ? 'new' : '' }, el('small', { textContent: name }), el('b', { textContent: text }))));
     gives.hidden = call.returns === undefined;
     if (!gives.hidden) tx(gives, UI.returns(call.returns));

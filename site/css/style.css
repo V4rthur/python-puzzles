@@ -322,6 +322,7 @@ html.theme-fade, html.theme-fade * { transition: background-color .45s ease, bor
 .vars small { display: block; color: var(--ink-2); }
 .vars b { display: block; font-size: 22px; }
 .vars li.wide { flex-basis: 100%; }
+.vars li.shared { border-color: var(--gold); }
 .vars b.date { font-size: 18px; white-space: nowrap; }
 .fault { margin-top: 8px; padding: 6px 10px; border: 2px solid var(--bad); border-radius: 10px; background: var(--paper); font-family: var(--code); }
 .fault small { display: block; color: var(--ink-2); }

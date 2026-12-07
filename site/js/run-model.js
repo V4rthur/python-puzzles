@@ -105,6 +105,14 @@ function inside(before, now, n) {
     ...old.items.filter(v => !parts.items.includes(v)).map(v => T(`${v} was removed from ${n}.`, `${n} dan ${v} olib tashlandi.`)),
   ];
   const was = new Map(old.pairs), is = new Map(parts.pairs);
+  // An object's or a class's values are written with a dot.
+  if (parts.object || parts.shared) return [
+    ...parts.pairs.filter(([k]) => !was.has(k)).map(([k, v]) => T(`${n} now has ${k} = ${v}.`, `${n} da endi ${k} = ${v}.`)),
+    ...parts.pairs.filter(([k, v]) => was.has(k) && was.get(k) !== v).flatMap(([k, v]) => [
+      T(`${n}.${k} changed from ${was.get(k)} to ${v}.`, `${n}.${k} ${was.get(k)} dan ${v} ga o'zgardi.`),
+      ...(parts.shared ? [T(`Every ${n} object shares it.`, `Barcha ${n} obyektlari undan foydalanadi.`)] : []),
+    ]),
+  ];
   return [
     ...parts.pairs.filter(([k]) => !was.has(k)).map(([k, v]) => T(`${n} has a new key: ${k} with ${v}.`, `${n} da yangi kalit: ${k}, qiymati ${v}.`)),
     ...parts.pairs.filter(([k, v]) => was.has(k) && was.get(k) !== v)
@@ -117,6 +125,14 @@ function inside(before, now, n) {
 function called(before, call) {
   const { name, label, vars, returns } = call, old = before.call?.id === call.id ? before.call.vars : null;
   const said = old ? [] : [T(`${label} was called.`, `${label} chaqirildi.`)];
+  // A new object has no name yet, so what it gets is told here; a named one is told by its own card.
+  const me = call.self;
+  if (old && me && !me.of) {
+    const had = new Map(before.call.self.pairs);
+    for (const [k, v] of me.pairs) {
+      if (had.get(k) !== v) said.push(T(`The new ${me.object} has ${k} = ${v}.`, `Yangi ${me.object} da ${k} = ${v}.`));
+    }
+  }
   if (returns !== undefined) said.push(T(`${name} returns ${returns}.`, `${name} ${returns} ni qaytaradi.`));
   else if (old) {
     for (const [n, v] of Object.entries(vars)) {
@@ -147,8 +163,11 @@ export function caption(before, now) {
   if (!before) return T('Nothing has run yet. Press Step.', 'Hali hech narsa bajarilmadi. Qadam tugmasini bosing.');
   const names = Object.keys(now.vars);
   const said = [
-    ...names.filter(n => !has(before.vars, n))
-      .map(n => T(`${n} is now ${now.vars[n]}.`, `${n} endi ${now.vars[n]} ga teng.`)),
+    ...names.filter(n => !has(before.vars, n) && !now.parts?.[n]?.shared).map(n => {
+      const kind = now.parts?.[n]?.object;
+      return kind ? T(`${n} is now a ${kind} object.`, `${n} endi ${kind} obyekti.`)
+        : T(`${n} is now ${now.vars[n]}.`, `${n} endi ${now.vars[n]} ga teng.`);
+    }),
     ...names.filter(n => has(before.vars, n) && (before.vars[n] !== now.vars[n] || JSON.stringify(before.parts?.[n]) !== JSON.stringify(now.parts?.[n]))).flatMap(n => {
       const detail = inside(before, now, n);
       return detail.length ? detail : [T(`${n} changed from ${before.vars[n]} to ${now.vars[n]}.`, `${n} ${before.vars[n]} dan ${now.vars[n]} ga o'zgardi.`)];
@@ -156,6 +175,9 @@ export function caption(before, now) {
   ];
   for (const f of now.defs ?? []) {
     if (!before.defs?.includes(f)) said.push(T(`The function ${f} is ready. Its lines run only when it is called.`, `${f} funksiyasi tayyor. Uning qatorlari faqat chaqirilganda bajariladi.`));
+  }
+  for (const c of now.classes ?? []) {
+    if (!before.classes?.includes(c)) said.push(T(`The class ${c} is ready.`, `${c} klassi tayyor.`));
   }
   if (now.call) said.push(...called(before, now.call));
   // shortcut: says "except" for every caught error, change it if a program catches with finally only

@@ -1,5 +1,5 @@
 // Colours Python for reading (the .tk-* classes in style.css). Not a parser: enough for short lesson code.
-import { el } from './ui.js';
+import { el, fill } from './ui.js';
 
 // In this order: comment, string (an unfinished one runs to the end of its line, or of the code), number,
 // decorator, word, operator, punctuation.
@@ -51,4 +51,21 @@ export function coloredLines(code) {
     if (piece) lines[lines.length - 1].push(node(kind, piece));
   });
   return lines;
+}
+
+// A textarea with its text in colour: a coloured copy lies exactly over the typed text, which is see-through.
+// Code that changes the text itself must send `input` or `change` afterwards, or the copy keeps the old text.
+export function codeBox(area) {
+  // shortcut: iPhones and iPads keep the plain box, because Safari there may pad a textarea by a few pixels more; try one before turning this on.
+  if (CSS.supports('-webkit-touch-callout', 'none')) return area;
+  const copy = el('pre');
+  copy.setAttribute('aria-hidden', 'true');
+  copy.tabIndex = -1; // it can scroll, so browsers would let Tab stop here
+  const follow = () => { copy.scrollTop = area.scrollTop; };
+  const paint = () => { fill(copy, ...colored(area.value), '\n'); follow(); };
+  area.addEventListener('input', paint);
+  area.addEventListener('change', paint);
+  area.addEventListener('scroll', follow);
+  paint();
+  return el('div', { className: 'codebox' }, area, copy);
 }

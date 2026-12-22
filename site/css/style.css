@@ -527,7 +527,7 @@ body.learn { display: flex; flex-direction: column; min-height: 100vh; max-width
 }
 
 /* Code windows are Catppuccin Mocha in both themes: the colours are swapped for everything inside them. */
-.win, .run-code { --surface: #1e1e2e; --surface-2: #313244; --field: #181825; --ink: #cdd6f4; --ink-2: #a6adc8; --go: #a6e3a1; --bad: #f38ba8; --no-wash: #45293a; color: var(--ink); }
+.win, .run-code, .codebox { --surface: #1e1e2e; --surface-2: #313244; --field: #181825; --ink: #cdd6f4; --ink-2: #a6adc8; --go: #a6e3a1; --bad: #f38ba8; --no-wash: #45293a; color: var(--ink); }
 .art .run-view .run-code { background: var(--surface); }
 /* Catppuccin Mocha's colours for Python (highlight.js). */
 .tk-kw { color: #cba6f7; }
@@ -553,6 +553,15 @@ pre, input.code, textarea.code, .keys button, .vars, .cols .choice span, .slot, 
 .fix .hook { font-weight: 600; }
 .fix .card .win { margin: 12px 0; }
 .fix .card input, .fix .card textarea { background: var(--paper); scroll-margin-bottom: calc(40vh + 12px); }
+
+/* The box students type code in (codeBox in highlight.js): the coloured copy lies over see-through text, so both need the same type, border, padding, scroll bar and line breaks. */
+.codebox { position: relative; margin-top: 3px; }
+.codebox textarea.code { margin-top: 0; background: var(--surface); color: transparent; caret-color: var(--ink); color-scheme: dark; }
+.codebox textarea.code::selection { background: #585b70; color: transparent; }
+.codebox pre { position: absolute; top: 0; right: 0; bottom: 0; left: 0; margin: 0; padding: 10px 11px; border: 1px solid transparent; border-radius: 12px; background: none; overflow: auto; scrollbar-color: transparent transparent; font-size: 16px; line-height: 1.4; pointer-events: none; }
+.codebox pre, .codebox textarea.code { white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; tab-size: 4; }
+/* Windows high contrast brings the typed text back in its own colour. */
+@media (forced-colors: active) { .codebox pre { display: none; } }
 .fix .card .row { margin-top: 12px; }
 .fix .result { margin-bottom: 12px; padding: 10px 12px; border-radius: 12px; }
 .fix .result.right { background: var(--ok-wash); }

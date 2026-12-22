@@ -2,7 +2,7 @@
 // idea. Nothing here touches the lesson's answers or scores; only each similar question's result is sent.
 import { checkPart } from './checker.js';
 import { pointsOf, isFilled } from './core.js';
-import { colored } from './highlight.js';
+import { codeBox, colored } from './highlight.js';
 import { nextTwin, afterTwin, dayOf } from './twins.js';
 import { T, el, tx, fill, heading, makeId, indentAfter, CODE_KEYS, typeKey } from './ui.js';
 
@@ -76,17 +76,18 @@ export function fixCard(key, concept, ctx) {
       if (predict) return void check.click();
       const typed = field.value.slice(0, field.selectionStart).split('\n').pop();
       field.setRangeText('\n' + indentAfter(typed), field.selectionStart, field.selectionEnd, 'end');
+      field.dispatchEvent(new Event('input'));
     });
     const keys = predict ? [] : [el('div', { className: 'keys' }, ...CODE_KEYS.map(text => {
       const indent = !text.trim();
       const key = el('button', { type: 'button', textContent: indent ? '⇥' : text });
       if (indent) key.setAttribute('aria-label', 'indent / chekinish');
       key.onmousedown = e => e.preventDefault(); // the field keeps the focus, so the phone keyboard stays open
-      key.onclick = () => { field.focus(); typeKey(field, text); };
+      key.onclick = () => { field.focus(); if (typeKey(field, text)) field.dispatchEvent(new Event('input')); };
       return key;
     }))];
     show(field, kicker(UI.similar), tx(el('h3'), predict ? heading('predict') : twin.prompt), ...(predict ? [code(twin.code)] : []),
-      el('label', {}, tx(el('span'), predict ? UI.output : UI.code), field), ...keys, verdict, el('div', { className: 'row' }, check, back()));
+      el('label', {}, tx(el('span'), predict ? UI.output : UI.code), predict ? field : codeBox(field)), ...keys, verdict, el('div', { className: 'row' }, check, back()));
   }
 
   function judged(twin, right, message) {

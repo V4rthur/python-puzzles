@@ -8,7 +8,7 @@ import { fixCard } from './fix-view.js';
 import { ideaFor, dayOf } from './twins.js';
 import { schedule, daysUntil } from './review.js';
 import { runView } from './run-view.js';
-import { colored } from './highlight.js';
+import { codeBox, colored } from './highlight.js';
 import { storage, getStudent, load, save, progressRows, continueTarget, loadRun, saveRun, reviewUrl, loadSeen, saveSeen, loadChecks, saveCheck } from './store.js';
 import { T, el, tx, tabLabel, indentAfter, makeId, startSync, startChecks, tooLong, heading, panelState, panelText, towersBuilt, fill, CODE_KEYS, typeKey } from './ui.js';
 
@@ -154,7 +154,7 @@ async function start() {
     field.value = (reviewing ? q.start : saved[q.id] ?? q.start) ?? ''; // a review never shows the old answer
     const feedback = el('p', { className: 'fb' });
     feedback.setAttribute('role', 'status');
-    task.append(el('label', {}, tx(el('span'), UI[q.type]), field));
+    task.append(el('label', {}, tx(el('span'), UI[q.type]), q.type === 'predict' || prose ? field : codeBox(field)));
 
     const row = el('div', { className: 'row' });
     // The feedback line and the buttons: tinted after a result, stuck to the bottom of a phone screen.

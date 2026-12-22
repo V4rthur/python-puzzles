@@ -4,7 +4,7 @@ import { createLesson, mergeProgress } from './learn-model.js';
 import { createRunner, runCode } from './checker.js';
 import { TRACES } from './traces.js';
 import { runView } from './run-view.js';
-import { colored } from './highlight.js';
+import { codeBox, colored } from './highlight.js';
 import { playRun } from './play-run.js';
 import { getStudent, loadLearn, saveLearn } from './store.js';
 import { T, el, tx, fill, indentAfter, CODE_KEYS, typeKey, learnKey } from './ui.js';
@@ -293,7 +293,7 @@ async function start() {
       return key;
     }));
     Object.assign(screen, { area, out });
-    return [el('label', {}, tx(el('span'), UI.code), area), keys, tx(el('span', { className: 'note' }), UI.output), out];
+    return [el('label', {}, tx(el('span'), UI.code), codeBox(area)), keys, tx(el('span', { className: 'note' }), UI.output), out];
   };
 
   const run = async () => {
@@ -496,6 +496,7 @@ async function start() {
     }
     if (kind !== 'write' || status !== 'shown') return;
     screen.area.value = typed[idea.id] = idea.write.solution;
+    screen.area.dispatchEvent(new Event('change')); // not `input`, which would count as the student's own edit
     screen.out.textContent = ''; // the old output is not the solution's
   });
   skip.onclick = act(() => { lesson.skip(); screen.skipped = true; });

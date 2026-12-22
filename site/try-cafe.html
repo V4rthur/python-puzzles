@@ -32,7 +32,7 @@
 <main id="app"></main>
 <script type="module">
 import { T, el, tx, fill, indentAfter, learnKey } from './js/ui.js';
-import { colored } from './js/highlight.js';
+import { codeBox, colored } from './js/highlight.js';
 import { createRunner, runCode, checkPart } from './js/checker.js';
 
 const S = s => T(s, s);
@@ -290,7 +290,7 @@ function write(q, s) {
   const box = win(given.join('\n'));
   box.classList.add('given');
   return [...(q.text ? [tx(el('p', { className: 'prompt' }), q.text)] : []), box, note(q.help),
-    el('label', {}, tx(el('span'), UI.code), area), ...hintNotes(q, s), out,
+    el('label', {}, tx(el('span'), UI.code), codeBox(area)), ...hintNotes(q, s), out,
     ...(q.reasons && s.explained ? [el('div', { className: 'solution' }, tx(el('h2'), UI.solution), el('ul', { className: 'reasons' },
       ...q.reasons.map(([code, why]) => el('li', {}, win(code), tx(el('p'), why)))))] : [])];
 }

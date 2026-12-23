@@ -1,0 +1,321 @@
+<!doctype html>
+<!-- A trial of one skill, Count by name (for students who know loops), opened by link only. Nothing is saved or sent.
+     The tasks are in trials/count-by-name.js. The page code began as a copy of try-cafe.html. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Count by name</title>
+<link rel="icon" href="data:,">
+<script src="js/prefs-early.js"></script>
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/prefs.js"></script>
+<style>
+.win.given { margin-bottom: 8px; }
+/* Lines with gaps: a placed line holds input boxes, so it is a row with its own "take back" button. */
+.win.order, .pieces button { overflow-x: auto; }
+.oslot .gap { display: inline-block; height: 28px; margin: 0; padding: 0 6px; border: 2px solid var(--ink-2); border-radius: 6px; background: var(--field); font: 16px/22px var(--code); vertical-align: middle; }
+.oslot .gap.bad { border-color: var(--bad); }
+.oslot .undo { flex: none; min-width: 36px; margin-left: auto; padding: 4px; background: none; color: var(--ink-2); }
+.pieces .blank { display: inline-block; width: 44px; height: 18px; border: 2px solid var(--ink-2); border-radius: 6px; vertical-align: middle; }
+.reasons { margin: 0; padding: 0; list-style: none; }
+.reasons .win { margin: 12px 0 6px; }
+.reasons p { margin: 0 0 4px; }
+.solution h2 { margin: 24px 0 0; }
+.output .choice span { font-family: var(--code); }
+.stuck { display: flex; flex-wrap: wrap; align-items: center; }
+.stuck .note { margin-right: 12px; }
+/* A step solved later, and one whose answer was shown, must not look like a first-try success. */
+.learn .bar i.later { background: var(--go-lip); }
+.learn .bar i.missed { background: var(--bad); }
+</style>
+</head>
+<body class="learn">
+<p id="crumb" class="crumb"></p>
+<div id="bar" class="bar" aria-hidden="true"></div>
+<main id="app"></main>
+<script type="module">
+import { T, el, tx, fill, indentAfter, learnKey } from './js/ui.js';
+import { codeBox, colored } from './js/highlight.js';
+import { createRunner, runCode, checkPart } from './js/checker.js';
+import { STAGES, SCREENS, assemble, gapOk, canExplain, isDone, lastLine, stepsLine } from './trials/count-by-name.js';
+
+const UI = {
+  start: T('Start', 'Boshlash'), alone: T('Try it alone first', "Avval o'zim urinib ko'raman"), next: T('Continue', 'Davom etish'), check: T('Check', 'Tekshirish'), again: T('Try again', 'Qayta urinish'),
+  back: T('Previous', 'Oldingi'), run: T('Run', 'Ishga tushirish'), hint: T('Hint', 'Maslahat'), smaller: T('Smaller step', 'Kichikroq qadam'), show: T('Show answer', "Javobni ko'rsatish"),
+  solution: T('Explained solution', 'Izohli yechim'), skip: T('Finish here', 'Shu yerda tugatish'), steps: T('Show me the steps', "Qadamlarni ko'rsating"),
+  right: T('✓ Correct', "✓ To'g'ri"), wrong: T('Not quite', 'Hali emas'), shown: T('Not solved. Here is the right answer', "Yechilmadi. To'g'ri javob mana bu"),
+  looks: T('What will the answer look like?', "Javob qanday ko'rinishda bo'ladi?"), pick: T('Pick one answer', 'Bitta javobni tanlang'), code: T('Your code', 'Kodingiz'),
+  stuck: T('Stuck? The steps take about 15 minutes. Your code stays here.', "Qiynalyapsizmi? Qadamlar taxminan 15 daqiqa oladi. Kodingiz shu yerda qoladi."),
+  loading: T('Checking… Python takes a few seconds to load the first time.', 'Tekshirilmoqda… Birinchi marta Python yuklanishi bir necha soniya oladi.'),
+};
+// What to look at next, for the errors students meet most. {x} is the name Python quotes.
+const CALM = {
+  SyntaxError: T('Python could not read one of the lines. Look for a missing colon, bracket or quote.', "Python qatorlardan birini o'qiy olmadi. Ikki nuqta, qavs yoki qo'shtirnoq tushib qolmaganini tekshiring."),
+  IndentationError: T('The spaces at the start of a line do not fit. Lines inside a loop or an if start 4 spaces further in.', "Qator boshidagi bo'sh joylar mos emas. Sikl yoki if ichidagi qatorlar 4 ta bo'sh joy ichkaridan boshlanadi."),
+  NameError: T('Python does not know the name {x} yet. Is it made before this line, and spelled the same way?', "Python hali {x} nomini bilmaydi. U shu qatordan oldin yaratilganmi va bir xil yozilganmi?"),
+  AttributeError: T('This value has no tool called {x}. Check the spelling, and what kind of value it is.', "Bu qiymatda {x} degan vosita yo'q. Yozilishini va qiymat turini tekshiring."),
+  TypeError: T('Two kinds of value do not fit together here, for example text and a number.', "Bu yerda ikki turdagi qiymat bir-biriga mos kelmayapti, masalan matn va son."),
+  KeyError: T('Python looked for a name in the dictionary, but it is not there yet. What number should a new name start from?', "Python lug'atdan nomni qidirdi, lekin u hali yo'q. Yangi nom qaysi sondan boshlanishi kerak?"),
+  ValueError: T('The kind of value is right, but Python cannot use what is inside it.', "Qiymat turi to'g'ri, lekin Python uning ichidagisini ishlata olmaydi."),
+  IndexError: T('The list is shorter than the place you asked for.', "Ro'yxat siz so'ragan joydan qisqaroq."),
+};
+CALM.TabError = CALM.IndentationError;
+CALM.UnboundLocalError = CALM.NameError;
+const both = (...texts) => T(texts.map(t => t.en).join('\n'), texts.map(t => t.uz).join('\n'));
+// The calm sentence for Python's error line, or null when the text is not such a line.
+function calm(line) {
+  const kind = (line.match(/^(\w+Error)\b/) || [])[1];
+  if (!kind) return null;
+  // Without the name Python suggests at the end.
+  const names = line.split('Did you mean')[0].match(/'[^']*'/g) || [], x = (names[names.length - 1] || '').replace(/'/g, '');
+  const said = CALM[kind] || T('Python stopped here. Read its last line slowly: it names the problem.', "Python shu yerda to'xtadi. Oxirgi qatorini shoshmay o'qing: u muammoni aytadi.");
+  return T(said.en.replace('{x}', x), said.uz.replace('{x}', x));
+}
+const REST = T('Stopping to plan is part of programming. Look at the task again: what will the answer look like?', "To'xtab o'ylash ham dasturlashning bir qismi. Topshiriqqa yana qarang: javob qanday ko'rinishda bo'ladi?");
+const REST_MS = 60000;
+const EMPTY = T('Nothing here yet, and that is fine. Write one line: what do you need first?', "Hali hech narsa yo'q, bu normal holat. Bitta qator yozing: avval nima kerak?");
+const $ = id => document.getElementById(id);
+const runner = createRunner();
+const button = (text, className = '') => tx(el('button', { type: 'button', className }), text);
+const win = code => el('div', { className: 'win' }, el('div', { className: 'file', textContent: 'main.py' }), el('pre', {}, ...colored(code)));
+const note = text => tx(el('p', { className: 'note' }), text);
+
+const LAST = SCREENS.length - 2; // the task to do alone; the finish comes after it
+const fresh = q => ({ status: 'open', picked: null, slots: q.lines ? q.lines.map(() => null) : null, fills: {}, code: q.start || '', wrong: 0, hints: 0, first: null, message: null });
+const states = SCREENS.map(fresh);
+let at = 0, busy = false, begun = false;
+let direct = false; // the last task was opened from the start, past the steps
+let feel = null; // the card picked on the finish screen
+
+const go = button(UI.next, 'go'), alone = button(UI.alone), back = button(UI.back), run = button(UI.run), hint = button(UI.hint), show = button(UI.show), skip = button(UI.skip);
+const fb = el('div', { className: 'fb' });
+fb.setAttribute('role', 'status');
+const panel = el('div', { className: 'panel' }, fb, el('div', { className: 'row' }, back, run, hint, show, skip, alone, go));
+panel.setAttribute('data-ink-live', '');
+document.body.append(panel);
+
+const segments = SCREENS.slice(1, -1).map((q, i, all) => el('i', { className: i && all[i - 1].stage !== q.stage ? 'gap' : '' }));
+const gaps = segments.map(s => s.className);
+$('bar').append(...segments);
+// Remembers how a task went the first time it was checked.
+const settle = (s, ok) => {
+  if (s.first === null) s.first = ok && !s.hints;
+  s.status = ok ? 'right' : 'wrong';
+  if (!ok) s.wrong++;
+};
+
+function open(i) { begun = begun || i > 0; at = i; render(); scrollTo(0, 0); }
+
+const card = (text, i, className, picked) => {
+  const node = el('button', { type: 'button', className: `choice ${className}` }, el('b', { textContent: 'ABC'[i] }), tx(el('span'), text), el('kbd', { textContent: String(i + 1) }));
+  node.setAttribute('aria-pressed', String(picked));
+  return node;
+};
+function cards(q, s) {
+  return [tx(el('p', { className: 'pick' }), q.stage ? UI.pick : UI.looks), el('div', { className: q.output ? 'choices output' : 'choices' }, ...q.choices.map((text, i) => {
+    const mark = s.status === 'shown' && s.missed === i ? 'wrong' : s.picked !== i ? '' : s.status === 'wrong' ? 'wrong' : 'picked';
+    const node = card(text, i, mark, s.picked === i);
+    node.disabled = isDone(s);
+    node.onclick = () => { s.picked = i; s.status = 'open'; render(); $('app').querySelectorAll('.choice')[i].focus(); };
+    return node;
+  }))];
+}
+
+function build(q, s) {
+  const cur = s.slots.indexOf(null), best = q.accept[0], failed = s.status === 'wrong';
+  const moved = failed && s.slots.some((line, i) => line !== best[i]); // gaps are marked only once the order is right
+  const rows = s.slots.map((line, i) => {
+    const row = el('div', { className: `oslot${line === null ? ' empty' : ''}${moved && line !== best[i] ? ' wrong' : ''}${i === cur ? ' cur' : ''}` }, el('b', { textContent: String(i + 1) }));
+    if (line === null) return row;
+    row.append(el('span', {}, ...colored(q.lines[line], () => {
+      const gap = el('input', { className: `gap${failed && !moved && !gapOk(q, line, s.fills[line]) ? ' bad' : ''}`, value: s.fills[line] || '', maxLength: 20, spellcheck: false, readOnly: isDone(s) });
+      gap.style.width = `${Math.max(...q.gaps[line].map(text => text.length)) + 4}ch`;
+      gap.setAttribute('aria-label', `Gap in line ${i + 1} / ${i + 1}-qatordagi bo'sh joy`);
+      for (const a of ['autocapitalize', 'autocorrect', 'autocomplete']) gap.setAttribute(a, 'off');
+      gap.oninput = () => { s.fills[line] = gap.value; s.status = 'open'; s.message = null; gap.classList.remove('bad'); paint(); rest(); };
+      gap.onkeydown = e => { if (e.key === 'Enter' && !go.disabled) { e.preventDefault(); go.click(); } };
+      return gap;
+    })));
+    if (!isDone(s)) {
+      const undo = el('button', { type: 'button', className: 'undo', textContent: '✕' });
+      undo.setAttribute('aria-label', `Take back line ${i + 1} / ${i + 1}-qatorni qaytarish`);
+      undo.onclick = () => { s.slots[i] = null; s.status = 'open'; s.message = null; render(); };
+      row.append(undo);
+    }
+    return row;
+  });
+  const pieces = q.shuffle.filter(line => !s.slots.includes(line)).map(line => {
+    const piece = el('button', { type: 'button' }, ...colored(q.lines[line], () => el('span', { className: 'blank' })));
+    piece.onclick = () => { s.slots[s.slots.indexOf(null)] = line; s.status = 'open'; s.message = null; render(); };
+    return piece;
+  });
+  return [tx(el('p', { className: 'prompt' }), q.text), given(q), el('div', { className: 'win order' }, el('div', { className: 'file', textContent: 'main.py' }), ...rows), el('div', { className: 'pieces' }, ...pieces),
+    note(T('Tap a line to put it in the next place, then type in its gap.', "Qatorni keyingi joyga qo'yish uchun bosing, keyin bo'sh joyiga yozing.")), ...hintNotes(q, s)];
+}
+const given = q => { const box = win(q.data[0].before); box.classList.add('given'); return box; };
+const hintNotes = (q, s) => q.hints.slice(0, s.hints).map(h => el('div', { className: 'hint' }, note(h.code ? h.text : T(`Hint: ${h.text.en}`, `Maslahat: ${h.text.uz}`)), ...(h.code ? [win(h.code)] : [])));
+
+function write(q, s) {
+  const area = el('textarea', { className: 'code', rows: q.kind === 'alone' ? 6 : s.code.split('\n').length + 1, maxLength: 5000, spellcheck: false, value: s.code, readOnly: isDone(s) });
+  for (const a of ['autocapitalize', 'autocorrect']) area.setAttribute(a, 'off');
+  area.oninput = () => { s.code = area.value; s.status = 'open'; s.message = null; paint(); rest(); };
+  area.onkeydown = e => {
+    if (e.key !== 'Enter' || area.readOnly) return;
+    e.preventDefault();
+    area.setRangeText('\n' + indentAfter(area.value.slice(0, area.selectionStart).split('\n').pop()), area.selectionStart, area.selectionEnd, 'end');
+    area.dispatchEvent(new Event('input'));
+  };
+  const out = el('pre', { className: 'out', hidden: !s.out });
+  out.setAttribute('role', 'status');
+  if (s.out) tx(out, s.out);
+  const left = SCREENS.findIndex((p, i) => i > 0 && i < LAST && !isDone(states[i])), steps = button(UI.steps);
+  steps.onclick = () => { if (!busy) { direct = false; open(left); } };
+  return [tx(el('p', { className: 'prompt' }), q.text), given(q),
+    ...(q.kind === 'alone' && direct && left > 0 && !isDone(s) ? [el('div', { className: 'stuck' }, note(UI.stuck), steps)] : []),
+    el('label', {}, tx(el('span'), UI.code), codeBox(area)), ...hintNotes(q, s), out,
+    ...(s.explained ? [el('div', { className: 'solution' }, tx(el('h2'), UI.solution), el('ul', { className: 'reasons' },
+      ...q.reasons.map(([code, why]) => el('li', {}, win(code), tx(el('p'), why)))))] : [])];
+}
+
+const start = q => [note(q.level), tx(el('p', { className: 'prompt' }), q.text)];
+
+const mark = s => !isDone(s) ? ['', '·'] : s.status === 'shown' ? ['open', '–'] : [s.first ? 'first' : 'later', '✓'];
+function done() {
+  const steps = states.slice(1, LAST);
+  return [el('div', { className: 'summary' }, tx(el('p'), lastLine(states[LAST])), tx(el('h3'), stepsLine(steps)),
+    ...(steps.some(isDone) ? [el('ul', { className: 'marks' }, ...steps.map(s => { const [c, t] = mark(s); return el('li', { className: c, textContent: t }); }))] : []),
+    tx(el('h3'), T('Could you do a similar one alone tomorrow?', "Ertaga shunga o'xshash masalani o'zingiz yecha olasizmi?"))),
+  el('div', { className: 'choices' }, ...[T('Yes', 'Ha'), T('Maybe', 'Balki'), T('Not yet', "Hali yo'q")].map((text, i) => {
+    const node = card(text, i, feel === i ? 'picked' : '', feel === i);
+    node.onclick = () => { feel = i; render(); $('app').querySelectorAll('.choice')[i].focus(); };
+    return node;
+  })),
+  tx(el('p', { className: 'prompt' }), T('Take a screenshot of this page and send it to your teacher. Nothing was saved.', "Shu sahifaning skrinshotini olib, o'qituvchingizga yuboring. Hech narsa saqlanmadi."))];
+}
+
+async function check(q, s) {
+  if (q.kind === 'build') s.code = assemble(q, s.slots, s.fills);
+  if (!s.code.trim()) { s.message = EMPTY; return render(); } // an empty box is not a wrong try
+  busy = true; s.message = UI.loading; s.out = null; render();
+  const { results, messages } = await checkPart({ items: [{ id: 'x', type: 'code', data: q.data, tests: q.tests }] }, { x: s.code }, runner);
+  busy = false;
+  const got = results.x, { ok, en, uz } = messages.x;
+  if (got === null) { s.message = messages.x; return render(); } // Python did not load: not the student's mistake
+  settle(s, ok);
+  if (ok) return render();
+  // What is right comes first, then one thing to look at: the first problem only.
+  const first = T(en.split('\n')[1], uz.split('\n')[1]), help = calm(first.en);
+  s.title = got ? T(`${got} of ${q.tests.length} parts are right`, `${q.tests.length} qismdan ${got} tasi to'g'ri`) : help ? T('Python stopped', "Python to'xtadi") : null;
+  s.message = both(...(help ? [help, T(`Python says: ${first.en}`, `Python aytadi: ${first.uz}`)] : [first]),
+    ...(s.wrong > 1 ? [q.hints.length > s.hints ? T('Needing several tries is normal. A hint is ready if you want it.', "Bir necha marta urinish normal holat. Xohlasangiz, maslahat tayyor.")
+      : T('Needing several tries is normal.', 'Bir necha marta urinish normal holat.')] : []));
+  render();
+}
+
+// A quiet word after a long pause on a code screen, once per screen.
+let pause = 0;
+function rest() {
+  clearTimeout(pause);
+  const s = states[at];
+  if (!['build', 'write', 'alone'].includes(SCREENS[at].kind) || s.rested || busy || s.status !== 'open' || s.message) return;
+  pause = setTimeout(() => {
+    if (s !== states[at] || busy || s.status !== 'open' || s.message) return;
+    s.rested = true; s.message = REST; paint();
+  }, REST_MS);
+}
+
+function act() {
+  const q = SCREENS[at], s = states[at];
+  if (busy) return;
+  if (q.kind === 'start') { direct = false; return open(1); }
+  if (isDone(s)) return open(at + 1);
+  if (s.status === 'wrong') {
+    s.status = 'open'; s.message = null;
+    if (q.kind === 'tap') s.picked = null;
+    render();
+    const area = $('app').querySelector('textarea');
+    return void (area && area.focus());
+  }
+  if (q.kind !== 'tap') return void check(q, s);
+  settle(s, s.picked === q.answer);
+  if (s.status === 'wrong') s.missed = s.picked;
+  render();
+}
+go.onclick = act;
+alone.onclick = () => { direct = true; open(LAST); };
+back.onclick = () => { if (!busy) open(at === LAST && direct ? 0 : at - 1); };
+skip.onclick = () => { if (!busy) open(LAST + 1); };
+hint.onclick = () => {
+  states[at].hints++; render();
+  const all = $('app').querySelectorAll('.hint');
+  all[all.length - 1].scrollIntoView({ block: 'center' });
+};
+run.onclick = async () => {
+  const q = SCREENS[at], s = states[at];
+  if (busy) return;
+  busy = true; s.out = UI.loading; render();
+  const shown = await runCode({ data: q.data }, s.code, runner), help = calm(shown.en.trim().split('\n').pop());
+  s.out = help ? both(help, shown) : shown;
+  busy = false; render();
+  $('app').querySelector('.out').scrollIntoView({ block: 'center' });
+};
+show.onclick = () => {
+  const q = SCREENS[at], s = states[at];
+  if (q.kind === 'alone') { s.explained = true; s.peeked = s.status !== 'right'; render(); return void $('app').querySelector('.solution').scrollIntoView({ block: 'start' }); }
+  if (q.kind === 'tap') s.picked = q.answer;
+  if (q.kind === 'build') { s.slots = q.accept[0].slice(); for (const line of Object.keys(q.gaps)) s.fills[line] = q.gaps[line][0]; }
+  if (q.solution) s.code = q.solution;
+  s.status = 'shown'; s.message = null; render();
+};
+
+function paint() {
+  const q = SCREENS[at], s = states[at], last = q.kind === 'alone', code = q.kind === 'write' || last, made = code || q.kind === 'build';
+  const ready = q.kind === 'tap' ? s.picked !== null : q.kind === 'build' ? !s.slots.includes(null) && Object.keys(q.gaps).every(line => (s.fills[line] || '').trim()) : true;
+  tx(go, q.kind === 'start' ? UI.start : isDone(s) ? UI.next : s.status === 'wrong' ? UI.again : UI.check);
+  go.append(el('kbd', { textContent: 'Enter' }));
+  go.disabled = busy || !ready || q.kind === 'done';
+  go.hidden = q.kind === 'done';
+  alone.hidden = q.kind !== 'start';
+  back.hidden = at === 0; back.disabled = busy;
+  run.hidden = !code || isDone(s); run.disabled = busy;
+  hint.hidden = !made || isDone(s) || s.hints >= q.hints.length; hint.disabled = busy;
+  if (!hint.hidden) tx(hint, q.hints[s.hints].code ? UI.smaller : UI.hint);
+  show.hidden = busy || (last ? s.explained || !canExplain(s) : isDone(s) || s.wrong < 2);
+  tx(show, last ? UI.solution : UI.show);
+  skip.hidden = !last || !s.explained || isDone(s); skip.disabled = busy;
+  const verdict = s.status === 'open' ? null : s.status === 'wrong' && made && s.title || UI[s.status];
+  const reason = s.status === 'open' ? s.message : s.status === 'wrong' ? (q.kind === 'tap' ? q.miss[s.picked] : s.message) : q.why;
+  panel.className = `panel ${s.status === 'right' ? 'right' : s.status === 'open' ? '' : 'wrong'}${verdict ? ' rise' : ''}`;
+  fill(fb, ...(verdict ? [tx(el('strong'), verdict)] : []), ...(reason ? [tx(el('span'), reason)] : []));
+}
+
+const VIEWS = { start, tap: (q, s) => [win(q.code), ...cards(q, s)], build, write, alone: write, done };
+function render() {
+  const q = SCREENS[at], s = states[at], name = STAGES[q.stage];
+  segments.forEach((node, i) => { const state = states[i + 1]; node.className = `${gaps[i]} ${i + 1 === at ? 'now' : { first: 'on', later: 'later', open: 'missed', '': '' }[mark(state)[0]]}`; });
+  tx($('crumb'), T('After lesson 6 · Count by name', "6-darsdan keyin · Nomi bo'yicha sanang"));
+  const kind = name ? T(`${q.stage + 1} of ${STAGES.length} · ${name.en}`, `${STAGES.length} tadan ${q.stage + 1} · ${name.uz}`) : q.kind === 'done' ? T('Done', 'Tayyor') : T('One skill', "Bitta ko'nikma");
+  fill($('app'), tx(el('p', { className: 'kind' }), kind), tx(el('h1', { tabIndex: -1 }), q.title), ...VIEWS[q.kind](q, s));
+  paint();
+  rest();
+}
+document.addEventListener('keydown', e => {
+  const meant = learnKey(e);
+  if (meant === null) return;
+  const pressed = meant === 'go' ? go : $('app').querySelectorAll('.choice')[meant];
+  if (!pressed || pressed.disabled) return;
+  e.preventDefault();
+  pressed.click();
+});
+// Progress lives only in this page: ask before it is lost.
+addEventListener('beforeunload', e => {
+  if (!begun || SCREENS[at].kind === 'done') return;
+  e.preventDefault();
+  e.returnValue = '';
+});
+render();
+</script>
+</body>
+</html>

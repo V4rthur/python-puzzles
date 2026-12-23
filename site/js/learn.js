@@ -113,7 +113,7 @@ async function start() {
       const mark = v.picked !== i ? '' : v.status === 'wrong' ? 'wrong' : 'picked';
       const card = el('button', { type: 'button', className: `choice ${mark}`, disabled: solved },
         el('b', { textContent: 'ABC'[i] }), typeof text === 'string' ? el('span', { textContent: text }) : tx(el('span'), text), keyName(String(i + 1)));
-      card.setAttribute('aria-keyshortcuts', String(i + 1));
+      card.setAttribute('aria-keyshortcuts', `${i + 1} ${'ABC'[i]}`);
       card.dataset.f = `c${i}`;
       card.setAttribute('aria-pressed', String(v.picked === i));
       card.onclick = act(() => lesson.pick(i));
@@ -469,7 +469,7 @@ async function start() {
   document.addEventListener('touchstart', () => {}, { passive: true });
   // A held key repeats: only the first press counts.
   go.addEventListener('keydown', e => { if (e.repeat) e.preventDefault(); });
-  // Number keys choose a card and Enter presses the main button, through the same clicks as a tap.
+  // Number and letter keys choose a card and Enter presses the main button, through the same clicks as a tap.
   document.addEventListener('keydown', e => {
     const meant = learnKey(e);
     if (meant === null) return;

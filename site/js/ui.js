@@ -106,9 +106,12 @@ export function panelText(item, state, message, tagged = false) {
 
 // What a key press means on a learning screen: the number of the card to choose (0 for key 1), 'go' for the
 // main button, or null. Typing is never a command, and a focused button or link already answers to Enter.
-export function learnKey({ key, target, ctrlKey, altKey, metaKey, repeat }) {
+// A picked card keeps the focus, so Enter there must go on, not pick it again. Letters go by the key's place: a Russian layout has them too.
+export function learnKey({ key, code, target, ctrlKey, altKey, metaKey, repeat }) {
   if (ctrlKey || altKey || metaKey || repeat || target.isContentEditable || /^(TEXTAREA|INPUT|SELECT)$/.test(target.tagName)) return null;
-  if (key === 'Enter') return /^(BUTTON|A|SUMMARY)$/.test(target.tagName) ? null : 'go';
+  const picked = target.className && /\bchoice\b/.test(target.className) && target.getAttribute('aria-pressed') === 'true';
+  if (key === 'Enter') return /^(BUTTON|A|SUMMARY)$/.test(target.tagName) && !picked ? null : 'go';
+  if (/^Key[ABC]$/.test(code)) return 'ABC'.indexOf(code[3]);
   return /^[123]$/.test(key) ? Number(key) - 1 : null;
 }
 

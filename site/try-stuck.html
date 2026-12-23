@@ -1,0 +1,237 @@
+<!doctype html>
+<!-- A short check for students who have finished loops, opened by link only: what they can do, and one place to start.
+     Nothing is saved or sent. The situations and the rules of the result are in trials/stuck.js. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Where are you stuck?</title>
+<link rel="icon" href="data:,">
+<script src="js/prefs-early.js"></script>
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/prefs.js"></script>
+<style>
+/* Answers are not judged until the end, so a finished half is grey, never green. */
+.learn .bar i.did { background: var(--line); }
+.blank { display: inline-block; width: 21ch; max-width: 100%; height: 30px; margin: 0; padding: 0 6px; border: 2px solid var(--ink-2); border-radius: 6px; background: var(--field); font: 16px/24px var(--code); vertical-align: middle; }
+/* The result: where to start, then the skills in groups, short enough for one screenshot. */
+.start { margin: 0 0 18px; padding: 12px 16px; border: 2px solid var(--go); border-radius: 14px; background: var(--ok-wash); }
+.start small { display: block; color: var(--ink-2); font-size: 14px; }
+.start strong { display: block; font-size: 1.25rem; font-weight: 600; line-height: 1.4; }
+.start p { margin: 2px 0 0; }
+.groups { display: flex; flex-wrap: wrap; margin: 0 -6px; }
+.group { flex: 1 1 170px; margin: 0 6px 12px; }
+.group h2 { margin: 8px 0 10px; font-size: 1rem; font-weight: 600; line-height: 1.35; }
+@media (min-width: 560px) { .group:not(:only-child) h2 { min-height: 2.7em; } } /* the lists start on one line */
+.list { display: flex; flex-wrap: wrap; margin: 0 -3px; }
+.skill { flex: 1 1 135px; margin: 0 3px 6px; padding: 9px 12px; border: 2px solid transparent; border-radius: 12px; background: var(--surface); text-align: left; line-height: 1.35; }
+.skill[aria-expanded="true"] { border-color: var(--ink-2); }
+.detail { margin: 6px 0 0; }
+.detail p { margin: 0 0 8px; color: var(--ink-2); font-size: 14px; }
+/* Two halves: seen, then written. */
+.halves { display: flex; margin: 0 -2px; }
+.halves i { flex: 1; height: 12px; margin: 0 2px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.halves i.yes::before { content: ""; display: block; height: 100%; border-radius: 999px; background: var(--go); }
+.learn main .halves i.yes::before { animation: fillup .8s cubic-bezier(.2, .8, .2, 1) var(--wait) backwards; }
+@keyframes fillup { from { transform: translateX(-101%); } }
+/* The result's green button is a link: it opens beside the result, which is not saved anywhere. */
+.learn .panel a.go { flex: 1 1 auto; min-height: 48px; margin: 0 8px 8px 0; }
+.learn .panel a.go kbd { margin-left: 10px; border: 1px solid; vertical-align: 1px; }
+</style>
+</head>
+<body class="learn">
+<p id="crumb" class="crumb"></p>
+<div id="bar" class="bar" aria-hidden="true"></div>
+<main id="app"></main>
+<script type="module">
+import { T, el, tx, fill, learnKey } from './js/ui.js';
+import { colored } from './js/highlight.js';
+import { createRunner, checkPart } from './js/checker.js';
+import { getStudent } from './js/store.js';
+import { SITUATIONS, SKILLS, GROUPS, doing, assemble, isSlip, level, nextStep } from './trials/stuck.js';
+
+const UI = {
+  title: T('Where are you stuck?', 'Qayerda qiynalyapsiz?'),
+  start: T('Start', 'Boshlash'), next: T('Continue', 'Davom etish'), unsure: T("I don't know yet", 'Hali bilmayman'), restart: T('Start again', 'Boshidan'),
+  what: T('What does the program have to do?', 'Dastur nima qilishi kerak?'),
+  piece: T('Type the missing piece.', "Yetishmayotgan qismini yozing."),
+  sure: T('Start again? This result will be lost.', "Boshidan boshlaysizmi? Bu natija yo'qoladi."),
+  loading: T('One moment… Python takes a few seconds to load the first time.', 'Bir lahza… Birinchi marta Python yuklanishi bir necha soniya oladi.'),
+};
+const $ = id => document.getElementById(id);
+const button = (text, className = '') => tx(el('button', { type: 'button', className }), text);
+const note = text => tx(el('p', { className: 'note' }), text);
+const win = (code, hole) => el('div', { className: 'win' }, el('div', { className: 'file', textContent: 'main.py' }), el('pre', {}, ...colored(code, hole)));
+
+const runner = createRunner();
+let at, part, picked, typed, slipped, message, busy = false; // at: -1 start, 0 to 6 a situation, 7 the result; part: 0 see it, 1 write it
+let results = {};
+// Presses this soon after a new screen are taps meant for the screen before: a double tap must not skip a part.
+const SETTLE_MS = 400;
+let settled = 0;
+const early = () => Date.now() < settled;
+
+const go = button(UI.next, 'go'), unsure = button(UI.unsure), again = button(UI.restart), fb = el('div', { className: 'fb' });
+fb.setAttribute('role', 'status');
+const link = el('a', { className: 'go', target: '_blank', rel: 'noopener' });
+const panel = el('div', { className: 'panel' }, fb, el('div', { className: 'row' }, unsure, again, go, link));
+panel.setAttribute('data-ink-live', '');
+document.body.append(panel);
+const halves = SITUATIONS.flatMap((q, i) => [el('i', { className: i ? 'gap' : '' }), el('i')]);
+const spaces = halves.map(node => node.className);
+$('bar').append(...halves);
+
+function restart() { at = -1; part = 0; results = {}; opened = null; step(); }
+// Each new screen is announced by its heading. On a phone the keyboard would cover the code before it is read.
+function step() {
+  picked = null; typed = ''; slipped = false; message = null;
+  settled = Date.now() + SETTLE_MS;
+  history.replaceState(at === SITUATIONS.length ? { results } : null, '');
+  render();
+  const typing = at >= 0 && at < SITUATIONS.length && part && matchMedia('(hover: hover)').matches;
+  $('app').querySelector(typing ? '.blank' : 'h1').focus({ preventScroll: true });
+  scrollTo(0, 0);
+}
+
+// Goes on without saying right or wrong: the result comes at the end.
+function answer(ok) {
+  const q = SITUATIONS[at];
+  if (!part) { results[q.id] = { spot: ok, write: false }; part = 1; } else { Object.assign(results[q.id], { write: ok, typed }); part = 0; at++; }
+  step();
+}
+
+async function tryPiece() {
+  const q = SITUATIONS[at];
+  busy = true; message = UI.loading; paint();
+  const { results: got, messages } = await checkPart({ items: [{ id: 'x', type: 'code', data: q.data, tests: [{ code: `assert ${q.test}`, msg: T('no', "yo'q") }] }] }, { x: assemble(q, typed) }, runner);
+  busy = false;
+  if (got.x === null) { message = messages.x; return paint(); } // Python did not load: not the student's mistake
+  const said = messages.x.en.split('\n')[1] || '';
+  if (!messages.x.ok && isSlip(said) && !slipped) {
+    slipped = true;
+    message = T(`Python could not read your piece. Look at it once more.\nPython says: ${said}`, `Python yozganingizni o'qiy olmadi. Yana bir marta qarang.\nPython aytadi: ${said}`);
+    paint();
+    return void $('app').querySelector('.blank').focus();
+  }
+  answer(messages.x.ok);
+}
+
+function start() {
+  return [note(T('For students who have finished loops (lesson 6). About 10 minutes.', 'Sikllarni (6-dars) tugatganlar uchun. Taxminan 10 daqiqa.')),
+    tx(el('p', { className: 'prompt' }), T('Seven small situations from everyday life. In each one you do two things: say what the program has to do, then type one missing piece of code.\n\nThis is not a test, and there is no score. You answer each part once and see everything at the end.\n\nIf you do not know something, press "I don\'t know yet". That answer helps too: it shows where to start.',
+      "Kundalik hayotdan yettita kichik vaziyat. Har birida ikki ish qilasiz: dastur nima qilishi kerakligini aytasiz, keyin kodning bitta yetishmayotgan qismini yozasiz.\n\nBu imtihon emas, ball ham qo'yilmaydi. Har bir qismga bir marta javob berasiz va natijani oxirida ko'rasiz.\n\nBiror narsani bilmasangiz, \"Hali bilmayman\" tugmasini bosing. Bu javob ham foydali: u qayerdan boshlashni ko'rsatadi."))];
+}
+
+function see(q) {
+  return [tx(el('p', { className: 'prompt' }), q.text), win(q.data[0].before), tx(el('p', { className: 'pick' }), UI.what),
+    el('div', { className: 'choices' }, ...q.choices.map((id, i) => {
+      const card = el('button', { type: 'button', className: `choice ${picked === i ? 'picked' : ''}` }, el('b', { textContent: 'ABC'[i] }), tx(el('span'), doing(id)), el('kbd', { textContent: String(i + 1) }));
+      card.setAttribute('aria-pressed', String(picked === i));
+      card.onclick = () => { picked = i; render(); $('app').querySelectorAll('.choice')[i].focus(); };
+      return card;
+    }))];
+}
+
+function writeIt(q) {
+  const gap = el('input', { className: 'blank', maxLength: 40, spellcheck: false, value: typed });
+  gap.setAttribute('aria-label', "The missing piece / Yetishmayotgan qism");
+  for (const a of ['autocapitalize', 'autocorrect', 'autocomplete']) gap.setAttribute(a, 'off');
+  gap.oninput = () => { typed = gap.value; message = null; paint(); };
+  gap.onkeydown = e => { if (e.key === 'Enter' && !go.disabled) { e.preventDefault(); go.click(); } };
+  return [tx(el('p', { className: 'prompt' }), UI.piece), win(`${q.data[0].before}\n\n${q.code}`, () => gap)];
+}
+
+const HAS = { can: [1, 1], know: [1, 0], write: [0, 1], new: [0, 0] };
+const two = (name, wait) => el('div', { className: 'halves' }, ...HAS[name].map((yes, i) => {
+  const half = el('i', { className: yes ? 'yes' : '' });
+  half.style.setProperty('--wait', `${wait + i * .35}s`);
+  return half;
+}));
+
+function result() {
+  const next = nextStep(results, getStudent()), ids = Object.keys(SKILLS);
+  const groups = Object.keys(GROUPS).map(name => [name, ids.filter(id => level(results[id]) === name)]).filter(([, list]) => list.length);
+  return [el('div', { className: 'start' }, tx(el('small'), T('Start here', 'Shu yerdan boshlang')), tx(el('strong'), next.title), tx(el('p'), next.text)),
+  el('div', { className: 'groups' }, ...groups.map(([name, list], n) => el('section', { className: 'group' }, two(name, .4 + n * .7), tx(el('h2'), GROUPS[name]),
+    el('div', { className: 'list' }, ...list.map(id => {
+      const skillButton = button(SKILLS[id].name, 'skill');
+      skillButton.setAttribute('aria-expanded', String(opened === id));
+      skillButton.onclick = () => { opened = opened === id ? null : id; showDetail(); };
+      skillButton.dataset.id = id;
+      return skillButton;
+    }))))),
+  el('div', { className: 'detail', id: 'detail' }),
+  note(T('Take a screenshot and send it to your teacher. Nothing was saved. Tap a skill to see its code.', "Skrinshot olib, o'qituvchingizga yuboring. Hech narsa saqlanmadi. Kodini ko'rish uchun ko'nikmani bosing."))];
+}
+
+// The code of one skill, under the groups; the page stays as it is.
+let opened = null;
+function showDetail() {
+  $('app').querySelectorAll('.skill').forEach(node => node.setAttribute('aria-expanded', String(node.dataset.id === opened)));
+  if (!opened) return fill($('detail'));
+  const q = SITUATIONS.find(s => s.id === opened), r = results[opened], wrote = (r.typed || '').trim(), sign = SKILLS[opened].sign;
+  fill($('detail'), tx(el('p'), T(`${q.title.en} The sign: "${sign.en}".`, `${q.title.uz} Belgisi: "${sign.uz}".`)), win(q.code.replace('\0', () => q.piece)),
+    ...(wrote && !r.write ? [tx(el('p'), T(`You typed: ${wrote}`, `Siz yozdingiz: ${wrote}`))] : []));
+  $('detail').scrollIntoView({ block: 'center' });
+}
+
+go.onclick = () => {
+  if (busy || early()) return;
+  if (at === -1) { at = 0; runner.run('').catch(() => {}); return step(); } // Python loads while the first situation is read
+  if (part) return void tryPiece();
+  answer(SITUATIONS[at].choices[picked] === SITUATIONS[at].id);
+};
+link.onclick = e => { if (early()) e.preventDefault(); };
+unsure.onclick = () => { if (!busy && !early()) { typed = ''; answer(false); } };
+again.onclick = () => { if (!early() && confirm(UI.sure[document.documentElement.dataset.lang === 'uz' ? 'uz' : 'en'])) restart(); };
+
+function paint() {
+  const end = at === SITUATIONS.length, key = el('kbd', { textContent: 'Enter' });
+  go.hidden = end; link.hidden = !end;
+  if (end) {
+    const next = nextStep(results, getStudent());
+    tx(link, next.button).append(key);
+    link.href = next.href;
+  } else tx(go, at === -1 ? UI.start : UI.next).append(key);
+  go.disabled = busy || (at >= 0 && !end && (part ? !typed.trim() : picked === null));
+  unsure.hidden = at < 0 || end; unsure.disabled = busy;
+  const blank = $('app').querySelector('.blank');
+  if (blank) blank.readOnly = busy; // what is kept for the result is what Python checked
+  again.hidden = !end;
+  fill(fb, ...(message ? [tx(el('span'), message)] : []));
+}
+
+function render() {
+  const end = at === SITUATIONS.length, q = SITUATIONS[at], now = at * 2 + part;
+  halves.forEach((node, i) => { node.className = `${spaces[i]} ${end || i < now ? 'did' : at >= 0 && i === now ? 'now' : ''}`; });
+  $('bar').hidden = end;
+  tx($('crumb'), q ? T(`Where are you stuck? · ${at + 1} of ${SITUATIONS.length}`, `Qayerda qiynalyapsiz? · ${SITUATIONS.length} tadan ${at + 1}`) : T('After lesson 6', '6-darsdan keyin'));
+  const kind = !q ? (end ? T('Your result', 'Natijangiz') : T('A short check', 'Qisqa tekshiruv')) : part ? T('Write it', 'Yozing') : T('See it', "Ko'ring");
+  fill($('app'), tx(el('p', { className: 'kind' }), kind), tx(el('h1', { tabIndex: -1 }), q ? q.title : end ? T('This is where you are now', 'Hozir shu yerdasiz') : UI.title),
+    ...(end ? result() : q ? (part ? writeIt : see)(q) : start()));
+  paint();
+}
+
+document.addEventListener('keydown', e => {
+  const meant = learnKey(e);
+  if (meant === null) return;
+  const pressed = meant === 'go' ? (go.hidden ? link : go) : $('app').querySelectorAll('.choice')[meant];
+  if (!pressed || pressed.disabled) return;
+  e.preventDefault();
+  pressed.click();
+});
+
+// The answers live only in this page: ask before they are lost.
+addEventListener('beforeunload', e => {
+  if (at < 0 || at === SITUATIONS.length) return;
+  e.preventDefault();
+  e.returnValue = '';
+});
+// A browser inside an app may open the green link in place of this page: Back then shows the result again.
+const kept = history.state && history.state.results;
+restart();
+if (kept) { results = kept; at = SITUATIONS.length; step(); }
+</script>
+</body>
+</html>

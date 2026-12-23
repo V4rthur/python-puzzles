@@ -1,5 +1,5 @@
 // Colours Python for reading (the .tk-* classes in style.css). Not a parser: enough for short lesson code.
-import { el, fill } from './ui.js';
+import { el, fill, typeKey } from './ui.js';
 
 // In this order: comment, string (an unfinished one runs to the end of its line, or of the code), number,
 // decorator, word, operator, punctuation.
@@ -53,9 +53,32 @@ export function coloredLines(code) {
   return lines;
 }
 
+// Tab in a code box: spaces up to the next multiple of four, or every selected line moved right. `back` (Shift+Tab) moves lines left.
+// False, with nothing changed, if there is nothing to move or it would pass the length limit.
+export function tabKey(field, back) {
+  const { value, selectionStart: start, selectionEnd: end } = field, from = value.slice(0, start).lastIndexOf('\n') + 1;
+  if (start === end && !back) return typeKey(field, ' '.repeat(4 - (start - from) % 4));
+  const last = end > start && value[end - 1] === '\n' ? end - 1 : end; // a selection that ends at the start of a line leaves that line out
+  const to = `${value}\n`.indexOf('\n', last), lines = value.slice(from, to);
+  const moved = back ? lines.replace(/^( {1,4}|\t)/gm, '') : lines.replace(/^(?=.)/gm, '    ');
+  if (moved === lines || value.length - lines.length + moved.length > field.maxLength) return false;
+  field.setRangeText(moved, from, to, 'select');
+  if (start === end) { const at = Math.max(from, start - lines.length + moved.length); field.setSelectionRange(at, at); }
+  return true;
+}
+
 // A textarea with its text in colour: a coloured copy lies exactly over the typed text, which is see-through.
 // Code that changes the text itself must send `input` or `change` afterwards, or the copy keeps the old text.
 export function codeBox(area) {
+  // Tab indents. After Escape it moves on to the buttons as usual, so nobody without a mouse is stuck in the box.
+  let leave = false;
+  area.setAttribute('aria-description', "Tab adds spaces. To leave: Escape, then Tab. / Tab bo'sh joy qo'shadi. Chiqish uchun: Escape, keyin Tab.");
+  area.addEventListener('keydown', e => {
+    if (e.key === 'Tab' && !leave && !area.readOnly && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      e.preventDefault();
+      if (tabKey(area, e.shiftKey)) area.dispatchEvent(new Event('input'));
+    } else if (e.key !== 'Shift') leave = e.key === 'Escape';
+  });
   // shortcut: iPhones and iPads keep the plain box, because Safari there may pad a textarea by a few pixels more; try one before turning this on.
   if (CSS.supports('-webkit-touch-callout', 'none')) return area;
   const copy = el('pre');

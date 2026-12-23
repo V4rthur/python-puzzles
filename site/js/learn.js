@@ -273,7 +273,7 @@ async function start() {
       if (lesson.view().status === 'wrong') retry();
       render();
     });
-    // Enter keeps the indentation; Tab stays free for keyboard navigation.
+    // Enter keeps the indentation.
     area.addEventListener('keydown', e => {
       if (e.key !== 'Enter' || area.readOnly) return; // setRangeText would change a read-only box
       e.preventDefault();

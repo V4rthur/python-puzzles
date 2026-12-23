@@ -240,7 +240,7 @@ async function start() {
       close();
     });
     again.onclick = () => { close(); field.focus(); reveal(field, 'nearest'); };
-    // Enter keeps the indentation in code boxes; Tab stays free for keyboard navigation. In a one-line answer it checks.
+    // Enter keeps the indentation in code boxes. In a one-line answer it checks.
     field.addEventListener('keydown', e => {
       if (e.key !== 'Enter' || prose) return;
       e.preventDefault();

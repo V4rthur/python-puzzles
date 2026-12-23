@@ -9,6 +9,7 @@ import { ideaFor, dayOf } from './twins.js';
 import { schedule, daysUntil } from './review.js';
 import { runView } from './run-view.js';
 import { codeBox, colored } from './highlight.js';
+import { advice, markLine, showStop } from './errors.js';
 import { storage, getStudent, load, save, progressRows, continueTarget, loadRun, saveRun, reviewUrl, loadSeen, saveSeen, loadChecks, saveCheck } from './store.js';
 import { T, el, tx, tabLabel, indentAfter, makeId, startSync, startChecks, tooLong, heading, panelState, panelText, towersBuilt, fill, CODE_KEYS, typeKey } from './ui.js';
 
@@ -153,6 +154,8 @@ async function start() {
     if (!prose) for (const a of ['autocapitalize', 'autocorrect']) field.setAttribute(a, 'off');
     field.value = (reviewing ? q.start : saved[q.id] ?? q.start) ?? ''; // a review never shows the old answer
     const feedback = el('p', { className: 'fb' });
+    const stopped = el('div', { className: 'halt' }); // where Python stopped: under the code, because nothing was judged
+    stopped.setAttribute('role', 'status');
     feedback.setAttribute('role', 'status');
     task.append(el('label', {}, tx(el('span'), UI[q.type]), q.type === 'predict' || prose ? field : codeBox(field)));
 
@@ -258,11 +261,19 @@ async function start() {
       run.onclick = async () => {
         const source = field.value;
         out.hidden = false;
+        showStop(stopped, field);
         if (!source.trim()) return void reveal(tx(out, UI.empty));
         checks.forEach(b => { b.disabled = true; });
         tx(out, UI.running);
         try {
           const shown = await runCode(q, source, runner);
+          if (shown.stop) {
+            out.hidden = true;
+            if (field.value !== source) return; // edited meanwhile
+            out.hidden = !shown.printed;
+            tx(out, T(shown.printed, shown.printed));
+            return showStop(stopped, field, shown.stop);
+          }
           tx(out, shown);
           if (shown.image) out.append(el('img', { src: `data:image/png;base64,${shown.image}`, alt: 'Your chart / Diagrammangiz', className: 'chart' }));
           reveal(out);
@@ -280,7 +291,7 @@ async function start() {
         };
         return key;
       }));
-      task.append(keys, out); // outside the label, which would pass taps on to the field
+      task.append(keys, out, stopped); // outside the label, which would pass taps on to the field
     }
     // One fixed order that puts the green button first in every result.
     row.append(again, more, ...(run ? [run] : []), check, next, why, watch);
@@ -331,13 +342,15 @@ async function start() {
     check.onclick = async () => {
       if (!isMe()) return;
       const answer = field.value, pressed = document.activeElement === check;
+      let halted = false;
       close();
+      showStop(stopped, field);
       if (!isFilled(q, answer)) return void tx(feedback, UI.empty);
       const checked_at = new Date().toISOString();
       checks.forEach(b => { b.disabled = true; });
       tx(feedback, UI.checking);
       try {
-        const { results, messages } = await checkPart({ items: [q] }, { [q.id]: answer }, runner, IDEAS);
+        const { results, messages } = await checkPart({ items: [q] }, { [q.id]: answer }, runner, IDEAS, true);
         const before = load(id).subs;
         let sub, cheer = 0;
         // A similar question is not part of a lesson: only its review row is saved.
@@ -360,7 +373,15 @@ async function start() {
           paint();
         } else if (!isMe()) return;
         if (field.value !== answer) return close(); // edited during the check
+        const { stop, names } = messages[q.id] ?? {};
+        if (stop && results[q.id] === null) { // the program stopped by itself: no result, and Check stays
+          feedback.textContent = '';
+          halted = pressed;
+          return showStop(stopped, field, stop);
+        }
         openResult(panelState(results[q.id], messages[q.id]), messages[q.id], cheer);
+        feedback.append(...advice({ stop, names }, answer));
+        if (stop) markLine(field, stop.line);
         if (reviewing && results[q.id] != null)
           feedback.append(tx(el('span', { className: 'when' }), record(q, idea, results[q.id] === pointsOf(q), sub ? [...before, sub] : before)));
         if (!reviewing && q.concepts && part.id !== 'warmup' && results[q.id] != null) {
@@ -385,7 +406,10 @@ async function start() {
           if (section.classList.contains('helping')) reveal(box, 'start');
           else reveal(field, 'nearest'); // the panel may have grown over the answer
         }
-      } finally { checks.forEach(b => { b.disabled = false; }); }
+      } finally {
+        checks.forEach(b => { b.disabled = false; });
+        if (halted && document.activeElement === document.body) check.focus({ preventScroll: true }); // it lost the focus while it was off
+      }
     };
     $('app').append(section);
     return panel;

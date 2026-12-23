@@ -1,4 +1,5 @@
 import { norm, pointsOf } from './core.js';
+import { stopOf } from './errors.js';
 
 const LOAD_MS = 90000, RUN_MS = 5000;
 const cut = message => String(message).slice(0, 300);
@@ -48,13 +49,13 @@ export function createRunner(spawn = () => new Worker(new URL('./py-worker.js', 
       stop();
       return { error: e.message, output: '' };
     }
-    const { error, fatal, unavailable, output = '', image } = done;
+    const { error, fatal, unavailable, output = '', image, lines } = done;
     if (unavailable) {
       stop();
       throw new Error(cut(`Could not load ${unavailable}`)); // not the student's mistake: reported as "not checked"
     }
     if (fatal) stop();
-    return { error: cut(error), output, ...(image ? { image } : {}) };
+    return { error: cut(error), output, ...(image ? { image } : {}), ...(lines ? { lines } : {}) };
   }
 
   const output = code => {
@@ -62,17 +63,23 @@ export function createRunner(spawn = () => new Worker(new URL('./py-worker.js', 
     last = result.catch(() => {});
     return result;
   };
-  // `run` resolves with the error line ('' means success); `output` also gives what was printed.
+  // `run` resolves with the error line ('' means success); `output` also gives what was printed and the line numbers of an error.
   return { output, run: code => output(code).then(r => r.error) };
 }
 
+// How many lines stand before the student's program.
+const front = data => data.before.split('\n').length;
+
 // The Run button: shows what the code prints with the first data set. Nothing is scored or sent.
+// If the program stopped: `stop` says where (errors.js), and `printed` is what came before it.
 export async function runCode(item, source, runner) {
   let done;
   try { done = await runner.output(`${item.data[0].before}
 ${source}`); } catch { return NOT_RUN; }
   const { error, output, image } = done;
   if (error === 'Timeout') return TOO_LONG;
+  const stop = stopOf(done, front(item.data[0]), source);
+  if (stop) return { ...T(output + stop.text, output + stop.text), printed: output, stop: { ...stop, when: 'own' } };
   if (error) return T(output + error, output + error);
   if (image) return { ...T(output, output), image };
   return output ? T(output, output) : SILENT;
@@ -82,8 +89,8 @@ ${source}`); } catch { return NOT_RUN; }
 const CANNOT_RUN = /^(SyntaxError|IndentationError|TabError|NameError)/;
 
 // What to show for a failed test that is tagged with an idea.
-function explained(t, error, ideas) {
-  const lines = error.startsWith('AssertionError') ? [t.msg] : [t.msg, T(error, error)];
+function explained(t, raw, ideas) {
+  const lines = raw ? [t.msg, T(raw, raw)] : [t.msg];
   const idea = Object.prototype.hasOwnProperty.call(ideas, t.concept) ? ideas[t.concept] : null;
   if (idea) lines.push(T(`Idea to practice: ${idea.title.en}`, `Mashq qilinadigan g'oya: ${idea.title.uz}`));
   else console.warn(`Unknown idea: ${t.concept}`);
@@ -91,35 +98,50 @@ function explained(t, error, ideas) {
 }
 
 // A test earns its point only if it passes on every data set, so typed-in answers do not pass.
-async function checkCode(item, source, runner, ideas) {
-  let got = 0, idea; // idea: the first failed tagged test's, if the student's code got far enough to try it
-  const errors = new Map(); // by English text, to show each once
+// `stops`: the page can show where Python stopped. A program that stops by itself is then not judged: only `stop` comes back.
+async function checkCode(item, source, runner, ideas, stops) {
+  let got = 0, idea, stop; // idea: the first failed tagged test's, if the student's code got far enough to try it
+  const errors = new Map(), names = new Set(); // errors by English text, to show each once
   for (const t of item.tests) {
-    let error = '';
+    let error = '', found = null, known = false; // known: Python also said where
     for (const d of item.data) {
-      error = await runner.run([d.before, source, d.expect, t.code].join('\n'));
-      if (error) break;
+      const code = [d.before, source, d.expect, t.code].join('\n');
+      const done = stops ? await runner.output(code) : { error: await runner.run(code) };
+      error = done.error;
+      if (!error) continue;
+      known = Boolean(stops && done.lines && done.lines.length);
+      found = known ? stopOf(done, front(d), source) : null;
+      if (found) found.when = !found.own ? 'function' : d === item.data[0] ? 'own' : 'data';
+      break;
     }
     if (!error) { got++; continue; }
+    if (found && found.when === 'own') return { stop: found };
+    if (found && !stop) stop = found;
+    const name = known && !found && error.match(/^NameError: name '([^']+)' is not defined/);
+    if (name) names.add(name[1]);
     if (!idea && t.concept && error !== 'Timeout' && !CANNOT_RUN.test(error) && Object.prototype.hasOwnProperty.call(ideas, t.concept)) idea = t.concept;
     // Python's own errors stay in English; failed checks use the translated message.
-    const text = error === 'Timeout' ? TOO_LONG : t.concept && !CANNOT_RUN.test(error) ? explained(t, error, ideas)
-      : error.startsWith('AssertionError') ? t.msg : T(error, error);
-    errors.set(text.en, text);
+    const failed = error.startsWith('AssertionError');
+    const text = error === 'Timeout' ? TOO_LONG : t.concept && !CANNOT_RUN.test(error) ? explained(t, failed || known ? '' : error, ideas)
+      : found || name ? null // said by the page (errors.js)
+      : failed || known ? t.msg : T(error, error);
+    if (text) errors.set(text.en, text);
     if (error === 'Timeout') break; // the other tests run the same code: do not wait again
   }
   // `ok` is not `got === points`: an unscored item has 0 points even when its tests fail.
-  return { got: Math.min(got, pointsOf(item)), ok: got === item.tests.length, errors: [...errors.values()], idea };
+  return { got: Math.min(got, pointsOf(item)), ok: got === item.tests.length, errors: [...errors.values()], idea, stop, names: [...names] };
 }
 
-const score = (item, { got, ok, errors, idea }) => ({
+const score = (item, { got, ok, errors, idea, stop, names }) => ({
   ok,
   ...(idea ? { idea } : {}),
+  ...(stop ? { stop } : {}),
+  ...(names && names.length ? { names } : {}),
   en: [`${got} of ${pointsOf(item)} points`, ...errors.map(e => e.en)].join('\n'),
   uz: [`${pointsOf(item)} balldan ${got} ball`, ...errors.map(e => e.uz)].join('\n'),
 });
 
-export async function checkPart(part, answers, runner, ideas = {}) {
+export async function checkPart(part, answers, runner, ideas = {}, stops = false) {
   const results = {}, messages = {};
   let noPython = false;
   for (const item of part.items) {
@@ -139,10 +161,11 @@ export async function checkPart(part, answers, runner, ideas = {}) {
     } else {
       let done;
       if (!noPython) {
-        try { done = await checkCode(item, value, runner, ideas); } catch { noPython = true; }
+        try { done = await checkCode(item, value, runner, ideas, stops); } catch { noPython = true; }
       }
-      results[item.id] = done ? done.got : null;
-      messages[item.id] = done ? score(item, done) : { ok: false, ...NOT_CHECKED };
+      const stopped = done && done.got === undefined; // it stopped by itself: saved, but nothing was judged
+      results[item.id] = done && !stopped ? done.got : null;
+      messages[item.id] = stopped ? { ok: false, ...T(done.stop.text, done.stop.text), stop: done.stop } : done ? score(item, done) : { ok: false, ...NOT_CHECKED };
     }
   }
   return { results, messages };

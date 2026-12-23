@@ -57,6 +57,8 @@ const BASE = 'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/';
 _chart()`);
     } catch { return ''; }
   };
+  // The program's own line numbers in the last traceback, outermost call first (an earlier one is an error the program caught).
+  const linesOf = text => [...text.slice(Math.max(0, text.lastIndexOf('Traceback (most recent'))).matchAll(/File "<exec>", line (\d+)/g)].map(m => Number(m[1]));
   onmessage = async ({ data: { id, code } }) => {
     if (!await prepare(id, code)) return;
     let globals;
@@ -71,7 +73,8 @@ _chart()`);
     } catch (e) {
       // Anything but a Python error means the interpreter itself broke. `error` must not be empty: that means success.
       flush();
-      postMessage({ id, output, error: String(e.message).trim().split('\n').pop() || e.name || 'Error', fatal: e.name !== 'PythonError' });
+      const text = String(e.message).trim();
+      postMessage({ id, output, error: text.split('\n').pop() || e.name || 'Error', lines: linesOf(text), fatal: e.name !== 'PythonError' });
     } finally { globals?.destroy(); }
   };
   postMessage({ id: 0, ready: true });

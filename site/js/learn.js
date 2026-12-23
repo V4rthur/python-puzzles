@@ -5,6 +5,7 @@ import { createRunner, runCode } from './checker.js';
 import { TRACES } from './traces.js';
 import { runView } from './run-view.js';
 import { codeBox, colored } from './highlight.js';
+import { showStop } from './errors.js';
 import { playRun } from './play-run.js';
 import { getStudent, loadLearn, saveLearn } from './store.js';
 import { T, el, tx, fill, indentAfter, CODE_KEYS, typeKey, learnKey } from './ui.js';
@@ -264,8 +265,8 @@ async function start() {
     const area = el('textarea', { className: 'code', rows: idea.write.start.split('\n').length + 2, maxLength: 5000, spellcheck: false });
     for (const a of ['autocapitalize', 'autocorrect']) area.setAttribute(a, 'off');
     area.value = typed[idea.id] ?? idea.write.start;
-    const out = el('pre', { className: 'out' });
-    out.setAttribute('role', 'status');
+    const out = el('pre', { className: 'out' }), stopped = el('div', { className: 'halt' }); // where Python stopped, in the output's place
+    for (const node of [out, stopped]) node.setAttribute('role', 'status');
     area.addEventListener('input', () => {
       typed[idea.id] = area.value;
       screen.edited = true;
@@ -292,8 +293,8 @@ async function start() {
       };
       return key;
     }));
-    Object.assign(screen, { area, out });
-    return [el('label', {}, tx(el('span'), UI.code), codeBox(area)), keys, tx(el('span', { className: 'note' }), UI.output), out];
+    Object.assign(screen, { area, out, stopped });
+    return [el('label', {}, tx(el('span'), UI.code), codeBox(area)), keys, tx(el('span', { className: 'note' }), UI.output), out, stopped];
   };
 
   const run = async () => {
@@ -302,11 +303,13 @@ async function start() {
     const fresh = source !== s.judged;
     if (fresh) retry();
     s.running = true;
+    showStop(s.stopped, s.area);
+    s.out.hidden = false;
     tx(s.out, UI.running);
     render();
-    const result = runner.output(source);
-    // runCode words the result as the practice page does; it is handed the run already started.
-    const shown = await runCode(NO_DATA, source, { output: () => result });
+    // runCode words the result as the practice page does. The run is kept: its output is judged below.
+    let result;
+    const shown = await runCode(NO_DATA, source, { output: code => (result = runner.output(code)) });
     let printed = null, timedOut = false;
     try {
       const { error, output } = await result;
@@ -320,7 +323,9 @@ async function start() {
       s.out.textContent = '';
       return render();
     }
-    tx(s.out, shown);
+    s.halted = Boolean(shown.stop); // still a try, so that the answer is offered, but the panel does not call it wrong
+    tx(s.out, shown.stop ? T(shown.printed, shown.printed) : shown);
+    s.out.hidden = Boolean(shown.stop && !shown.printed);
     if (shown.image) s.out.append(el('img', { src: `data:image/png;base64,${shown.image}`, alt: 'Your chart / Diagrammangiz', className: 'chart' }));
     if (!s.noPython && fresh) {
       lesson.ran(from, printed);
@@ -328,7 +333,8 @@ async function start() {
     }
     s.edited = false; // a passed screen offers Continue again until the next edit
     render();
-    reveal(s.out);
+    if (shown.stop) showStop(s.stopped, s.area, shown.stop);
+    else reveal(s.out);
   };
 
   const body = v => {
@@ -372,7 +378,7 @@ async function start() {
     if (key !== goKey) { goKey = key; settled = Date.now() + SETTLE_MS; }
 
     const judged = v.kind === 'tap' || v.kind === 'build' || v.kind === 'order' || v.kind === 'write';
-    const result = judged && (v.status === 'right' || v.status === 'wrong') ? v.status : null;
+    const result = judged && !screen.halted && (v.status === 'right' || v.status === 'wrong') ? v.status : null;
     if (!result) screen.why = false; // a new pick or an emptied box reopens the screen: the next verdict starts closed
     const explained = judged && (v.status === 'shown' || (result && screen.why));
     // `rise` stays while a verdict is shown, so its animation plays only when the first one appears.
@@ -496,7 +502,8 @@ async function start() {
     }
     if (kind !== 'write' || status !== 'shown') return;
     screen.area.value = typed[idea.id] = idea.write.solution;
-    screen.area.dispatchEvent(new Event('change')); // not `input`, which would count as the student's own edit
+    showStop(screen.stopped, screen.area); // repaints the box without `input`, which would count as the student's own edit
+    screen.out.hidden = false;
     screen.out.textContent = ''; // the old output is not the solution's
   });
   skip.onclick = act(() => { lesson.skip(); screen.skipped = true; });

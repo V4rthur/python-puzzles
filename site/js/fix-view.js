@@ -3,6 +3,7 @@
 import { checkPart } from './checker.js';
 import { pointsOf, isFilled } from './core.js';
 import { codeBox, colored } from './highlight.js';
+import { advice, showStop } from './errors.js';
 import { nextTwin, afterTwin, dayOf } from './twins.js';
 import { T, el, tx, fill, heading, makeId, indentAfter, CODE_KEYS, typeKey } from './ui.js';
 
@@ -54,21 +55,30 @@ export function fixCard(key, concept, ctx) {
     for (const a of ['autocapitalize', 'autocorrect']) field.setAttribute(a, 'off');
     field.value = twin.start ?? '';
     const verdict = el('p', { className: 'fb' });
-    verdict.setAttribute('role', 'status');
+    const stopped = el('div', { className: 'halt' }); // where Python stopped: nothing was judged
+    for (const node of [verdict, stopped]) node.setAttribute('role', 'status');
     const check = button(UI.check, async () => {
       if (!ctx.isMe()) return;
       const answer = field.value;
+      showStop(stopped, field);
       if (!isFilled(twin, answer)) return void tx(verdict, UI.empty);
       check.disabled = true;
       tx(verdict, UI.checking);
-      const { results, messages } = await checkPart({ items: [twin] }, { [twin.id]: answer }, ctx.runner);
+      const { results, messages } = await checkPart({ items: [twin] }, { [twin.id]: answer }, ctx.runner, {}, true);
       check.disabled = false;
       if (!card.contains(field) || !ctx.isMe()) return; // left meanwhile
+      const { stop } = messages[twin.id];
+      if (stop && results[twin.id] === null) {
+        verdict.textContent = '';
+        if (field.value !== answer) return; // edited meanwhile
+        if (document.activeElement === document.body) check.focus({ preventScroll: true }); // it lost the focus while it was off
+        return showStop(stopped, field, stop);
+      }
       if (results[twin.id] == null) return void tx(verdict, messages[twin.id]); // Python did not load
       const right = results[twin.id] === pointsOf(twin);
       ctx.send({ id: makeId(), group_code: ctx.student.code, name: ctx.student.name, concept: key, item_id: twin.id, source: 'twin',
         correct: right, checked_at: new Date().toISOString() });
-      judged(twin, right, messages[twin.id]);
+      judged(twin, right, messages[twin.id], answer);
     }, 'go');
     field.addEventListener('keydown', e => {
       if (e.key !== 'Enter') return;
@@ -87,10 +97,10 @@ export function fixCard(key, concept, ctx) {
       return key;
     }))];
     show(field, kicker(UI.similar), tx(el('h3'), predict ? heading('predict') : twin.prompt), ...(predict ? [code(twin.code)] : []),
-      el('label', {}, tx(el('span'), predict ? UI.output : UI.code), predict ? field : codeBox(field)), ...keys, verdict, el('div', { className: 'row' }, check, back()));
+      el('label', {}, tx(el('span'), predict ? UI.output : UI.code), predict ? field : codeBox(field)), ...keys, stopped, verdict, el('div', { className: 'row' }, check, back()));
   }
 
-  function judged(twin, right, message) {
+  function judged(twin, right, message, answer) {
     const outcome = afterTwin(right, ctx.wrongs.get(key) ?? 0);
     if (outcome === 'worked') ctx.wrongs.set(key, 1);
     else ctx.wrongs.delete(key);
@@ -98,7 +108,7 @@ export function fixCard(key, concept, ctx) {
     const detail = right ? null : twin.type === 'predict' ? T(`Right answer: ${twin.answer}`, `To'g'ri javob: ${twin.answer}`)
       : T(message.en.split('\n').slice(1).join('\n'), message.uz.split('\n').slice(1).join('\n'));
     const result = el('div', { className: `result ${right ? 'right' : 'wrong'}` }, tx(el('strong', { className: right ? 'ok' : 'no' }), right ? UI.right : UI.wrong),
-      ...(detail ? [line(detail)] : []), line(twin.why), ...(outcome === 'fixed' ? [line(UI.fixed, 'ok')] : []), ...(outcome === 'stop' ? [line(UI.stop)] : []));
+      ...(detail && detail.en ? [line(detail)] : []), ...(right ? [] : advice(message, answer)), line(twin.why), ...(outcome === 'fixed' ? [line(UI.fixed, 'ok')] : []), ...(outcome === 'stop' ? [line(UI.stop)] : []));
     result.setAttribute('role', 'status');
     if (outcome !== 'worked') {
       const done = back('go');

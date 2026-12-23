@@ -560,6 +560,8 @@ pre, input.code, textarea.code, .keys button, .vars, .cols .choice span, .slot, 
 .codebox textarea.code::selection { background: #585b70; color: transparent; }
 .codebox pre { position: absolute; top: 0; right: 0; bottom: 0; left: 0; margin: 0; padding: 10px 11px; border: 1px solid transparent; border-radius: 12px; background: none; overflow: auto; scrollbar-color: transparent transparent; font-size: 16px; line-height: 1.4; pointer-events: none; }
 .codebox pre, .codebox textarea.code { white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; tab-size: 4; }
+/* The line where Python stopped (errors.js). See-through, so the cursor under it still shows. */
+.codebox pre .at { display: block; margin: 0 -11px; padding: 0 11px; background: #f38ba833; scroll-margin: 48px 0; }
 /* Windows high contrast brings the typed text back in its own colour. */
 @media (forced-colors: active) { .codebox pre { display: none; } }
 .fix .card .row { margin-top: 12px; }
@@ -569,6 +571,21 @@ pre, input.code, textarea.code, .keys button, .vars, .cols .choice span, .slot, 
 .fix .result p { margin: 4px 0 0; white-space: pre-line; }
 .fix ol { margin: 0; padding-left: 20px; }
 .fix button.link { margin: 0; min-height: 44px; }
+
+/* Python stopped (errors.js): said plainly, in the page's own colours. Nothing was judged, so nothing is red. */
+.halt { margin: 8px 0 12px; padding: 14px 16px 12px; border-radius: 12px; background: var(--surface); scroll-margin-bottom: calc(45vh + 12px); }
+.halt:empty { display: none; }
+.halt strong { display: block; font-size: 1.15rem; font-weight: 600; line-height: 1.35; }
+.halt p { margin: 4px 0 0; font-size: 16px; font-weight: 400; }
+.halt code { padding: 1px 6px; border-radius: 6px; background: var(--surface-2); font: 14.5px/1.5 var(--code); font-variant-ligatures: none; overflow-wrap: anywhere; }
+.halt .own { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: 14px; }
+.halt .own code { padding: 0; background: none; font-size: 13.5px; }
+.fix .card > .halt { background: var(--paper); }
+/* Inside a result it is the plain text under the title. */
+.panel .halt, .fix .result .halt { margin: 8px 0 0; padding: 0; border-radius: 0; background: none; }
+.panel:not(.explains) .halt { margin-right: 8px; } /* ends where the buttons end; .explains has this space already */
+.fix .result .halt { margin-bottom: 8px; }
+.panel .halt strong, .fix .result .halt strong { font-size: 16px; }
 
 /* "My gaps" (home.js) and the daily review (lesson.js). */
 .gapscreen > .link { margin: 0 0 8px -4px; min-height: 44px; }

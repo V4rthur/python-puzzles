@@ -37,7 +37,7 @@ export default {
         ] },
     ]},
     { id: 'l3', title: T('Level 3: close the day (4 points)', "3-bosqich: kunni yakunlang (4 ball)"), cls: 'c3', items: [
-      { id: 'day', type: 'code',
+      { id: 'day', type: 'code', own: true, // asks one question about the student's program (own-question.js)
         prompt: T('menu (item → price) and order (list of items) already exist. Create:\n• total: the price of all ordered items that are on the menu\n• missing: a set of ordered items that are not on the menu\n• final: total with 10% off if total is 30 or more, otherwise total\n(3 points, one for each)',
           "menu (mahsulot → narx) va order (mahsulotlar ro'yxati) allaqachon mavjud. Quyidagilarni yarating:\n• total: buyurtmadagi menyuda bor barcha mahsulotlarning umumiy narxi\n• missing: buyurtmadagi menyuda yo'q mahsulotlar to'plami (set)\n• final: total 30 yoki undan katta bo'lsa, 10% chegirma qilingan total, aks holda total\n(3 ball, har biri uchun bittadan)"),
         code: 'menu = {"tea": 5, "coffee": 8, "pie": 12}\norder = ["coffee", "pie", "tea", "coffee", "soup"]',

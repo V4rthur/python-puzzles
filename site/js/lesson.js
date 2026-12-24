@@ -10,6 +10,7 @@ import { schedule, daysUntil } from './review.js';
 import { runView } from './run-view.js';
 import { codeBox, colored } from './highlight.js';
 import { advice, markLine, showStop } from './errors.js';
+import { loadOwn, askOwn, ownCard } from './own-question.js';
 import { storage, getStudent, load, save, progressRows, continueTarget, loadRun, saveRun, reviewUrl, loadSeen, saveSeen, loadChecks, saveCheck } from './store.js';
 import { T, el, tx, tabLabel, indentAfter, makeId, startSync, startChecks, tooLong, heading, panelState, panelText, towersBuilt, fill, CODE_KEYS, typeKey } from './ui.js';
 
@@ -96,6 +97,7 @@ async function start() {
   });
   const reviewing = here.length > 0;
   const questions = reviewing ? here : all;
+  if (!reviewing && all.some(({ q }) => q.own)) loadOwn();
   document.title = reviewing ? UI.daily.en : quiz.title.en;
   const scored = questions.filter(({ part, q }) => part.id !== 'warmup' && q.type !== 'written' && pointsOf(q) > 0);
   const built = () => earned(quiz, load(id).subs);
@@ -163,6 +165,9 @@ async function start() {
     // The feedback line and the buttons: tinted after a result, stuck to the bottom of a phone screen.
     const box = el('div', { className: 'panel' }, feedback, row);
     box.setAttribute('data-ink-live', ''); // stays above the theme animation's snapshot
+    // One question about the student's own program, under the result (own-question.js). Not again once it was answered or skipped.
+    const asked = el('div', { className: 'fix asked' });
+    let coming, askedDone = false;
     const again = tx(el('button', { type: 'button', hidden: true }), UI.again);
     const more = tx(el('button', { type: 'button', hidden: true }), UI.more);
     let run;
@@ -184,6 +189,9 @@ async function start() {
     const main = button => [check, next, again].forEach(b => b.classList.toggle('go', b === button));
     // Back to answering: no result, Check and Run in their places.
     const close = () => {
+      clearTimeout(coming);
+      if (asked.firstChild) { fill(asked); section.classList.remove('helping'); }
+      row.hidden = false;
       box.className = 'panel';
       feedback.textContent = '';
       again.hidden = more.hidden = true;
@@ -216,6 +224,19 @@ async function start() {
     // On a phone the sticky buttons and the screen edge can hide what just changed.
     // Text goes to the centre: before Safari 14.1 'nearest' leaves it behind the sticky buttons.
     const reveal = (node, block = 'center') => { if (innerWidth < 900) node.scrollIntoView({ block }); };
+
+    // The card has the way on, so the panel's own buttons stay hidden until close().
+    const askAbout = (facts, source) => {
+      row.hidden = true;
+      coming = setTimeout(() => { // the block lands first
+        if (section.hidden) return; // the student has moved on
+        const card = ownCard(facts, q, source, { done: () => { askedDone = true; }, next: () => next.click() });
+        section.classList.add('helping');
+        fill(asked, card);
+        card.focus({ preventScroll: true });
+        box.scrollIntoView({ block: 'start' }); // on wide screens too: the card can lie below the edge
+      }, 1400);
+    };
 
     const panel = { part, q, idea, step, section, art, box, next, solved, revealed: false };
     const explain = () => {
@@ -311,7 +332,7 @@ async function start() {
       reveal(hint);
     };
     const fix = el('div', { className: 'fix' });
-    task.append(box, ...hints, fix);
+    task.append(box, asked, ...hints, fix);
     // The card of the missed idea, once per idea; after that a line that opens it again.
     const help = key => {
       const concept = Object.prototype.hasOwnProperty.call(IDEAS, key) ? IDEAS[key] : null;
@@ -372,6 +393,8 @@ async function start() {
           sync.flush(true);
           paint();
         } else if (!isMe()) return;
+        // After saving: the question is an extra, and null if there is none.
+        const facts = q.own && !reviewing && !askedDone && results[q.id] === pointsOf(q) ? await askOwn(q, answer, runner) : null;
         if (field.value !== answer) return close(); // edited during the check
         const { stop, names } = messages[q.id] ?? {};
         if (stop && results[q.id] === null) { // the program stopped by itself: no result, and Check stays
@@ -398,6 +421,7 @@ async function start() {
           reveal(art, 'nearest');
           clearTimeout(pending);
           if (q.show) pending = setTimeout(explain, 1400);
+          if (facts) askAbout(facts, answer);
         } else {
           if (results[q.id] != null) {
             why.hidden = !q.show;

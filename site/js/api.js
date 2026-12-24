@@ -1,7 +1,7 @@
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 
 // Errors from the server carry .status and .code; network failures have neither.
-async function call(path, { method = 'GET', body, headers } = {}, token) {
+async function call(path, { method = 'GET', body, headers, keepalive } = {}, token) {
   // A hung request would hold up the send queue. Not AbortSignal.timeout: older Safari lacks it.
   const abort = new AbortController(), timer = setTimeout(() => abort.abort(), 20000);
   let res, text;
@@ -9,6 +9,7 @@ async function call(path, { method = 'GET', body, headers } = {}, token) {
     res = await fetch(SUPABASE_URL + path, {
       method,
       signal: abort.signal,
+      ...(keepalive && { keepalive }),
       headers: {
         apikey: SUPABASE_KEY,
         // Only a signed-in user's token: a publishable key is not accepted as Bearer.
@@ -32,14 +33,15 @@ async function call(path, { method = 'GET', body, headers } = {}, token) {
 // `path` is relative to /rest/v1/, for example 'groups?order=code'.
 export const rest = (path, options, token) => call(`/rest/v1/${path}`, options, token);
 
-const rpc = (name, args) => rest(`rpc/${name}`, { method: 'POST', body: args });
+const rpc = (name, args, keepalive) => rest(`rpc/${name}`, { method: 'POST', body: args, keepalive });
 
 export const checkGroup = async code => await rpc('check_group', { p_code: code }) === true;
 
-export async function submit(s) {
+// `keepalive`: the browser finishes the request even when the page is being closed.
+export async function submit(s, keepalive) {
   try {
     await rpc('submit', { p_id: s.id, p_code: s.group_code, p_name: s.name, p_quiz: s.quiz, p_part: s.part,
-      p_answers: s.answers, p_results: s.results, p_checked_at: s.checked_at });
+      p_answers: s.answers, p_results: s.results, p_checked_at: s.checked_at }, keepalive);
   } catch (e) {
     // Rejected: sending the same thing again will not help. Timeouts and rate limits will.
     if (e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429) e.rejected = true;

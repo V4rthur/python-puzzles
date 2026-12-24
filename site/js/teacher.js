@@ -5,6 +5,8 @@ import { LESSONS } from './lessons.js';
 import { el, configured } from './ui.js';
 import { cleanCode, where, students, studentRow, markItems, markRows, csvText, createDrafts, overview, noStudents, newCode, questionName, nextToMark } from './report.js';
 import { showCode } from './store.js';
+import { showTrial, trialLink } from './trial-tab.js';
+import { QUIZ as TRIAL } from '../trials/record.js';
 
 const KEY = 'pz:teacher-token';
 const app = document.getElementById('app'), message = document.getElementById('message');
@@ -167,15 +169,21 @@ function showDashboard() {
   ];
   parts.push(
     el('h2', { textContent: 'Results' }),
-    el('p', { className: 'actions tabs' }, ...[['class', 'Class overview'], ['lesson', 'One lesson']].map(([id, text]) => {
+    el('p', { className: 'actions tabs' }, ...[['class', 'Class overview'], ['lesson', 'One lesson'], ['trial', 'Trial page']].map(([id, text]) => {
       const node = button(text, async () => { tab = id; openKey = null; showDashboard(); await loadReport(); });
       node.setAttribute('aria-pressed', String(tab === id));
       return node;
     })),
     ...(tab === 'lesson' ? [picker('Lesson', 'lesson', lessons.map(l => [l.quiz.id, l.label]), lessonId,
       value => { lessonId = value; run(null, loadReport); })] : []),
-    el('p', { className: 'actions' }, button('Refresh', loadGroups), button('Download CSV (this group, all lessons)', downloadCSV)),
-    el('p', { className: 'note', textContent: 'If Excel shows one column: Data > From Text/CSV, delimiter comma.' }),
+    ...(tab === 'trial' ? [
+      el('p', { className: 'actions' }, button('Refresh', loadGroups), button('Copy the link for students', copyTrialLink)),
+      el('p', { className: 'note', textContent: '"Count by name", done alone at home. Students type only their name, and the page saves as they go. ' +
+        'Use a group of its own, for example TRIAL, so that these names do not mix with your class.' }),
+    ] : [
+      el('p', { className: 'actions' }, button('Refresh', loadGroups), button('Download CSV (this group, all lessons)', downloadCSV)),
+      el('p', { className: 'note', textContent: 'If Excel shows one column: Data > From Text/CSV, delimiter comma.' }),
+    ]),
     el('div', { id: 'report' }));
   clear(app).append(...parts, ...manage);
 }
@@ -183,6 +191,7 @@ function showDashboard() {
 async function loadReport() {
   if (!group) return;
   if (tab === 'class') return loadOverview();
+  if (tab === 'trial') return loadTrial();
   const mine = ++view, quiz = lessons.find(l => l.quiz.id === lessonId).quiz;
   const box = clear(document.getElementById('report'));
   box.append(el('p', { textContent: 'Loading…' }));
@@ -217,6 +226,30 @@ async function loadOverview() {
   }
   if (mine !== view) return;
   showOverview(clear(box), overview(lessons, subs, marks));
+}
+
+async function loadTrial() {
+  const mine = ++view, code = group, filter = where({ group_code: code, quiz: TRIAL });
+  const box = clear(document.getElementById('report'));
+  box.append(el('p', { textContent: 'Loading…' }));
+  let rows;
+  try { rows = await fetchAll(`submissions?${filter}&order=checked_at,id`, token); } catch (e) {
+    if (mine === view) clear(box).append(el('p', { textContent: 'The results did not load. Press Refresh.' }));
+    throw e;
+  }
+  if (mine !== view) return;
+  showTrial(clear(box), rows, { button, remove: async run => {
+    if (!confirm(`Delete this row of ${run.name}?\n\nThis removes what the trial page saved for it. It cannot be undone.`)) return;
+    await rest(`submissions?${where({ group_code: code, quiz: TRIAL, 'answers->>run': run.run })}`, { method: 'DELETE' }, token);
+    await loadReport();
+    say(`The row of ${run.name} is deleted.`, false);
+  } });
+}
+
+async function copyTrialLink() {
+  const link = trialLink(group);
+  // Without the right to use the clipboard the link is shown, to copy by hand.
+  try { await navigator.clipboard.writeText(link); say(`Copied: ${link}`, false); } catch { say(link, false); }
 }
 
 // From the overview to one student's answers in one lesson.

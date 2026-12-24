@@ -1,5 +1,7 @@
 <!doctype html>
-<!-- A trial of one skill, Count by name (for students who know loops), opened by link only. Nothing is saved or sent.
+<!-- A trial of one skill, Count by name (for students who know loops), opened by link only.
+     With ?g=GROUP in the link a student does it alone: the page asks for a name, keeps the place, and sends what
+     trials/record.js describes to the teacher's "Trial page" tab. Without it nothing is saved or sent.
      The tasks are in trials/count-by-name.js. The page code began as a copy of try-cafe.html. -->
 <html lang="en">
 <head>
@@ -29,23 +31,38 @@
 /* A step solved later, and one whose answer was shown, must not look like a first-try success. */
 .learn .bar i.later { background: var(--go-lip); }
 .learn .bar i.missed { background: var(--bad); }
+.top { display: flex; align-items: center; justify-content: space-between; min-height: 32px; }
+.top button { flex: none; margin: 0 0 0 12px; padding: 6px 0; color: var(--ink-2); font-size: 14px; }
+.ask { margin: 0 0 16px; }
+.ask label > span { font-weight: 600; }
 </style>
 </head>
 <body class="learn">
-<p id="crumb" class="crumb"></p>
+<div id="top"><p id="crumb" class="crumb"></p><button type="button" id="stop" class="link" hidden></button></div>
 <div id="bar" class="bar" aria-hidden="true"></div>
 <main id="app"></main>
 <script type="module">
-import { T, el, tx, fill, indentAfter, learnKey } from './js/ui.js';
+import { T, el, tx, fill, indentAfter, learnKey, makeId } from './js/ui.js';
+import { nameKey } from './js/core.js';
+import { storage } from './js/store.js';
+import { checkGroup, submit } from './js/api.js';
+import { createQueue } from './js/queue.js';
 import { codeBox, colored } from './js/highlight.js';
 import { createRunner, runCode, checkPart } from './js/checker.js';
 import { STAGES, SCREENS, assemble, gapOk, canExplain, isDone, lastLine, stepsLine } from './trials/count-by-name.js';
+import { LONG, TASKS, WORDS, createClock, makeRun, rowOf } from './trials/record.js';
 
 const UI = {
   start: T('Start', 'Boshlash'), alone: T('Try it alone first', "Avval o'zim urinib ko'raman"), next: T('Continue', 'Davom etish'), check: T('Check', 'Tekshirish'), again: T('Try again', 'Qayta urinish'),
   back: T('Previous', 'Oldingi'), run: T('Run', 'Ishga tushirish'), hint: T('Hint', 'Maslahat'), smaller: T('Smaller step', 'Kichikroq qadam'), show: T('Show answer', "Javobni ko'rsatish"),
   solution: T('Explained solution', 'Izohli yechim'), skip: T('Finish here', 'Shu yerda tugatish'), steps: T('Show me the steps', "Qadamlarni ko'rsating"),
   right: T('✓ Correct', "✓ To'g'ri"), wrong: T('Not quite', 'Hali emas'), shown: T('Not solved. Here is the right answer', "Yechilmadi. To'g'ri javob mana bu"),
+  stop: T('I want to stop here', "Shu yerda to'xtamoqchiman"), send: T('Send to my teacher', "O'qituvchimga yuborish"), over: T('Start again', 'Boshidan boshlash'),
+  name: T('Write your name to start.', 'Boshlash uchun ismingizni yozing.'), sending: T('Sending…', 'Yuborilmoqda…'),
+  kept: T('There is no connection. Your answers are kept in this browser: press the button again later, or open this link again.', "Internet aloqasi yo'q. Javoblaringiz shu brauzerda saqlanib turibdi: keyinroq tugmani yana bosing yoki havolani qayta oching."),
+  stay: T('There is no connection, and this browser cannot keep your answers. Leave this page open and press the button again.', "Internet aloqasi yo'q va bu brauzer javoblarni saqlay olmaydi. Sahifani yopmang va tugmani yana bosing."),
+  refused: T('This link no longer takes answers, so these were not sent. Take a screenshot of this page and send it to your teacher.', "Bu havola endi javob qabul qilmaydi, shuning uchun bu javoblar yuborilmadi. Shu sahifaning skrinshotini olib, o'qituvchingizga yuboring."),
+  shut: T('This link is closed or wrong. You can still do the tasks, but nothing is sent to your teacher.', "Bu havola yopilgan yoki noto'g'ri. Topshiriqlarni bajarishingiz mumkin, lekin o'qituvchingizga hech narsa yuborilmaydi."),
   looks: T('What will the answer look like?', "Javob qanday ko'rinishda bo'ladi?"), pick: T('Pick one answer', 'Bitta javobni tanlang'), code: T('Your code', 'Kodingiz'),
   stuck: T('Stuck? The steps take about 15 minutes. Your code stays here.', "Qiynalyapsizmi? Qadamlar taxminan 15 daqiqa oladi. Kodingiz shu yerda qoladi."),
   loading: T('Checking… Python takes a few seconds to load the first time.', 'Tekshirilmoqda… Birinchi marta Python yuklanishi bir necha soniya oladi.'),
@@ -88,6 +105,83 @@ const states = SCREENS.map(fresh);
 let at = 0, busy = false, begun = false;
 let direct = false; // the last task was opened from the start, past the steps
 let feel = null; // the card picked on the finish screen
+let from = LAST; // the screen the finish was opened from: before LAST the student stopped early
+
+// Done alone, with a group code in the link. An empty `group` means that nothing is saved or sent.
+let group = (new URLSearchParams(location.search).get('g') || '').trim().toUpperCase().slice(0, 20);
+let shut = false; // the link has a group code, but that group takes no answers
+let runId = '', began = 0, who = '', words = ['', ''], sent = false, refused = false, kept = false, leaving = false;
+let clock = createClock();
+const KEY = `pz:try-count:${group}`, arrived = new Set();
+const queue = createQueue(storage, async row => {
+  try { await submit(row, leaving); } catch (e) { refused = refused || Boolean(e.rejected) && row.answers.run === runId; throw e; }
+  arrived.add(row.id);
+}, 'pz:trial:');
+
+// The place where this browser's last student was, or null.
+function load() {
+  try {
+    const p = JSON.parse(storage.getItem(KEY));
+    return p.at > 0 && SCREENS[p.at] && p.name.trim() && p.states.length === states.length && p.times.length === TASKS && p.words.length === 2 ? p : null;
+  } catch { return null; } // blocked, empty or damaged
+}
+const old = group ? load() : null;
+let welcome = Boolean(old);
+function resume() {
+  ({ run: runId, began, name: who, at, from, direct, feel, words } = old);
+  // An open message, such as "Checking…", belongs to the moment the page was closed.
+  old.states.forEach((s, i) => Object.assign(states[i], s, { out: null }, s.status === 'open' ? { message: null } : {}));
+  clock = createClock(old.times);
+  welcome = false;
+  open(at);
+}
+// Keeps the place in this browser and sends the run so far as a new row. The newest row of a run counts.
+function save() {
+  if (!group || !begun || sent) return null;
+  const now = Date.now(), times = clock.read(now);
+  try { storage.setItem(KEY, JSON.stringify({ run: runId, began, name: who, at, from, direct, feel, words, states, times })); kept = true; } catch { kept = false; }
+  const row = rowOf(makeRun({ run: runId, began, at, from, direct, feel, words, states }, times), { id: makeId(), group, name: who }, now);
+  queue.add(row);
+  queue.flush();
+  return row;
+}
+async function deliver(s) {
+  busy = true; refused = false; s.message = UI.sending; render();
+  const row = save();
+  await queue.flush();
+  busy = false; sent = arrived.has(row.id);
+  s.message = sent ? null : refused ? UI.refused : kept ? UI.kept : UI.stay;
+  if (sent && kept) storage.removeItem(KEY);
+  render();
+  if (sent) scrollTo(0, 0);
+}
+// The task whose time is running, or -1.
+const timed = () => at > 0 && at <= LAST && !isDone(states[at]) ? at - 1 : -1;
+let still = 0;
+function sign() {
+  clock.sign(Date.now());
+  clearTimeout(still);
+  // The teacher sees a stop also when the student never comes back from it.
+  if (group) still = setTimeout(() => { if (timed() >= 0 && !leaving) save(); }, LONG + 1000);
+}
+for (const kind of ['click', 'keydown', 'input']) document.addEventListener(kind, sign, true);
+function leave() {
+  if (leaving) return;
+  leaving = true;
+  clock.hide(Date.now());
+  const ahead = queue.status().waiting, row = save();
+  if (row && ahead) submit(row, true).catch(() => {}); // the queue may not reach it before the page is gone; a second copy does no harm
+}
+function returned() { leaving = false; clock.show(Date.now()); }
+document.addEventListener('visibilitychange', () => document.hidden ? leave() : returned());
+addEventListener('pagehide', leave); // some browsers close a page without the event above
+addEventListener('pageshow', returned);
+if (group) {
+  queue.flush();
+  addEventListener('online', () => { if (at > LAST && states[at].message === UI.kept) act(); else queue.flush(); });
+  // Without an answer the page goes on: the rows wait in this browser.
+  checkGroup(group).then(ok => { if (ok || begun) return; group = ''; shut = true; welcome = false; render(); }, () => {});
+}
 
 const go = button(UI.next, 'go'), alone = button(UI.alone), back = button(UI.back), run = button(UI.run), hint = button(UI.hint), show = button(UI.show), skip = button(UI.skip);
 const fb = el('div', { className: 'fb' });
@@ -106,7 +200,13 @@ const settle = (s, ok) => {
   if (!ok) s.wrong++;
 };
 
-function open(i) { begun = begun || i > 0; at = i; render(); scrollTo(0, 0); }
+function open(i) {
+  if (i > 0 && !runId) { runId = old && nameKey(old.name) === nameKey(who) ? old.run : makeId(); began = Date.now(); } // the same student starting again stays one row
+  begun = begun || i > 0;
+  if (i > LAST && at <= LAST) from = at;
+  at = i; render(); scrollTo(0, 0);
+  save();
+}
 
 const card = (text, i, className, picked) => {
   const node = el('button', { type: 'button', className: `choice ${className}` }, el('b', { textContent: 'ABC'[i] }), tx(el('span'), text), el('kbd', { textContent: String(i + 1) }));
@@ -179,20 +279,48 @@ function write(q, s) {
       ...q.reasons.map(([code, why]) => el('li', {}, win(code), tx(el('p'), why)))))] : [])];
 }
 
-const start = q => [note(q.level), tx(el('p', { className: 'prompt' }), q.text)];
+const field = (label, box) => el('label', {}, tx(el('span'), label), box);
+const first = () => who.trim().split(' ')[0];
+function start(q) {
+  if (welcome) {
+    const name = old.name.trim().split(' ')[0];
+    return [tx(el('p', { className: 'prompt' }), old.at > LAST ? T('Your answers are still here, but you have not sent them yet.', "Javoblaringiz shu yerda, lekin hali yuborilmagan.")
+      : T(`You were at task ${old.at}. Your answers are still here.`, `Siz ${old.at}-topshiriqda edingiz. Javoblaringiz shu yerda.`)),
+    note(T(`Not ${name}? Press "Start again".`, `${name} emasmisiz? "Boshidan boshlash" tugmasini bosing.`))];
+  }
+  const intro = [note(q.level), tx(el('p', { className: 'prompt' }), q.text)];
+  if (!group) return shut ? intro.concat(note(UI.shut)) : intro;
+  const name = el('input', { value: who, maxLength: 60, autocomplete: 'name', spellcheck: false });
+  name.oninput = () => { who = name.value; paint(); };
+  name.onkeydown = e => { if (e.key === 'Enter' && !go.disabled) { e.preventDefault(); go.click(); } };
+  return intro.concat(
+    note(T('Your teacher will see your answers, tries and hints, how long each task took, your long pauses, and how long you were away from the page. This shows which tasks are unclear. There is no mark.',
+      "O'qituvchingiz javoblaringizni, urinish va maslahatlar sonini, har bir topshiriqqa ketgan vaqtni, uzoq to'xtab qolgan joylaringizni va sahifadan qancha vaqt chiqib turganingizni ko'radi. Shunda qaysi topshiriq tushunarsiz ekani bilinadi. Baho qo'yilmaydi.")),
+    note(T('Please do it without a friend or an AI. If you are stuck, open a hint, or stop.', "Iltimos, do'stingiz yoki AI yordamisiz bajaring. Qiynalsangiz, maslahatni oching yoki to'xtating.")),
+    // Last, so that nobody types a name before reading what it is for.
+    el('div', { className: 'ask' }, field(T('Your name and surname', 'Ismingiz va familiyangiz'), name)));
+}
 
 const mark = s => !isDone(s) ? ['', '·'] : s.status === 'shown' ? ['open', '–'] : [s.first ? 'first' : 'later', '✓'];
 function done() {
-  const steps = states.slice(1, LAST);
-  return [el('div', { className: 'summary' }, tx(el('p'), lastLine(states[LAST])), tx(el('h3'), stepsLine(steps)),
-    ...(steps.some(isDone) ? [el('ul', { className: 'marks' }, ...steps.map(s => { const [c, t] = mark(s); return el('li', { className: c, textContent: t }); }))] : []),
-    tx(el('h3'), T('Could you do a similar one alone tomorrow?', "Ertaga shunga o'xshash masalani o'zingiz yecha olasizmi?"))),
+  if (sent) return [tx(el('p', { className: 'prompt' }), T('Your teacher has your answers. You can close this page.\n\nIf a task was hard, ask about it in class.',
+    "Javoblaringiz o'qituvchingizga yetib bordi. Sahifani yopishingiz mumkin.\n\nQiyin bo'lgan topshiriqni darsda so'rang."))];
+  const steps = states.slice(1, LAST), early = from < LAST;
+  const asked = [early ? T('What made you stop?', "Nima sababdan to'xtadingiz?") : T('Where did you want to stop?', "Qayerda to'xtagingiz keldi?"), T('What did you do that you are proud of?', 'Nima qilganingizdan faxrlanasiz?')];
+  return [el('div', { className: 'summary' }, tx(el('p'), early ? T('That is useful too: now your teacher sees which task has to be clearer.', "Bu ham foydali: endi o'qituvchingiz qaysi topshiriqni tushunarliroq qilish kerakligini ko'radi.") : lastLine(states[LAST])), tx(el('h3'), stepsLine(steps)),
+    ...(steps.some(isDone) ? [el('ul', { className: 'marks' }, ...steps.map(s => { const [c, t] = mark(s); return el('li', { className: c, textContent: t }); }))] : [])),
+  ...(group ? [el('div', { className: 'ask' }, ...asked.map((text, i) => {
+    const box = el('textarea', { rows: 2, maxLength: WORDS, value: words[i] });
+    box.oninput = () => { words[i] = box.value; };
+    return field(text, box);
+  }), note(T('A few words are enough. You can leave a box empty.', "Bir necha so'z yetarli. Bo'sh qoldirsangiz ham bo'ladi.")))] : []),
+  el('div', { className: 'summary' }, tx(el('h3'), T('Could you do a similar one alone tomorrow?', "Ertaga shunga o'xshash masalani o'zingiz yecha olasizmi?"))),
   el('div', { className: 'choices' }, ...[T('Yes', 'Ha'), T('Maybe', 'Balki'), T('Not yet', "Hali yo'q")].map((text, i) => {
     const node = card(text, i, feel === i ? 'picked' : '', feel === i);
     node.onclick = () => { feel = i; render(); $('app').querySelectorAll('.choice')[i].focus(); };
     return node;
   })),
-  tx(el('p', { className: 'prompt' }), T('Take a screenshot of this page and send it to your teacher. Nothing was saved.', "Shu sahifaning skrinshotini olib, o'qituvchingizga yuboring. Hech narsa saqlanmadi."))];
+  ...(group ? [] : [tx(el('p', { className: 'prompt' }), T('Take a screenshot of this page and send it to your teacher. Nothing was saved.', "Shu sahifaning skrinshotini olib, o'qituvchingizga yuboring. Hech narsa saqlanmadi."))])];
 }
 
 async function check(q, s) {
@@ -205,6 +333,7 @@ async function check(q, s) {
   if (got === null) { s.message = messages.x; return render(); } // Python did not load: not the student's mistake
   settle(s, ok);
   if (ok) return render();
+  s.tried = s.code;
   // What is right comes first, then one thing to look at: the first problem only.
   const first = T(en.split('\n')[1], uz.split('\n')[1]), help = calm(first.en);
   s.title = got ? T(`${got} of ${q.tests.length} parts are right`, `${q.tests.length} qismdan ${got} tasi to'g'ri`) : help ? T('Python stopped', "Python to'xtadi") : null;
@@ -229,7 +358,8 @@ function rest() {
 function act() {
   const q = SCREENS[at], s = states[at];
   if (busy) return;
-  if (q.kind === 'start') { direct = false; return open(1); }
+  if (q.kind === 'start') { if (welcome) return resume(); direct = false; return open(1); }
+  if (q.kind === 'done') return void deliver(s);
   if (isDone(s)) return open(at + 1);
   if (s.status === 'wrong') {
     s.status = 'open'; s.message = null;
@@ -244,8 +374,14 @@ function act() {
   render();
 }
 go.onclick = act;
-alone.onclick = () => { direct = true; open(LAST); };
-back.onclick = () => { if (!busy) open(at === LAST && direct ? 0 : at - 1); };
+alone.onclick = () => {
+  if (welcome) { welcome = false; return render(); }
+  direct = true; open(LAST);
+};
+back.onclick = () => { if (!busy) open(at > LAST ? from : at === LAST && direct ? 0 : at - 1); };
+$('stop').onclick = () => { if (!busy) open(LAST + 1); };
+tx($('stop'), UI.stop);
+if (group) $('top').className = 'top';
 skip.onclick = () => { if (!busy) open(LAST + 1); };
 hint.onclick = () => {
   states[at].hints++; render();
@@ -273,12 +409,15 @@ show.onclick = () => {
 function paint() {
   const q = SCREENS[at], s = states[at], last = q.kind === 'alone', code = q.kind === 'write' || last, made = code || q.kind === 'build';
   const ready = q.kind === 'tap' ? s.picked !== null : q.kind === 'build' ? !s.slots.includes(null) && Object.keys(q.gaps).every(line => (s.fills[line] || '').trim()) : true;
-  tx(go, q.kind === 'start' ? UI.start : isDone(s) ? UI.next : s.status === 'wrong' ? UI.again : UI.check);
+  tx(go, welcome ? UI.next : q.kind === 'start' ? UI.start : q.kind === 'done' ? UI.send : isDone(s) ? UI.next : s.status === 'wrong' ? UI.again : UI.check);
   go.append(el('kbd', { textContent: 'Enter' }));
-  go.disabled = busy || !ready || q.kind === 'done';
-  go.hidden = q.kind === 'done';
-  alone.hidden = q.kind !== 'start';
-  back.hidden = at === 0; back.disabled = busy;
+  const nameless = Boolean(group) && !welcome && !who.trim();
+  go.disabled = busy || !ready || q.kind === 'start' && nameless || q.kind === 'done' && feel === null;
+  go.hidden = q.kind === 'done' && (!group || sent);
+  tx(alone, welcome ? UI.over : UI.alone);
+  alone.hidden = q.kind !== 'start'; alone.disabled = nameless;
+  back.hidden = at === 0 || sent; back.disabled = busy;
+  $('stop').hidden = !group || at === 0 || at > LAST; $('stop').disabled = busy;
   run.hidden = !code || isDone(s); run.disabled = busy;
   hint.hidden = !made || isDone(s) || s.hints >= q.hints.length; hint.disabled = busy;
   if (!hint.hidden) tx(hint, q.hints[s.hints].code ? UI.smaller : UI.hint);
@@ -286,7 +425,7 @@ function paint() {
   tx(show, last ? UI.solution : UI.show);
   skip.hidden = !last || !s.explained || isDone(s); skip.disabled = busy;
   const verdict = s.status === 'open' ? null : s.status === 'wrong' && made && s.title || UI[s.status];
-  const reason = s.status === 'open' ? s.message : s.status === 'wrong' ? (q.kind === 'tap' ? q.miss[s.picked] : s.message) : q.why;
+  const reason = q.kind === 'start' && nameless ? UI.name : s.status === 'open' ? s.message : s.status === 'wrong' ? (q.kind === 'tap' ? q.miss[s.picked] : s.message) : q.why;
   panel.className = `panel ${s.status === 'right' ? 'right' : s.status === 'open' ? '' : 'wrong'}${verdict ? ' rise' : ''}`;
   fill(fb, ...(verdict ? [tx(el('strong'), verdict)] : []), ...(reason ? [tx(el('span'), reason)] : []));
 }
@@ -297,7 +436,10 @@ function render() {
   segments.forEach((node, i) => { const state = states[i + 1]; node.className = `${gaps[i]} ${i + 1 === at ? 'now' : { first: 'on', later: 'later', open: 'missed', '': '' }[mark(state)[0]]}`; });
   tx($('crumb'), T('After lesson 6 · Count by name', "6-darsdan keyin · Nomi bo'yicha sanang"));
   const kind = name ? T(`${q.stage + 1} of ${STAGES.length} · ${name.en}`, `${STAGES.length} tadan ${q.stage + 1} · ${name.uz}`) : q.kind === 'done' ? T('Done', 'Tayyor') : T('One skill', "Bitta ko'nikma");
-  fill($('app'), tx(el('p', { className: 'kind' }), kind), tx(el('h1', { tabIndex: -1 }), q.title), ...VIEWS[q.kind](q, s));
+  const title = welcome ? T(`Welcome back, ${old.name.trim().split(' ')[0]}!`, `Yana salom, ${old.name.trim().split(' ')[0]}!`) : sent ? T(`Thank you, ${first()}!`, `Rahmat, ${first()}!`)
+    : q.kind === 'done' && from < LAST ? T(`You stopped at task ${from}`, `${from}-topshiriqda to'xtadingiz`) : q.title;
+  fill($('app'), tx(el('p', { className: 'kind' }), kind), tx(el('h1', { tabIndex: -1 }), title), ...VIEWS[q.kind](q, s));
+  clock.at(timed(), Date.now());
   paint();
   rest();
 }
@@ -309,9 +451,9 @@ document.addEventListener('keydown', e => {
   e.preventDefault();
   pressed.click();
 });
-// Progress lives only in this page: ask before it is lost.
+// Ask before progress is lost, unless this browser keeps it.
 addEventListener('beforeunload', e => {
-  if (!begun || SCREENS[at].kind === 'done') return;
+  if (!begun || kept || sent || !group && SCREENS[at].kind === 'done') return;
   e.preventDefault();
   e.returnValue = '';
 });

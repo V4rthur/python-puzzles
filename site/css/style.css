@@ -625,3 +625,11 @@ pre, input.code, textarea.code, .keys button, .vars, .cols .choice span, .slot, 
   .stage.reviewing { grid-template-columns: minmax(0, 1fr); }
   .stage.reviewing .art { min-height: 0; }
 }
+
+/* The "Trial page" tab: what the results mean, and the nine tasks of one student. */
+.means { margin: 16px 0 24px; padding: 14px 16px; border-radius: 12px; background: var(--surface); }
+.means h3 { margin: 0 0 4px; }
+.means p { margin: 0; color: var(--ink-2); }
+.tasks td pre { margin: 6px 0; }
+.tasks tr.stuck td:first-child { font-weight: 600; }
+.tasks td .note, .tasks td details { font-weight: 400; }

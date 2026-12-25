@@ -1,13 +1,18 @@
-// The language and light/dark buttons at the top of every page.
+// The logo and the language and light/dark buttons at the top of every page.
 import { themeSwitch } from './theme-switch.js';
+import { brand } from './logo.js';
 
 const root = document.documentElement;
 const save = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
 const bar = document.createElement('div');
 bar.className = 'prefs';
 
+const teacher = document.body.classList.contains('teacher');
+// No way home from the "try" pages, which save nothing: one click would lose the work. The teacher may be typing points.
+bar.append(brand(!teacher && !/\/try-/.test(location.pathname)));
+
 // The teacher page is English only.
-if (!document.body.classList.contains('teacher')) {
+if (!teacher) {
   const lang = document.createElement('button');
   lang.type = 'button';
   lang.className = 'lang';

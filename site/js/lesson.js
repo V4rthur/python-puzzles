@@ -1,6 +1,7 @@
 import { LESSONS, loadQuizzes } from './lessons.js';
 import { isFilled, pointsOf, levelState, summarize, autoMax, earned, nextRun, firstTries } from './core.js';
 import { tower, EXPLAIN } from './figures.js';
+import { board, piecesOf, isTopic } from './logo.js';
 import { createRunner, checkPart, runCode } from './checker.js';
 import { TRACES } from './traces.js';
 import IDEAS from '../concepts/python.js';
@@ -12,17 +13,16 @@ import { codeBox, colored } from './highlight.js';
 import { advice, markLine, showStop } from './errors.js';
 import { loadOwn, askOwn, ownCard } from './own-question.js';
 import { PATH, solvedIn, after, skillUrl, goalOf } from './skills.js';
-import * as store from './store.js';
-import { storage, getStudent, load, save, progressRows, continueTarget, loadRun, saveRun, reviewUrl, loadSeen, saveSeen, loadChecks, saveCheck } from './store.js';
-import { T, el, tx, tabLabel, indentAfter, makeId, startSync, startChecks, tooLong, heading, panelState, panelText, towersBuilt, fill, CODE_KEYS, typeKey } from './ui.js';
+import { storage, getStudent, load, save, progressRows, continueTarget, loadRun, saveRun, reviewUrl, loadSeen, saveSeen, loadChecks, saveCheck, saveSkill } from './store.js';
+import { T, el, tx, tabLabel, indentAfter, makeId, startSync, startChecks, tooLong, heading, panelState, panelText, fill, CODE_KEYS, typeKey } from './ui.js';
 
 const UI = {
   predict: T('Output', 'Natija'), written: T('Your answer', 'Javobingiz'), code: T('Your code', 'Kodingiz'),
   check: T('Check', 'Tekshirish'), // the quiz intros name this button
-  next: T('Next', 'Keyingisi'), finish: T('See my tower', "Minoramni ko'rish"), why: T('Why?', 'Nega?'),
+  next: T('Next', 'Keyingisi'), finish: T('See my result', "Natijamni ko'rish"), why: T('Why?', 'Nega?'),
   watch: T('See it run', "Ishlashini ko'ring"),
   again: T('Try again', 'Qayta urinish'), more: T('Show hint', "Maslahatni ko'rsatish"),
-  complete: T('Tower complete', 'Minora tayyor'), missing: T('The faint blocks are still missing.', 'Xira bloklar hali yetishmayapti.'),
+  complete: T('Tower complete', 'Minora tayyor'), over: T('Lesson complete', 'Dars tugadi'), missing: T('The faint blocks are still missing.', 'Xira bloklar hali yetishmayapti.'),
   all: T('Every block is in place.', 'Hamma bloklar joyida.'), back: T('Back to lessons', 'Darslarga qaytish'),
   lessons: T('All lessons', 'Barcha darslar'), mend: T('Try the missing ones', 'Qolganlarini bajarish'),
   practise: T('To practise', 'Mashq qilish uchun'), tryIt: T('Try', 'Bajarish'),
@@ -83,13 +83,15 @@ async function start() {
     if (!save(id, data)) tx($('notice'), UI.noSave);
   };
 
-  $('who').textContent = `${student.name} · ${student.code}`;
+  $('who').textContent = student.name;
+  document.querySelector('.prefs .lang').before($('who')); // into the top bar
   const steps = el('nav', { className: 'steps' });
   steps.setAttribute('aria-label', 'Questions / Savollar');
   $('steps-bar').append(steps);
   const intro = tx(el('p', { className: 'intro' }), quiz.intro);
   const crumb = el('h1', { className: 'crumb' });
-  $('app').append(crumb, intro);
+  $('steps-bar').before(crumb); // above the bar, as on the learning page
+  $('app').append(intro);
 
   const all = quiz.parts.flatMap(part => part.items.map(q => ({ part, q })));
   // A daily review walks through due items, which may be in several lessons. An idea is asked as a similar question.
@@ -105,7 +107,7 @@ async function start() {
   if (!reviewing && all.some(({ q }) => q.own)) loadOwn();
   document.title = reviewing ? UI.daily.en : skill ? skill.name.en : quiz.title.en;
   if (skill) {
-    if (store.saveSkill) store.saveSkill(skill.id); // for some minutes after a release a browser may still have the old store.js
+    saveSkill(skill.id);
     const back = document.querySelector('header a');
     back.href = `./#${skill.id}`;
     tx(back, T(`← ${skill.name.en}`, `← ${skill.name.uz}`));
@@ -118,7 +120,7 @@ async function start() {
   const meter = el('div', { className: 'meter' }, ...(skill ? skill.exercises : queue).map(() => el('i')));
   meter.setAttribute('aria-hidden', 'true'); // the line under it says the same in words
   if (alone) fill($('steps-bar'), meter);
-  document.body.classList.toggle('reviewing', alone);
+  document.body.classList.toggle('reviewing', reviewing);
   const answered = () => {
     const got = skill && solved(), done = queue.filter(i => typeof i.right === 'boolean').length;
     [...meter.children].forEach((pill, i) => pill.classList.toggle('on', got ? got[i] : i < done));
@@ -159,7 +161,7 @@ async function start() {
     if (goal) task.append(tx(el('p', { className: 'prompt' }), goal));
     if (q.prompt) task.append(tx(el('p', { className: 'prompt' }), q.prompt));
     // The same code window as on the learn screens.
-    if (q.code) task.append(el('div', { className: 'win' }, el('div', { className: 'file', textContent: 'main.py' }), el('pre', {}, ...colored(q.code))));
+    if (q.code) task.append(el('div', { className: 'win' }, el('pre', {}, ...colored(q.code))));
     const prose = q.type === 'written';
     // No id: the address holds #<question>, and the browser would scroll to a field with that id.
     const field = q.type === 'predict'
@@ -178,7 +180,7 @@ async function start() {
     const row = el('div', { className: 'row' });
     // The feedback line and the buttons: tinted after a result, stuck to the bottom of a phone screen.
     const box = el('div', { className: 'panel' }, feedback, row);
-    box.setAttribute('data-ink-live', ''); // stays above the theme animation's snapshot
+    if (innerWidth < 900) box.setAttribute('data-ink-live', ''); // at the bottom of a phone it stays above the theme animation's snapshot
     // One question about the student's own program, under the result (own-question.js). Not again once it was answered or skipped.
     const asked = el('div', { className: 'fix asked' });
     let coming, askedDone = false;
@@ -241,9 +243,9 @@ async function start() {
       if (state === 'wrong') row.append(next);
       else row.insertBefore(next, why);
     };
-    // On a phone the sticky buttons and the screen edge can hide what just changed.
+    // The sticky buttons and the screen edge can hide what just changed.
     // Text goes to the centre: before Safari 14.1 'nearest' leaves it behind the sticky buttons.
-    const reveal = (node, block = 'center') => { if (innerWidth < 900) node.scrollIntoView({ block }); };
+    const reveal = (node, block = 'center') => node.scrollIntoView({ block });
 
     // The card has the way on, so the panel's own buttons stay hidden until close().
     const askAbout = (facts, source) => {
@@ -377,8 +379,8 @@ async function start() {
       carded.add(key);
       open();
     };
-    // On a phone the lesson note goes under the answer box, which it would push behind the buttons.
-    if (!index && innerWidth < 900) box.before(intro);
+    // The lesson note goes next to the answer box, not above the question.
+    if (!index) box.before(intro);
 
     check.onclick = async () => {
       if (!isMe()) return;
@@ -461,6 +463,8 @@ async function start() {
 
   const finish = el('section', { className: 'finish' });
   $('app').append(finish);
+  // Whether this lesson's piece of the logo is already in its place: it comes down once, on the first finish.
+  let placed = summarize(quiz, load(id).subs).finished;
 
   function paint() {
     const done = built();
@@ -514,8 +518,10 @@ async function start() {
       node.onclick = () => { location.href = href; };
       return node;
     };
-    const art = tower(quiz, done);
-    const title = tx(el('h2'), all ? UI.complete : T(`${done.size} of ${scored.length} blocks`, `${scored.length} blokdan ${done.size} tasi`));
+    // A finished lesson shows the student's logo in place of the tower. It needs every quiz file, so its room is kept first.
+    const logo = finished && isTopic(id), art = logo ? el('div', { className: 'board' }) : tower(quiz, done);
+    const title = tx(el('h2'), logo ? (all ? UI.over : T(`${done.size} of ${scored.length} right`, `${scored.length} tadan ${done.size} tasi to'g'ri`))
+      : all ? UI.complete : T(`${done.size} of ${scored.length} blocks`, `${scored.length} blokdan ${done.size} tasi`));
     const score = tx(el('p'), T(`Best score: ${best} of ${max}`, `Eng yaxshi natija: ${max} balldan ${best}`));
     // With blocks still missing, going to the first of them is the main thing to do.
     const mend = all ? [] : [tx(el('button', { type: 'button', className: 'go' }), UI.mend)];
@@ -527,8 +533,11 @@ async function start() {
     // The rest needs every quiz file. It is added around these nodes, so a focused button keeps the focus.
     const quizzes = await loadQuizzes();
     if (location.hash !== '#done' || !choices.isConnected) return; // left, or drawn again meanwhile
-    const { rows, done: towers, total } = progressRows(LESSONS, quizzes, load);
-    choices.before(tx(el('p', { className: 'msg ok' }), towersBuilt(towers, total)));
+    const { rows } = progressRows(LESSONS, quizzes, load), count = piecesOf(rows);
+    if (logo) art.replaceWith(board(count, !placed));
+    else choices.before(tx(el('p', { className: 'msg ok' }), T(`A practice lesson adds no piece. Your logo has ${count.placed} of ${count.total}.`,
+      `Amaliyot darsi bo'lak qo'shmaydi. Logotipingizda ${count.total} ta bo'lakdan ${count.placed} tasi bor.`)));
+    placed = true;
     const row = continueTarget(rows, load)?.row;
     if (!row) return;
     lessons.className = '';
@@ -585,6 +594,7 @@ async function start() {
     if (reviewing) {
       // No lesson name here: knowing it would give the idea away. It appears with the result.
       const at = place(open.q.id) + 1;
+      [...meter.children].forEach((pill, i) => pill.classList.toggle('now', i === at - 1));
       tx(crumb, T(`${UI.daily.en} · ${at} of ${queue.length}`, `${UI.daily.uz} · ${at}/${queue.length}`));
       tx(open.next, at === queue.length ? UI.result : UI.next);
       if (open.idea) saveSeen({ ...loadSeen(), [open.q.id]: dayOf(new Date()) });
@@ -600,6 +610,7 @@ async function start() {
     if (!open.revealed && !skill) fill(open.art, tower(quiz, built()));
   };
   show();
+  if (alone) import('./side.js').then(m => m.beside(skill && skill.id)).catch(() => {}); // only a picture: the page works without it
   // A new question starts at its top: checking may have scrolled the last one down.
   addEventListener('hashchange', () => { show(); scrollTo(0, 0); });
   addEventListener('pageshow', e => { if (e.persisted && isMe()) paint(); }); // another exercise may have been solved since

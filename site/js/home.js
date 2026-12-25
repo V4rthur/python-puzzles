@@ -4,13 +4,13 @@ import { schedule, dueNow, coming, daysUntil } from './review.js';
 import { nextTwin, dayOf } from './twins.js';
 import { autoItems } from './core.js';
 import IDEAS from '../concepts/python.js';
-import * as store from './store.js';
 import { storage, getStudent, setStudent, same, syncStudent, clearStudent, load, merge, forget, showCode, progressRows,
-  continueTarget, reviewUrl, saveRun, loadLearn, loadChecks, loadSeen, syncReviews } from './store.js';
+  continueTarget, reviewUrl, saveRun, loadLearn, loadSkill, loadChecks, loadSeen, syncReviews } from './store.js';
 import { PATH, solvedIn } from './skills.js';
 import { showSkills } from './skills-page.js';
-import { cover, tower } from './figures.js';
-import { T, el, tx, configured, NOT_CONFIGURED, startSync, towersBuilt } from './ui.js';
+import { takeOff, letGo } from './hero.js';
+import { mark, board, opening, piecesOf } from './logo.js';
+import { T, el, tx, configured, NOT_CONFIGURED, startSync } from './ui.js';
 
 const app = document.getElementById('app');
 const STATES = {
@@ -156,7 +156,7 @@ function signIn() {
 function codeScreen(student) {
   const go = tx(el('button', { type: 'button', className: 'go' }), T('Continue', 'Davom etish'));
   go.onclick = () => { shown = null; render(); sync(); };
-  return el('div', { className: 'welcome' }, tx(el('h1'), T('Your code', 'Kodingiz')),
+  return el('div', { className: 'welcome' }, mark(), tx(el('h1'), T('Your code', 'Kodingiz')),
     el('p', { className: 'mycode', textContent: showCode(student.key) }),
     tx(el('p', { className: 'lead' }), T('Write it down: you need it on another device.',
       "Yozib oling: boshqa qurilmada kerak bo'ladi.")), go);
@@ -236,10 +236,6 @@ function opens(screen, student, text) {
   return button;
 }
 
-// The site's name at the left of the top bar, on the main page only: the other screens have it as their heading.
-const brand = el('a', { className: 'brand', href: './' }, el('span', { className: 'en', lang: 'en' }, 'Python ', el('b', { textContent: 'puzzles' })),
-  el('span', { className: 'uz', lang: 'uz' }, 'Python ', el('b', { textContent: 'boshqotirmalari' })));
-
 // Behind the name in the top bar: the group, the personal code and the way out.
 let menu = null;
 function nameMenu(student) {
@@ -260,7 +256,6 @@ function nameMenu(student) {
       ...(lost ? [tx(el('p', { className: 'note' }), T('Sign in again with your code to see your progress on other devices.',
         "Boshqa qurilmadagi natijalarni ko'rish uchun kodingiz bilan qayta kiring.")), opens('enter', student, T('Enter my code', 'Kodimni kiritish'))] : []),
       ...(student.key ? [opens('code', student, T('My code', 'Mening kodim'))] : []), out));
-  document.querySelector('.prefs').prepend(brand);
   document.querySelector('.prefs .lang').before(menu);
 }
 document.addEventListener('click', e => { if (menu && !menu.contains(e.target)) menu.open = false; });
@@ -270,8 +265,8 @@ document.addEventListener('keydown', e => {
   menu.firstChild.focus();
 });
 
-// The 24 lessons from class, in the teaching order, under a line that says how many are finished.
-function classList({ rows, done, total }) {
+// The 24 lessons from class, in the teaching order, and the logo that grows with them.
+function classList(rows) {
   const target = continueTarget(rows, load);
   const title = row => T(row.no ? `${row.no}. ${row.title.en}` : row.title.en, row.no ? `${row.no}. ${row.title.uz}` : row.title.uz);
   // The link to a lesson's learning screens, if it has them.
@@ -286,26 +281,23 @@ function classList({ rows, done, total }) {
     }
     return [link];
   };
-  const bar = el('progress', { max: total, value: done });
-  bar.setAttribute('aria-label', 'Progress / Natija');
-  return el('div', { className: 'class-list' }, tx(el('p', { className: 'built' }), towersBuilt(done, total)), bar, el('ol', {}, ...rows.filter(r => r.quiz).map(row => {
+  return el('div', { className: 'class-list' }, el('ol', {}, ...rows.filter(r => r.quiz).map(row => {
     // A lesson not begun says nothing: 24 rows of "Not started, Best 0/9" would bury the next step.
     const info = el('span', { className: 'info' });
     if (row.state !== 'new') info.append(tx(el('span'), STATES[row.state]));
     if (row.state !== 'new' && row.max != null) info.append(tx(el('span'), T(`Best ${row.best}/${row.max}`, `Eng yaxshi: ${row.best}/${row.max}`)));
     return el('li', { className: row === target?.row ? `${row.state} next` : row.state },
       el('a', { href: `lesson.html?q=${row.quiz}` }, tx(el('span', { className: 'title' }), title(row)), info), ...study(row));
-  })));
+  })), board(piecesOf(rows)));
 }
 
 function mainPage(student, loaded) {
-  const progress = progressRows(LESSONS, loaded, load), items = gaps(loaded), count = dueNow(items, dayOf(new Date())).length;
-  const last = store.loadSkill ? store.loadSkill() : null; // for some minutes after a release a browser may still have the old store.js
+  const { rows } = progressRows(LESSONS, loaded, load), items = gaps(loaded), count = dueNow(items, dayOf(new Date())).length, last = loadSkill();
   const review = opens('gaps', student, count ? T(`Review ${count} today`, `Bugun takrorlash (${count})`) : T('My gaps', "Bo'shliqlarim"));
   review.className = count ? 'review due' : 'review';
   nameMenu(student);
   showSkills(app, { solved: Object.fromEntries(PATH.map(s => [s.id, solvedIn(s, loaded, load)])), last: PATH.some(s => s.id === last) ? last : null,
-    note: null, gaps: items.length ? review : null, lessons: () => classList(progress) });
+    note: null, gaps: items.length ? review : null, lessons: () => classList(rows) });
 }
 
 // The screen that was asked for, or null: the main page.
@@ -313,26 +305,28 @@ const screenOf = student => shown && same(shown.student) && student ? shown.scre
 
 async function render() {
   const { classList: classes } = document.body, before = getStudent();
-  classes.toggle('eight', Boolean(before) && !screenOf(before)); // before the wait: the colours must not flash
+  if (before && !screenOf(before)) await takeOff(); // the star of the sign-in flies to the main page
+  classes.toggle('signin', !before || screenOf(before) === 'code'); // both before the wait: the top bar must not flash
+  classes.toggle('eight', Boolean(before) && !screenOf(before));
   const loaded = await quizzes, student = getStudent(), screen = screenOf(student);
   classes.toggle('eight', Boolean(student) && !screen);
-  if (student && !screen) return mainPage(student, loaded);
+  if (student && !screen) { mainPage(student, loaded); return letGo(); }
+  letGo(true);
   if (menu) menu.remove();
   menu = null;
-  brand.remove();
   app.textContent = '';
-  if (!student) return void app.append(welcome(loaded, tx(el('h1'), T('Python puzzles', 'Python boshqotirmalari'))));
+  if (!student) return welcome(tx(el('h1'), T('Python puzzles', 'Python boshqotirmalari')));
   app.append(screen === 'code' ? codeScreen(student) : screen === 'enter' ? codeEntry(student) : gapsScreen(loaded));
 }
 
-// The first screen: a finished tower, what students will do, and the sign-in form.
-function welcome(loaded, heading) {
-  const quiz = loaded['lesson-01'], count = LESSONS.filter(l => l.quiz).length;
-  const art = quiz ? tower(quiz, new Set(quiz.parts.flatMap(p => p.items.map(q => q.id)))) : cover('lesson-01');
-  return el('div', { className: 'welcome' }, art, heading,
-    tx(el('p', { className: 'lead' }), T(`${count} lessons. Predict, fix and write code.`,
-      `${count} ta dars. Natijani taxmin qiling, kodni tuzating va yozing.`)),
-    signIn());
+// The first screen: the logo, what students will do, and the sign-in form.
+function welcome(heading) {
+  const logo = mark(), count = LESSONS.filter(l => l.quiz).length;
+  app.append(el('div', { className: 'welcome' }, logo, heading,
+    tx(el('p', { className: 'lead' }), T(`${count} lessons. Predict, fix and write code. Each finished lesson puts one piece of your logo in its place.`,
+      `${count} ta dars. Natijani taxmin qiling, kodni tuzating va yozing. Har bir tugatilgan dars logotipingizning bitta bo'lagini joyiga qo'yadi.`)),
+    signIn()));
+  opening(logo);
 }
 
 render();

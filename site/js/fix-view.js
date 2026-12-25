@@ -36,7 +36,7 @@ export function fixCard(key, concept, ctx) {
   const show = (focus, ...kids) => {
     fill(card, ...kids);
     focus.focus();
-    if (innerWidth < 900) card.scrollIntoView({ block: 'start' });
+    card.scrollIntoView({ block: 'start' });
   };
 
   const intro = () => {

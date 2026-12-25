@@ -6,6 +6,7 @@ import { coloredLines } from './highlight.js';
 import { LESSONS } from './lessons.js';
 import { PATH, skillUrl } from './skills.js';
 import { SCENES } from './skill-scenes.js';
+import { flight, letGo } from './hero.js';
 import { turning, reach, FLAT, SLOPE } from './turn.js';
 
 const root = document.documentElement, phone = matchMedia('(max-width: 859px)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -163,10 +164,32 @@ function animate(tick) {
 }
 // Shows one moment and stays there.
 const rest = v => { run++; moving = false; frame(ends(), 1, v); };
+// After a sign-in the flower opens out of the star that flies here (hero.js). False: no star is on its way.
+function arrive() {
+  if (!document.body.classList.contains('leaving')) return false;
+  scrollTo(0, 0); // on a phone the form may have been scrolled
+  const { left, top } = picture.getBoundingClientRect(), { x, y, r } = box.rose, star = flight(left + x, top + y, r);
+  if (!star) return false;
+  // Worked out while the star stands still, not in the middle of its way; the second drawing tells how fast this computer is.
+  painter.draw({ ...flower(), amount: 1 }, 0);
+  const from = performance.now();
+  frame(0, 1, 0);
+  cost = performance.now() - from;
+  let drawn = false, still = false; // still: the whole flower is there, and only the star goes on
+  animate(past => {
+    const { k, view, over } = star(past);
+    if (k && !still && slow()) { leave(); still = true; frame(0, 1, 0); } // a weak computer: the flower fades in instead of rising
+    else if (!still && (k || !drawn)) frame(0, k, view);
+    drawn = true;
+    return !over;
+  });
+  return true;
+}
 // First the picture changes, then the program runs while we look from above, then the view tilts. `change`: another skill, not the same one again.
 function play(change = true) {
   const opening = !now && !shot, before = now && change ? 1 : view, turns = opening ? 1700 : 900, wait = change ? 1150 : 850;
   if (calm.matches || (!now && !opening && slow())) return rest(0);
+  if (opening && arrive()) return;
   animate(past => {
     const k = change ? Math.min(1, past / (opening ? 700 : turns)) : 1, first = ease(clamp(past / (change ? turns : 700)));
     if (!now) { frame(0, k, before * (1 - first)); return first < 1; }
@@ -230,6 +253,7 @@ function settle() {
 
 // Opens what the address says. An unknown address is the flower.
 function go() {
+  if (shot) letGo(true); // a name was chosen while the star was on its way
   const id = location.hash.slice(1), was = chosen, inside = heading.contains(document.activeElement);
   chosen = id === 'class' || skill(id) ? id : null;
   if (shot && was !== 'class' && chosen !== 'class') leave();

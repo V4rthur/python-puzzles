@@ -4,7 +4,7 @@
 const clamp = v => Math.min(1, Math.max(0, v)), mix = (a, b, k) => a + (b - a) * k, TURN = Math.PI * 2;
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const chance = i => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5; return v - Math.floor(v); }; // always the same for the same i
-// `paper` is the page's own colour (style.css, body.eight). `low`: how much stronger faint lines are, `dust`: how strong the dots are.
+// `paper` is the page's own colour (style.css, body.student). `low`: how much stronger faint lines are, `dust`: how strong the dots are.
 const INKS = {
   dark: { paper: '#06110e', plain: '#f0ead9', ramp: ['#e8693f', '#f6b25e', '#fff0cf'], low: 0, dust: .34 },
   light: { paper: '#f6f2e7', plain: '#17382d', ramp: ['#e08a3c', '#bf4f16', '#7c2410'], low: .16, dust: .5 },

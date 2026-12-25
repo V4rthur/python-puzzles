@@ -72,7 +72,8 @@ async function start() {
   const starts = new Set(lesson.starts);
   const traces = TRACES[`learn/${id}`] || {}, no = LESSONS.find(l => l.quiz === id).no;
   document.title = data.title.en;
-  $('who').textContent = `${student.name} · ${student.code}`;
+  $('who').textContent = student.name;
+  document.querySelector('.prefs .lang').before($('who')); // into the top bar
 
   const button = (text, className = '') => tx(el('button', { type: 'button', className }), text);
   const go = button(UI.next, 'go'), back = button(UI.back), why = button(UI.why), show = button(UI.show);
@@ -97,7 +98,7 @@ async function start() {
   const act = change => () => { change(); render(); };
   // Back to answering: no verdict and no explanation left over from the last try.
   const retry = () => { lesson.retry(); screen.why = false; };
-  const win = (...code) => el('div', { className: 'win' }, el('div', { className: 'file', textContent: 'main.py' }), el('pre', {}, ...code));
+  const win = (...code) => el('div', { className: 'win' }, el('pre', {}, ...code));
   const shownCode = code => win(...colored(code));
   const note = text => tx(el('p', { className: 'note' }), text);
   // A key's name on the thing it presses; CSS shows it only where there is a mouse or trackpad.
@@ -217,7 +218,7 @@ async function start() {
       piece.onclick = () => { lesson.place(line); render(); fitOrder(); };
       return piece;
     });
-    return [el('div', { className: 'win order' }, el('div', { className: 'file', textContent: 'main.py' }), ...rows),
+    return [el('div', { className: 'win order' }, ...rows),
       el('div', { className: 'pieces' }, ...pieces), note(UI.orderPieces)];
   };
   // "Lines 2 and 3 are in the wrong place", from the places that do not hold their intended line.

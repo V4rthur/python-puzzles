@@ -1,15 +1,21 @@
 /* Hex only: the theme animation's snapshot library cannot read oklch(). */
 :root { --paper: #f5f7fc; --surface: #e9edf7; --surface-2: #dce2f0; --rule: #cbd3e6; --ink: #131a2b; --ink-2: #4f5972; --field: #ffffff;
-  --line: #46506b; --top: #ffffff; --side: #dfe5f3; --go: #11794a; --go-ink: #ffffff; --go-top: #bfead2; --go-side: #8fd3b0; --go-lip: #0b5c36; --bad: #b3261e; --bad-ink: #ffffff; --ok-wash: #e3f5ec; --no-wash: #fbe9e7; --gold: #8a5a00; --gold-ink: #ffffff; --glow: #11794a55; color-scheme: light; }
+  --line: #46506b; --top: #ffffff; --side: #dfe5f3; --go: #11794a; --go-ink: #ffffff; --go-top: #bfead2; --go-side: #8fd3b0; --go-lip: #0b5c36; --bad: #b3261e; --bad-ink: #ffffff; --ok-wash: #e3f5ec; --no-wash: #fbe9e7; --gold: #8a5a00; --gold-ink: #ffffff; --right: #11794a; --right-ink: #ffffff; --glow: #11794a55; color-scheme: light; }
 :root[data-theme="dark"] { --paper: #0d1220; --surface: #151c2e; --surface-2: #1f2840; --rule: #2a3452; --ink: #e8ecf5; --ink-2: #96a0ba; --field: #151c2e;
-  --line: #7e8aa8; --top: #212b47; --side: #161e33; --go: #7ee2a8; --go-ink: #06130c; --go-top: #24604a; --go-side: #173f33; --go-lip: #3f9e6c; --bad: #ff8f84; --bad-ink: #2a0b08; --ok-wash: #12302a; --no-wash: #2a1c27; --gold: #f9e2af; --gold-ink: #2a1c02; --glow: #7ee2a855; color-scheme: dark; }
+  --line: #7e8aa8; --top: #212b47; --side: #161e33; --go: #7ee2a8; --go-ink: #06130c; --go-top: #24604a; --go-side: #173f33; --go-lip: #3f9e6c; --bad: #ff8f84; --bad-ink: #2a0b08; --ok-wash: #12302a; --no-wash: #2a1c27; --gold: #f9e2af; --gold-ink: #2a1c02; --right: #7ee2a8; --right-ink: #06130c; --glow: #7ee2a855; color-scheme: dark; }
+/* The student pages: the main page, the lessons, Learn and the sign-in. Orange (--go): how far you are, and what matters in a drawing. Green (--right): only a right answer.
+   turn.js and logo-film.js draw on the same --paper. */
+body.student { --paper: #f6f2e7; --surface: #fdfbf4; --surface-2: #eae5d5; --rule: #d5cfbb; --ink: #12291f; --ink-2: #3f584c; --low: #5d7265; --field: #fdfbf4; --line: #5d7265; --top: #fdfbf4; --side: #eae5d5;
+  --go: #a8430f; --go-ink: #faf7ed; --go-top: #f6d3b3; --go-side: #eab184; --bad: #a92a1c; --bad-ink: #faf7ed; --right: #17693f; --right-ink: #faf7ed; --ok-wash: #e2efdf; --no-wash: #f8e2d8; --glow: #17693f33; --pill: #17382d; --pill-ink: #faf7ed; }
+:root[data-theme="dark"] body.student { --paper: #06110e; --surface: #0a1814; --surface-2: #14271f; --rule: #26382f; --ink: #f4efe2; --ink-2: #c0cabd; --low: #97a59a; --field: #0a1814; --line: #97a59a; --top: #14271f; --side: #0a1814;
+  --go: #f6b25e; --go-ink: #06110e; --go-top: #6b4722; --go-side: #422b14; --bad: #ff9d8a; --bad-ink: #2b1611; --right: #9fdcae; --right-ink: #06110e; --ok-wash: #0e2519; --no-wash: #2b1611; --gold: #fff0cf; --glow: #9fdcae33; --pill: #f4efe2; --pill-ink: #06110e; }
 /* One variable file holds every weight. Licence: fonts/OFL.txt. */
 @font-face { font-family: Figtree; font-weight: 300 900; font-display: swap; src: url("../fonts/Figtree.ttf") format("truetype"); }
 /* Code. Licence: fonts/OFL-JetBrainsMono.txt. */
 @font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url("../fonts/JetBrainsMono.ttf") format("truetype"); }
 :root { --code: "JetBrains Mono", Consolas, ui-monospace, monospace; }
 * { box-sizing: border-box; }
-/* Faint honeycomb behind every page. A layer of its own: on <body> the theme animation's snapshot would draw it
+/* Faint honeycomb behind the pages for the teacher and for trials. A layer of its own: on <body> the theme animation's snapshot would draw it
    only behind the centred column. One grey-blue at low strength suits both themes. */
 body::before { content: ""; position: fixed; top: 0; left: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='59' height='102'%3E%3Cpath d='M0 17L29.5 0L59 17V51L29.5 68L0 51ZM29.5 68V102' fill='none' stroke='%237e8aa8' stroke-opacity='.065' stroke-width='1.5'/%3E%3C/svg%3E"); }
@@ -49,34 +55,24 @@ form { max-width: 360px; }
 .note { color: var(--ink-2); font-size: 14px; }
 .msg, .score, .status { font-weight: 600; }
 .fb { font-size: 14px; font-weight: 600; white-space: pre-line; margin: 6px 0; }
-.ok { color: var(--go); }
+.ok { color: var(--right); }
 .no { color: var(--bad); }
 .prompt { white-space: pre-line; }
 
-.lessons { list-style: none; padding: 0; }
-.lessons li { margin-bottom: 2px; }
-.lessons a, .lessons .soon { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-radius: 6px; text-decoration: none; }
-.lessons a { background: var(--surface); }
-.lessons a:hover { background: var(--surface-2); }
-.lessons a .title { font-weight: 600; }
-.lessons .soon { color: var(--ink-2); padding-top: 3px; padding-bottom: 3px; font-size: 14px; }
 .info { flex: none; max-width: 45%; margin-left: 12px; text-align: right; font-size: 14px; }
 .info > span { display: inline-block; margin-left: 12px; }
-progress { display: block; width: 100%; height: 8px; margin: -8px 0 16px; border: 0; border-radius: 4px; overflow: hidden; background: var(--surface-2); -webkit-appearance: none; appearance: none; }
-progress::-webkit-progress-bar { background: var(--surface-2); }
-progress::-webkit-progress-value { background: var(--go); }
-progress::-moz-progress-bar { background: var(--go); }
 
-/* Lesson: one question per screen. The step bar turns green as blocks are solved. */
-.steps { display: flex; margin: -8px 0 0; }
-/* The button is the whole tap area; the pill drawn in its middle leaves the gaps. */
+/* Lesson: one question per screen. Its thin ticks turn orange as blocks are solved. */
+.steps { display: flex; margin: 0 -2px; }
+/* The button is the whole tap area; the tick drawn in its middle leaves the gaps. */
 .steps button { display: flex; flex: 1; flex-direction: column; justify-content: center; align-items: stretch; min-width: 0; height: 44px; padding: 0 2px; background: none; }
-.steps button::before { content: ""; height: 12px; border-radius: 999px; background: var(--surface-2); }
-.steps button.gap { margin-left: 10px; }
-.steps button.done::before { background: var(--go); }
-.steps button[aria-current]::before { height: 18px; }
-.steps button[aria-current]:not(.done)::before { background: var(--ink-2); }
-/* Three or more first-try answers in a row: those pills turn gold and the result says how many. */
+.steps button::before { content: ""; }
+.steps button::before, .meter i, .student.learn .bar i { height: 5px; border-radius: 3px; background: var(--rule); }
+.steps button.gap { margin-left: 6px; }
+.steps button.done::before, .meter i.on, .student.learn .bar i.on { background: var(--go); }
+.steps button[aria-current]:not(.done)::before, .meter i.now:not(.on), .student.learn .bar i.now { background: var(--low); }
+.steps button.done[aria-current]::before, .meter i.on.now { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--go); }
+/* Three or more first-try answers in a row: those ticks turn gold and the result says how many. */
 .steps button.run::before { background: var(--gold); animation: gleam .7s ease-out; }
 @keyframes gleam { 50% { transform: scaleY(1.7); } }
 .in-row { display: inline-block; margin-left: 8px; padding: 0 10px; border-radius: 999px; background: var(--gold); color: var(--gold-ink); font-size: 13px; font-weight: 500; line-height: 22px; vertical-align: 2px; animation: lift .7s ease-out; }
@@ -93,7 +89,9 @@ progress::-moz-progress-bar { background: var(--go); }
 /* Phone: the task, then the picture, then the buttons, which stick to the bottom of the screen. */
 .stage { display: flex; flex-direction: column; }
 .task { display: contents; }
-.task h2 { margin: 8px 0 4px; font-size: 1.75rem; }
+.task h2, .student.learn h1, .finish h2 { font-size: 26px; line-height: 1.15; letter-spacing: -.025em; }
+.task h2 { margin: 6px 0 4px; }
+.task .prompt { margin: 10px 0; }
 .art { background: var(--surface); border-radius: 16px; padding: 16px; margin-top: 12px; display: flex; flex-direction: column; justify-content: center; }
 /* Room for the sticky panel when something is scrolled into view (ignored before Safari 14.1). */
 .art, .stage .out, .stage input, .stage textarea, .stage details { scroll-margin-bottom: calc(40vh + 12px); }
@@ -108,7 +106,7 @@ progress::-moz-progress-bar { background: var(--go); }
 /* A phone scrollbar lies over the last letters of a full line. */
 .panel.explains .fb { padding-right: 8px; }
 .panel strong { display: block; font-size: 1.15rem; }
-.panel.right, .panel.wrong { border-top: 2px solid var(--go); background: var(--ok-wash); }
+.panel.right, .panel.wrong { border-top: 2px solid var(--right); background: var(--ok-wash); }
 .panel.wrong { border-top-color: var(--bad); background: var(--no-wash); }
 /* Above the drawings (1001) and, being data-ink-live, above the theme animation. */
 .stage .panel { order: 1; position: -webkit-sticky; position: sticky; bottom: 0; z-index: 1002; display: flex; flex-direction: column; max-height: 40vh; margin: 8px -16px 0; padding: 4px 8px 4px 16px; }
@@ -121,7 +119,8 @@ progress::-moz-progress-bar { background: var(--go); }
 .stage .panel .fb:not(:empty) + .row { margin-top: 0; }
 .lesson #status { color: var(--ink-2); font-size: 14px; font-weight: 400; }
 .stage .panel .row { flex: none; }
-.finish { text-align: center; max-width: 420px; margin: 0 auto; }
+.finish { width: 100%; max-width: 420px; margin: 0 auto; text-align: center; }
+.finish > p { margin: 6px 0; }
 .finish .figure { max-height: 320px; }
 .finish .choices button { display: block; width: 100%; margin: 0 0 12px; }
 /* The end-of-lesson summary: one mark per question, then the ones worth another go. */
@@ -129,88 +128,31 @@ progress::-moz-progress-bar { background: var(--go); }
 .summary h3 { margin: 16px 0 8px; font-size: 1rem; font-weight: 600; }
 .summary ul { margin: 0; padding: 0; list-style: none; }
 .summary .note { margin: 8px 0 0; }
+.finish .summary { margin-top: 20px; }
+.finish .summary h3 { margin-top: 22px; }
+.finish .summary h3:first-child { margin-top: 0; }
 .marks { display: flex; }
 .marks li { display: flex; flex: 1; align-items: center; justify-content: center; height: 32px; margin: 0 3px; border-radius: 999px; font-weight: 600; }
 .marks li:first-child { margin-left: 0; }
 .marks li:last-child { margin-right: 0; }
-.marks .first { background: var(--go); color: var(--go-ink); }
-.marks .later { background: var(--ok-wash); color: var(--go); }
+.marks .first { background: var(--right); color: var(--right-ink); }
+.marks .later { background: var(--ok-wash); color: var(--right); }
 .marks .open { background: var(--no-wash); color: var(--bad); }
-.practise li { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; padding: 8px 8px 8px 12px; border-radius: 12px; background: var(--surface); }
+.practise li, .returns li, .gaps li { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--rule); }
 .practise div { min-width: 0; margin-right: 8px; }
 .practise small { display: block; color: var(--ink-2); }
-.practise button { flex: none; min-height: 44px; }
+.practise button { flex: none; }
 
-/* shortcut: the rules for .path, .stop, .upnext, .lessons and .retry belong to the old home page. An old home.js in a browser still needs them for some minutes after the release of the new one: remove them in the release after that. */
-/* Home: the lessons are stops on a winding path. --shift is how far the path swings. */
-.path { --shift: 40px; list-style: none; padding: 0; margin: 0 0 32px; }
-.stop { position: relative; padding: 0 0 32px calc(var(--o) * var(--shift)); }
-.stop:last-child { padding-bottom: 0; }
-.stop a { display: flex; align-items: flex-start; text-decoration: none; }
-/* From the middle of one drawing's tile to the middle of the next, under both: same z-index, earlier in the page. */
-.link-line { position: absolute; top: 40px; left: 48px; width: var(--shift); height: 100%; overflow: visible; z-index: 1001; pointer-events: none; }
-.link-line path { fill: none; stroke: var(--rule); stroke-width: 6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.stop.done .link-line path { stroke: var(--go); }
-.disc { flex: none; position: relative; z-index: 1001; width: 96px; height: 80px; padding: 6px; border: 2px solid transparent; border-radius: 20px; background: var(--surface); }
-.stop a:hover .disc { background: var(--surface-2); }
-/* A border, not a box-shadow ring: the theme animation's snapshot paints that as a solid block. */
-.stop.now .disc { border-color: var(--go); }
-.stop .figure { height: 100%; }
-.badge { position: absolute; top: -10px; right: -10px; z-index: 1002; width: 28px; height: 28px; border: 3px solid var(--paper); border-radius: 50%; background: var(--go); color: var(--go-ink); font-size: 14px; font-weight: 800; line-height: 22px; text-align: center; }
-.stop .text { display: flex; flex-direction: column; justify-content: center; flex: 1; min-width: 0; min-height: 80px; margin-left: 12px; }
-.stop .title { font-weight: 600; line-height: 1.3; }
-.stop .info { max-width: none; margin: 4px 0 0; text-align: left; color: var(--ink-2); }
-.stop .info > span { margin: 0 12px 0 0; }
-.stop.done .info > span:first-child { color: var(--go); }
-.stop.now .wave, .stop a:hover .wave { animation: wave 3.6s ease-in-out var(--d) infinite; }
-.stop.now .wave .f, .stop a:hover .wave .f { animation: glow 3.6s ease-in-out var(--d) infinite; }
-.stop.done .figure .t { fill: var(--go-top); }
-.stop.done .figure .s { fill: var(--go-side); }
-.stop.done .figure .f { stroke: var(--go); }
-/* A finished stop only moves: the glow starts from grey and would blink its green edges. */
-.stop.done a:hover .wave .f { animation: none; }
-/* The Learn link: under the practice link on the path, beside the green button in the card. Quieter than that button. */
+/* A quiet link that looks like a button: Learn. */
 a.study { padding: 9px 16px; border-radius: 12px; background: var(--surface-2); font-weight: 600; line-height: 22px; text-align: center; text-decoration: none; }
-.stop a.study { display: inline-block; margin: 8px 0 0 108px; scroll-margin-bottom: 100px; }
-/* Sign-in: centred under a finished tower. */
+/* Sign-in: centred under the logo. */
 .welcome { max-width: 340px; margin: 0 auto; text-align: center; }
-.welcome > .figure { height: 150px; margin: 16px 0; }
 .welcome h1 { margin: 0 0 4px; }
 .welcome .lead { margin: 0 0 20px; color: var(--ink-2); }
 .welcome label { text-align: left; }
-.welcome input { padding: 11px; border-radius: 10px; }
-.welcome button.go { width: 100%; padding: 12px; }
-.mycode { margin: 20px 0 12px; font: 600 2.6rem/1.2 Consolas, ui-monospace, monospace; letter-spacing: .08em; -webkit-user-select: all; user-select: all; }
-/* The next lesson. Phone: only its links (practise, and learn if it has one), fixed to the bottom, above the drawings
-   and the theme animation. */
-.upnext { position: fixed; right: 0; bottom: 0; left: 0; z-index: 1002; padding: 12px 16px; background: var(--paper); }
-.upnext > :not(a) { display: none; }
-.upnext { display: flex; align-items: center; }
-.upnext > .go { flex: 1; }
-.upnext > .study { margin-left: 12px; }
-/* Room under the page for that button, also when keyboard focus scrolls to a stop. */
-body.home { padding-bottom: 100px; }
-.stop a { scroll-margin-bottom: 100px; }
-@media (min-width: 900px) {
-  body.home { max-width: 1000px; padding-bottom: 60px; }
-  .home .cols { display: grid; grid-template-columns: 300px minmax(0, 1fr); column-gap: 40px; align-items: start; }
-  .path { --shift: 150px; margin-top: 16px; }
-  .upnext { position: relative; margin-bottom: 24px; padding: 18px; border-radius: 16px; background: var(--surface); }
-  .upnext > .figure { display: block; height: 140px; margin-bottom: 12px; }
-  .upnext > p, .upnext > h2 { display: block; }
-  .upnext h2 { margin: 0 0 16px; }
-  .upnext { display: block; }
-  .upnext > .study { display: block; margin: 12px 0 0; }
-  /* The path swings further here: the link moves right, clear of the line to the next stop. */
-  .stop a.study { margin-left: 160px; }
-}
-
-/* The next lesson stays in view while the path scrolls, unless the window is too short for the whole column. */
-@media (min-width: 900px) and (min-height: 560px) {
-  .home .cols > div:first-child { position: -webkit-sticky; position: sticky; top: 16px; }
-}
-
-.retry { display: block; width: 100%; margin: 0 0 20px; }
+.welcome input { padding: 11px; }
+.welcome button.go { width: 100%; }
+.mycode { margin: 20px 0 12px; font: 600 2.6rem/1.2 Consolas, ui-monospace, monospace; letter-spacing: .08em; -webkit-user-select: all; user-select: all; animation: appear .4s backwards; }
 
 /* Isometric drawings (figures.js) */
 .figure { display: block; width: 100%; height: auto; position: relative; z-index: 1001; overflow: visible; }
@@ -231,8 +173,6 @@ body.home { padding-bottom: 100px; }
 .figure .full { animation: pulse 2.4s ease-in-out infinite; }
 .figure .dot { animation: pulse 1.4s ease-in-out infinite; }
 .figure .ring { fill: none; stroke: var(--go); stroke-width: 2; vector-effect: non-scaling-stroke; opacity: 0; transform-box: fill-box; transform-origin: center; animation: ring .9s ease-out .6s; }
-@keyframes wave { 0%, 60%, 100% { translate: 0 0; } 30% { translate: 0 -14px; } }
-@keyframes glow { 0%, 60%, 100% { stroke: var(--line); } 30% { stroke: var(--go); } }
 @keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
 @keyframes breathe { 0%, 100% { opacity: .3; } 50% { opacity: .65; } }
 @keyframes pulse { 50% { opacity: .55; } }
@@ -293,6 +233,39 @@ table.grid { width: auto; }
 .reteach { list-style: none; padding: 0; }
 .reteach li { padding: 12px 0; border-top: 1px solid var(--rule); }
 .reteach strong { color: var(--bad); font-size: 20px; }
+
+/* The logo. Above the theme animation (1000), which cannot copy a drawing. */
+.logo { display: block; position: relative; z-index: 1001; }
+.logo path { fill: var(--ink); }
+.logo circle { fill: #a8430f; }
+:root[data-theme="dark"] .logo circle { fill: #f6b25e; }
+.logo .ghost { opacity: .15; }
+.brand { display: flex; align-items: center; min-width: 0; margin-right: auto; color: var(--ink-2); font-size: 18px; line-height: 1.1; letter-spacing: -.01em; text-decoration: none; }
+.brand b { color: var(--ink); font-weight: 600; }
+.brand .logo { flex: none; width: 40px; height: 40px; margin-right: 10px; }
+.signin .brand { display: none; }
+@media (max-width: 359px) { .brand { font-size: 15px; } .brand .logo { width: 32px; height: 32px; margin-right: 8px; } }
+/* The sign-in screen: the film, then the logo, above the form; on a wide screen the left half is theirs. */
+.welcome > .logo { width: 180px; height: 180px; margin: 28px auto 32px; }
+.welcome.playing > .logo { visibility: hidden; }
+.film { position: absolute; top: 60px; left: 0; z-index: -1; width: 100%; height: 260px; pointer-events: none; transition: opacity .3s;
+  -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+@media (min-width: 900px) {
+  .signin .welcome { display: flex; flex-direction: column; justify-content: center; width: 34vw; min-height: calc(100vh - 110px); margin: 0 0 0 62vw; text-align: left; }
+  .signin .welcome > .logo { --w: min(27.5vw, 45vh); position: fixed; top: calc(50vh - var(--w) / 2); left: calc(30vw - var(--w) / 2); width: var(--w); height: var(--w); margin: 0; }
+  .film { position: fixed; top: 0; width: 60vw; height: 100%;
+    -webkit-mask-image: linear-gradient(to right, #000 92%, transparent); mask-image: linear-gradient(to right, #000 92%, transparent); }
+}
+/* The student's own logo, on the home page and at the end of a lesson. */
+.board { margin: 0 0 12px; text-align: center; }
+.board-art { height: 170px; }
+.board-art > * { display: block; width: 100%; height: 100%; }
+.board-art img { object-fit: contain; }
+.board-art .dark, :root[data-theme="dark"] .board-art .light { display: none; }
+:root[data-theme="dark"] .board-art .dark { display: block; }
+.board p { margin: -4px 0 0; font-size: 16px; font-weight: 600; line-height: 24px; }
+.finish .board { min-height: 300px; }
+.finish .board-art { height: 280px; }
 
 /* Language and theme buttons */
 .prefs { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 12px; }
@@ -364,29 +337,71 @@ html.theme-fade, html.theme-fade * { transition: background-color .45s ease, bor
 .vars .item { display: inline-block; margin: 5px 6px 0 0; padding: 2px 14px; border: 2px solid transparent; border-radius: 999px; background: var(--surface-2); font-weight: 600; }
 .vars .pair.new, .vars .item.new { border-color: var(--go); }
 
-/* Lesson page on a phone: the panel sits at the bottom of the screen even under a short question. */
-@media (max-width: 899px) {
-  body.lesson { display: flex; flex-direction: column; min-height: 100vh; padding-bottom: 0; }
-  .lesson main, .lesson .stage:not([hidden]) { display: flex; flex-direction: column; flex: 1 0 auto; }
-  .lesson #notice, .lesson #status { margin: 4px 0; }
-  .lesson #notice:empty, .lesson #status:empty { margin: 0; }
-  .art { margin-bottom: 8px; }
-  .stage .panel { margin-top: auto; }
-  /* With an idea card open (fix-view.js) the panel stays in the page, above the card. */
-  .lesson .stage.helping .panel { order: 0; position: relative; max-height: none; margin: 8px 0 0; padding: 4px 8px 4px 12px; border-radius: 12px; }
-}
-/* There the green button takes the whole width, above the others; short screens keep one compact row. */
-@media (max-width: 899px) and (min-height: 500px) {
+/* Lesson page. On a phone the panel sits at the bottom of the screen even under a short question. */
+.lesson .intro { margin: 12px 0 0; color: var(--ink-2); font-size: 14px; }
+body.lesson { display: flex; flex-direction: column; min-height: 100vh; }
+.lesson main, .lesson .stage:not([hidden]) { display: flex; flex-direction: column; flex: 1 0 auto; }
+.lesson #notice, .lesson #status { margin: 4px 0; }
+.lesson #notice:empty, .lesson #status:empty { margin: 0; }
+.stage .panel { margin-top: auto; }
+/* The picture stands free on a faint ground of dots. */
+.lesson .art { position: relative; margin: 8px 0; padding: 20px 0; border-radius: 0; background: none; text-align: center; }
+.lesson .art::before { content: ""; position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; left: 0; background: radial-gradient(circle, var(--rule) .8px, transparent 1.1px) 0 0 / 14px 14px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent); mask-image: radial-gradient(closest-side, #000 60%, transparent); }
+.lesson .art > p { max-width: 34em; margin: 12px auto 0; }
+.lesson .art .run-view { width: 100%; max-width: 600px; margin: 0 auto; padding: 14px 16px; border: 1px solid var(--rule); border-radius: 16px; background: var(--surface); text-align: left; }
+/* With an idea card open (fix-view.js) the panel stays in the page, above the card. */
+.lesson .stage.helping .panel { order: 0; position: relative; max-height: none; margin: 8px 0 0; padding: 4px 8px 4px 12px; border-radius: 12px; }
+/* On a phone the filled button takes the whole width, above the others; short screens keep one compact row. */
+@media (min-height: 500px) and (max-width: 899px) {
   .stage .panel .row button { flex: 1 1 30%; }
   .stage .panel .row button.go { flex-basis: 100%; order: -1; }
   /* After a wrong answer the others share one line, however narrow the phone. */
   .stage .panel.wrong .row button:not(.go):not(.next) { flex: 1 1 0; min-width: 0; padding-right: 8px; padding-left: 8px; }
   .stage .panel.wrong .row button.next:not(.go) { flex: none; }
-  /* Next alone on its line sits under the middle of the green button; beside others there is no room left to move it. */
+  /* Next alone on its line sits under the middle of the filled button; beside others there is no room left to move it. */
   .stage .panel.wrong .row { justify-content: center; }
 }
 /* Skipping a wrong answer stays possible without competing with the buttons. */
-.stage .panel.wrong .row button.next:not(.go) { background: none; text-decoration: underline; }
+.stage .panel.wrong .row button.next:not(.go) { background: none; text-decoration: underline; text-underline-offset: 3px; }
+/* On a wide screen: the task on the left, wide enough for 57 characters of code, and its picture on the right. */
+@media (min-width: 900px) {
+  .lesson { --task: min(560px, 46vw); --gap: 56px; }
+  .steps button { height: 36px; }
+  .task h2, .student.learn h1, .finish h2 { font-size: 31px; }
+  .lesson .crumb, #steps-bar, .lesson #notice, .lesson #status { width: var(--task); }
+  .lesson main, .lesson .stage:not([hidden]) { display: block; flex: none; }
+  .lesson .stage:not([hidden]), .finish:not([hidden]) { display: grid; grid-template-columns: var(--task) minmax(0, 1fr); column-gap: var(--gap); align-items: start; }
+  .task { display: block; min-width: 0; }
+  .lesson .win pre { font-size: 15px; }
+  .stage .panel, .lesson .stage.helping .panel { position: relative; z-index: auto; display: block; order: 0; max-height: none; margin: 12px 0 0; padding: 0; }
+  .stage .panel:not(.right):not(.wrong) { background: none; }
+  .stage .panel.right, .stage .panel.wrong, .lesson .stage.helping .panel.right, .lesson .stage.helping .panel.wrong { padding: 10px 10px 6px 18px; border-radius: 16px; }
+  .lesson .stage .panel .row button { padding-right: 18px; padding-left: 18px; }
+  .lesson .art { grid-column: 2; min-height: 540px; margin: -96px 0 0; font-size: 18px; }
+  .lesson .art .figure { max-height: 430px; }
+  .lesson .art .run-view { font-size: 16px; }
+  /* The end of a lesson: what you did on the left, your star on the right. */
+  .finish { max-width: none; margin: 0; grid-template-rows: repeat(7, auto) 1fr; text-align: left; }
+  .finish > * { grid-column: 1; }
+  .finish > :first-child:not(h2) { grid-column: 2; grid-row: 1 / -1; margin-top: -60px; }
+  .finish h2 { margin: 6px 0 0; }
+  .finish .figure { max-height: 460px; }
+  .finish .board-art { height: 460px; }
+  .finish .choices { display: flex; flex-wrap: wrap; margin-top: 12px; }
+  .finish .choices button { width: auto; margin: 0 8px 8px 0; }
+}
+@media (max-width: 1160px) and (min-width: 900px) { .lesson { --gap: 36px; } }
+@media (max-height: 800px) and (min-width: 900px) { .task h2, .student.learn h1, .finish h2 { font-size: 26px; } }
+/* An exercise of a skill has no picture before the answer: the flower of the main page stands there (side.js). */
+.side { display: none; }
+@media (min-width: 900px) {
+  .side { position: absolute; z-index: -1; top: 64px; right: max(40px, calc(50vw - 648px)); left: calc(max(40px, 50vw - 648px) + var(--task) + var(--gap)); display: block; height: calc(100vh - 64px); max-height: 700px; pointer-events: none; transition: opacity .5s; }
+  .side canvas { display: block; width: 100%; height: 100%; }
+  .side.gone { opacity: 0; }
+}
+@media (max-height: 800px) and (min-width: 900px) { .side { top: 54px; height: calc(100vh - 54px); } }
+@media (prefers-reduced-motion: reduce) { .side { transition: none; } .mycode { animation: none; } }
 
 /* Learn page (learn.js): one screen at a time, the panel stuck to the bottom of the screen. */
 body.learn { display: flex; flex-direction: column; min-height: 100vh; max-width: 620px; padding-bottom: 0; }
@@ -401,13 +416,13 @@ body.learn { display: flex; flex-direction: column; min-height: 100vh; max-width
 .learn h1 { margin: 2px 0 14px; font-size: 1.45rem; line-height: 1.35; letter-spacing: 0; }
 .learn h1:focus { outline: none; }
 .learn .note { margin: 8px 0; }
-/* The question's code: a flat window with a file name. Answers below are raised, lettered cards. */
+/* The question's code: a flat window. Answers below are lettered cards. */
 /* One text column 32px in from the edge of the output and the code; the arrows sit in that gutter. */
 .win { margin: 0 0 12px; padding-bottom: 8px; border-radius: 12px; background: var(--surface); overflow: hidden; }
 .win .file { height: 36px; margin-bottom: 8px; padding: 0 12px 0 32px; background: var(--field); color: var(--ink-2); font-size: 13px; line-height: 36px; }
 .win pre { margin: 0; padding: 0 12px 0 32px; border-radius: 0; font-size: 16px; line-height: 1.8; }
-.win .ln { display: block; position: relative; min-height: 36px; margin: 0 -12px 0 -32px; padding: 0 12px 0 32px; line-height: 36px; }
-.win .ln.at { background: var(--surface-2); }
+.win .ln { display: block; position: relative; min-height: 36px; margin: 0 -12px 0 -20px; padding: 0 12px 0 32px; line-height: 36px; }
+.win .ln.at { background: #f9e2af26; }
 .win .ln.at::before { content: "\25B6\FE0E"; position: absolute; left: 12px; color: var(--go); font-size: 12px; }
 .win .ln.at.step::before { animation: arrive .28s ease-out; }
 @keyframes arrive { from { transform: translateY(-10px); opacity: 0; } }
@@ -447,8 +462,8 @@ body.learn { display: flex; flex-direction: column; min-height: 100vh; max-width
 @keyframes open { from { max-height: 0; } }
 /* Printed lines sit at the bottom, as in the mockup (learn.js puts them in one span). */
 .output pre { display: flex; flex-direction: column; justify-content: flex-end; min-height: 96px; margin: 0; padding: 8px 12px 8px 30px; border-radius: 0; background: none; font-size: 16px; line-height: 1.8; }
-.output.right { border-color: var(--go); background: var(--go); }
-.output.right .head { color: var(--go-ink); }
+.output.right { border-color: var(--right); background: var(--right); }
+.output.right .head { color: var(--right-ink); }
 .output.wrong { border-color: var(--bad); background: var(--bad); }
 .output.wrong .head { color: var(--bad-ink); }
 .output.fresh { animation: tint .45s; }
@@ -470,21 +485,21 @@ body.learn { display: flex; flex-direction: column; min-height: 100vh; max-width
 .cols .choice { flex: 1; min-width: 0; flex-direction: column; justify-content: flex-start; align-items: flex-start; margin-right: 10px; padding: 10px 8px; }
 .cols .choice b { margin: 0 0 8px; }
 .cols .choice span { font-family: var(--code); }
-.choice:active:not(:disabled), .chips button:active:not(:disabled) { transform: translateY(4px); box-shadow: none; }
+.choice:active:not(:disabled) { transform: translateY(4px); box-shadow: none; }
 .choice.picked { border-color: var(--go); box-shadow: 0 4px 0 var(--go-lip); }
 .choice.picked b { border-color: var(--go); background: var(--go); color: var(--go-ink); }
 .choice.wrong { border-color: var(--bad); box-shadow: 0 4px 0 var(--bad); }
 .choice.wrong b { border-color: var(--bad); background: var(--bad); color: var(--paper); }
 .choice.picked:disabled, .slot:disabled { opacity: 1; }
-.slot { min-width: 46px; height: 28px; margin: 0; padding: 0 8px; border: 2px solid var(--ink-2); border-radius: 6px; background: var(--field); font: 15px/22px var(--code); vertical-align: middle; }
+.slot { min-width: 46px; height: 28px; margin: 0; padding: 0 8px; border: 1px solid var(--ink-2); border-radius: 6px; background: var(--field); font: 15px/24px var(--code); vertical-align: middle; }
 .slot.cur { border-color: var(--go); }
 .slot.cur::after { content: ""; display: inline-block; width: 2px; height: 16px; background: var(--go); vertical-align: middle; animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 .slot.wrong { border-color: var(--bad); background: var(--no-wash); }
 .chips { display: flex; flex-wrap: wrap; align-items: center; margin-top: 16px; }
-.chips button { height: 44px; margin: 0 8px 12px 0; font-family: var(--code); box-shadow: 0 3px 0 var(--line); }
-.chips button.over { margin: 0 0 12px auto; padding: 8px 0; background: none; box-shadow: none; color: var(--ink-2); font-family: inherit; }
-.idea { padding: 16px; border-radius: 16px; background: var(--surface); font-size: 17px; }
+.chips button { height: 44px; margin: 0 8px 12px 0; border: 1px solid var(--low); border-radius: 12px; background: var(--surface); font-family: var(--code); }
+.chips button.over { margin: 0 0 12px auto; padding: 8px 0; border: 0; background: none; color: var(--ink-2); font-family: inherit; }
+.idea { padding: 16px; border: 1px solid var(--rule); border-radius: 16px; background: var(--surface); font-size: 17px; }
 .idea p { margin: 0 0 10px; }
 .idea p:last-child { margin: 0; }
 .learn .art { min-height: 0; margin: 0 0 12px; padding: 12px; }
@@ -495,7 +510,7 @@ body.learn { display: flex; flex-direction: column; min-height: 100vh; max-width
 .learn .panel:not(.right):not(.wrong) { background: var(--paper); }
 .learn .panel .fb { min-height: 0; overflow: auto; margin: 0 0 12px; font-weight: 400; }
 .learn .panel .fb:empty { margin: 0; }
-.learn .panel.right strong { color: var(--go); }
+.learn .panel.right strong { color: var(--right); }
 .learn .panel.wrong strong { color: var(--bad); }
 .learn .panel .row { flex: none; margin-top: 0; }
 /* One line, the green button taking the rest; it moves to its own full line when the words do not fit. */
@@ -512,22 +527,6 @@ body.learn { display: flex; flex-direction: column; min-height: 100vh; max-width
 .learn main.leave { transform: translateX(-60px); opacity: 0; transition: transform .4s ease-in, opacity .4s; }
 .learn main.appear { animation: appear .4s; }
 @keyframes appear { from { opacity: 0; } }
-
-/* Lesson page on wide screens: the question beside the drawing */
-@media (min-width: 900px) {
-  body.lesson { max-width: 1120px; }
-  .lesson .intro { max-width: 70ch; }
-  .stage { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; align-items: start; }
-  .task { display: block; }
-  .stage .panel { position: relative; display: block; max-height: none; margin: 8px 0 0; padding: 0; }
-  .stage .panel.right, .stage .panel.wrong { padding: 4px 4px 4px 12px; border-radius: 12px; }
-  .stage label { margin: 16px 0 12px; }
-  .stage label input, .stage label textarea { margin-top: 6px; }
-  .lesson #status { padding-left: 12px; }
-  .stage .panel:not(.right):not(.wrong) { background: none; }
-  .art { min-height: 380px; margin: 0; }
-  .art .figure { max-height: 330px; }
-}
 
 /* Code windows are Catppuccin Mocha in both themes: the colours are swapped for everything inside them. */
 .win, .run-code, .codebox { --surface: #1e1e2e; --surface-2: #313244; --field: #181825; --ink: #cdd6f4; --ink-2: #a6adc8; --go: #a6e3a1; --bad: #f38ba8; --no-wash: #45293a; color: var(--ink); }
@@ -549,9 +548,9 @@ pre, input.code, textarea.code, .keys button, .vars, .cols .choice span, .slot, 
 /* "Let's fix this idea" (fix-view.js): the card under a missed question, then similar questions. */
 .fix:empty { display: none; }
 .fix { margin: 12px 0; }
-.fix .card { padding: 16px; border-radius: 16px; background: var(--surface); scroll-margin-top: 8px; }
+.fix .card { padding: 16px; border: 1px solid var(--rule); border-radius: 16px; background: var(--surface); scroll-margin-top: 8px; }
 .fix .card:focus { outline: none; }
-.fix .kicker { margin: 0; color: var(--go); font-size: 14px; font-weight: 600; }
+.fix .kicker { margin: 0; color: var(--low); font-size: 15px; }
 .fix h3 { margin: 4px 0 8px; font-size: 1.2rem; font-weight: 600; line-height: 1.3; }
 .fix .hook { font-weight: 600; }
 .fix .card .win { margin: 12px 0; }
@@ -585,8 +584,8 @@ pre, input.code, textarea.code, .keys button, .vars, .cols .choice span, .slot, 
 .asked p code, .asked h3 code { padding: 1px 6px; border-radius: 6px; background: var(--surface-2); font: 14.5px/1.5 var(--code); font-variant-ligatures: none; overflow-wrap: anywhere; }
 .asked h3 code { font-size: 1rem; }
 .asked .result code { background: none; padding: 0; }
-.asked .choice.true { border-color: var(--go); box-shadow: 0 4px 0 var(--go-lip); }
-.asked .choice.true b { border-color: var(--go); background: var(--go); color: var(--go-ink); }
+.student .choice.picked:disabled, .asked .choice.true { border-color: var(--right); }
+.student .choice.picked:disabled b, .asked .choice.true b { border-color: var(--right); background: var(--right); color: var(--right-ink); }
 .asked .choice:disabled { opacity: 1; }
 .asked .choice:disabled:not(.true):not(.wrong) { opacity: .55; }
 /* The rounds of the loop, one pill each. */
@@ -596,7 +595,7 @@ pre, input.code, textarea.code, .keys button, .vars, .cols .choice span, .slot, 
 .rounds li.on { border-color: var(--go); }
 
 /* Python stopped (errors.js): said plainly, in the page's own colours. Nothing was judged, so nothing is red. */
-.halt { margin: 8px 0 12px; padding: 14px 16px 12px; border-radius: 12px; background: var(--surface); scroll-margin-bottom: calc(45vh + 12px); }
+.halt { margin: 8px 0 12px; padding: 14px 16px 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); scroll-margin-bottom: calc(45vh + 12px); }
 .halt:empty { display: none; }
 .halt strong { display: block; font-size: 1.15rem; font-weight: 600; line-height: 1.35; }
 .halt p { margin: 4px 0 0; font-size: 16px; font-weight: 400; }
@@ -605,33 +604,107 @@ pre, input.code, textarea.code, .keys button, .vars, .cols .choice span, .slot, 
 .halt .own code { padding: 0; background: none; font-size: 13.5px; }
 .fix .card > .halt { background: var(--paper); }
 /* Inside a result it is the plain text under the title. */
-.panel .halt, .fix .result .halt { margin: 8px 0 0; padding: 0; border-radius: 0; background: none; }
+.panel .halt, .fix .result .halt { margin: 8px 0 0; padding: 0; border: 0; border-radius: 0; background: none; }
 .panel:not(.explains) .halt { margin-right: 8px; } /* ends where the buttons end; .explains has this space already */
 .fix .result .halt { margin-bottom: 8px; }
 .panel .halt strong, .fix .result .halt strong { font-size: 16px; }
 
-/* The main page has colours of its own: the flower of eight skills. turn.js draws on the same --paper. */
-body.eight { --paper: #f6f2e7; --surface: #fdfbf4; --surface-2: #eae5d5; --rule: #d5cfbb; --ink: #12291f; --ink-2: #3f584c; --low: #5d7265; --pill: #17382d; --pill-ink: #faf7ed; --hot: #a8430f; }
-:root[data-theme="dark"] body.eight { --paper: #06110e; --surface: #0a1814; --surface-2: #14271f; --rule: #26382f; --ink: #f4efe2; --ink-2: #c0cabd; --low: #97a59a; --pill: #f4efe2; --pill-ink: #06110e; --hot: #f6b25e; }
+/* The student pages. The trial pages and the teacher page have the same buttons, cards and code windows in another look (above),
+   so what differs stands here, with .student. */
+body.student { max-width: none; min-height: 100vh; padding: 0 max(40px, calc(50vw - 648px)); font-size: 16px; } /* full height: the theme animation paints what lies under it in the colour of the other pages */
+body.student::before { display: none; }
+.student button:active, .student button.go:active:not(:disabled), .student .choice:active:not(:disabled), .student .pieces button:active:not(:disabled) { transform: none; }
+.student button:focus-visible, .student a:focus-visible, .student summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* The top bar, with the student's name in it. */
+.student .prefs { flex: none; height: 64px; margin: 0; }
+.student .prefs button { background: none; color: var(--ink-2); }
+.student .prefs button:hover, .me summary:hover { background: var(--surface-2); color: var(--ink); }
+.student .brand .logo { width: 34px; height: 34px; }
+.student .prefs #who { max-width: 260px; margin: 0 10px 0 16px; overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
+.student header { justify-content: flex-start; margin: 0; }
+.student header a { padding: 5px 0; color: var(--low); font-size: 15px; text-decoration: none; }
+.student header a:hover { color: var(--ink); }
+.student header a + a { margin-left: 24px; }
+.student .crumb { color: var(--low); font-size: 15px; }
+/* Buttons: one filled, the others quiet. */
+.student button.go { margin-bottom: 0; padding: 11px 26px; border-radius: 26px; background: var(--pill); color: var(--pill-ink); box-shadow: none; }
+.student button.go:hover:not(:disabled) { opacity: .9; }
+.student .row { align-items: center; }
+.student .row button, .finish .choices button, .practise button { min-height: 44px; padding: 9px 20px; border-radius: 26px; }
+.student .row button.go, .finish .choices button.go { margin-bottom: 8px; padding: 10px 24px; }
+.student .row button:not(.go), .finish .choices button:not(.go), .practise button { background: none; color: var(--ink-2); }
+.student .row button.run, .student .panel.wrong .row button:not(.go):not(.next):not(:first-child), .finish .choices button:not(.go), .practise button { border: 1px solid var(--rule); color: var(--ink); }
+.student .row button:not(.go):hover:not(:disabled), .finish .choices button:not(.go):hover, .practise button:hover { background: var(--surface-2); color: var(--ink); }
+/* Code to read has a thin edge, a box to write in a stronger one. */
+.student .win, .student .run-code, .student .codebox { --go: #f9e2af; }
+:root[data-theme="dark"] .student .win, :root[data-theme="dark"] .student .run-code, :root[data-theme="dark"] .student .codebox { --surface: #0a1814; --surface-2: #14271f; --field: #0a1814; }
+.student .win { border: 1px solid var(--rule); border-radius: 16px; }
+.student .win pre { padding-top: 8px; padding-left: 20px; }
+.student .run-code > span[aria-current] { background: #f9e2af26; }
+.student .oslot + .oslot { border-top-color: var(--rule); }
+.student input, .student textarea { border-color: var(--low); }
+.student label > span { color: var(--ink-2); font-size: 15px; }
+.lesson .out, .student.learn .out { border: 1px solid var(--rule); border-radius: 12px; }
+.stage details { font-size: 15px; }
+/* Answers and results. */
+.student .panel.right, .student .panel.wrong { border-top: 0; }
+.student .choice { border-width: 1px; border-radius: 16px; background: var(--surface); box-shadow: none; }
+.student .choice b { border-width: 1px; line-height: 26px; }
+.student .choice:hover:not(:disabled) { background: var(--surface-2); }
+.student .choice kbd { background: none; color: var(--low); }
+.student .pieces button { border: 1px solid var(--low); border-radius: 12px; background: var(--surface); box-shadow: none; }
+.student .output { border-width: 1px; }
+.student .output:not(.right):not(.wrong) { border-color: var(--rule); }
+.student .output .head { text-transform: none; }
+/* Learn: one column, its buttons at the right end of it. */
+.student .kind { color: var(--low); font-size: 15px; font-weight: 400; }
+.student.learn .crumb, .student.learn .bar, .student.learn main, .student.learn .panel { width: 100%; max-width: 660px; margin-right: auto; margin-left: auto; }
+.student.learn .crumb { margin-bottom: 4px; }
+.student.learn h1 { margin: 2px 0 18px; }
+.student.learn .art { border: 1px solid var(--rule); }
+.student.learn .panel.right, .student.learn .panel.wrong { padding: 14px 18px; border-radius: 16px 16px 0 0; }
+@media (min-width: 900px) {
+  body.student.signin { padding: 0 40px; }
+  .student.learn .panel { padding-right: 0; padding-left: 0; }
+  .student.learn .panel .row { justify-content: flex-end; }
+  .student.learn .panel .row button { margin: 0 0 8px 8px; }
+  .student.learn .panel .row button.go { flex: none; min-width: 200px; }
+  .student.learn .panel .row button:first-child { margin-right: auto; margin-left: -20px; }
+}
+@media (max-height: 800px) and (min-width: 860px) { .student .prefs { height: 54px; } }
+@media (max-width: 899px) {
+  body.student { padding: 0 16px; }
+  .student header a { padding: 9px 0; }
+  .student.learn .panel.right, .student.learn .panel.wrong { padding-right: 10px; } /* its buttons have 8px on their right */
+}
+@media (max-width: 859px) {
+  .student .prefs { height: 60px; }
+  .student .prefs button, .me summary { min-width: 44px; min-height: 44px; }
+  .student .prefs .lang { padding: 6px 8px; white-space: nowrap; }
+  .student .prefs .theme-toggle { margin-left: 0; }
+}
+/* The student's name needs the room: the site's name is only read aloud. */
+@media (max-width: 519px) { .student .prefs #who { max-width: 45vw; } .student .brand > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
 
-body.eight { max-width: none; padding: 0; font-size: 16px; }
-.eight::before { display: none; }
-.eight button:active { transform: none; }
-.eight button:focus-visible, .eight a:focus-visible, .eight summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.eight .prefs { height: 64px; margin: 0; padding: 0 max(40px, calc(50vw - 648px)); }
-.eight .prefs button { background: none; color: var(--ink-2); }
-.eight .prefs button:hover, .me summary:hover { background: var(--surface-2); color: var(--ink); }
-.brand { margin-right: auto; color: var(--ink-2); font-size: 18px; line-height: 1.1; letter-spacing: -.01em; text-decoration: none; }
-.brand b { color: var(--ink); font-weight: 600; }
+/* After a sign-in the star flies to the main page and becomes the flower (hero.js). */
+.hero { position: fixed; z-index: 3; pointer-events: none; will-change: transform, opacity; }
+.leaving .welcome > * { opacity: 0; transition: opacity .16s; }
+.leaving .welcome > .logo { visibility: hidden; transition: none; }
+.arriving .prefs .brand, .arriving .head { animation: appear .6s .8s backwards; }
+.arriving .names a, .arriving .foot { animation: appear .5s 1.15s backwards; }
+
+/* The main page: the flower of eight skills. */
+body.eight { padding: 0; }
+.eight .prefs { padding: 0 max(40px, calc(50vw - 648px)); }
 .eight .status { margin: 0; padding: 6px 16px 14px; color: var(--ink-2); font-size: 15px; font-weight: 400; text-align: center; }
 .eight .status:empty { display: none; }
 /* The name in the top bar and what is behind it. A dot: there is something to do. */
-.me { position: relative; z-index: 3; margin: 0 4px 0 0; min-width: 0; } /* not on .prefs: the theme animation lifts the button out of it */
+.me { position: relative; z-index: 3; margin: 0 4px 0 0; min-width: 0; } /* not on .prefs: the theme animation lifts the logo and the button out of it */
 .me summary { display: flex; align-items: center; min-height: 40px; max-width: 220px; padding: 6px 12px; border-radius: 8px; color: var(--ink-2); list-style: none; }
 .me summary::-webkit-details-marker { display: none; }
 .me summary span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .me summary::after { content: ""; flex: none; width: 7px; height: 7px; margin: -4px 2px 0 9px; border: solid; border-width: 0 1.7px 1.7px 0; transform: rotate(45deg); }
-.me.due summary::before { content: ""; flex: none; width: 8px; height: 8px; margin-right: 8px; border-radius: 4px; background: var(--hot); }
+.me.due summary::before { content: ""; flex: none; width: 8px; height: 8px; margin-right: 8px; border-radius: 4px; background: var(--go); }
 .me div { position: absolute; top: 44px; right: 0; width: 250px; padding: 14px 16px 8px; border: 1px solid var(--rule); border-radius: 14px; background: var(--surface); }
 .me .note { margin: 0 0 8px; }
 .eight .me .link { display: block; min-height: 44px; margin: 0; padding: 4px 0; background: none; color: var(--ink); text-align: left; text-decoration: none; }
@@ -650,7 +723,7 @@ body.eight { max-width: none; padding: 0; font-size: 16px; }
 .eight .marks i { color: var(--ink-2); font-size: 18px; font-weight: 500; transform: translateX(-50%); }
 .eight .marks .mono { font-family: var(--code); font-variant-ligatures: none; }
 .eight .marks .off { opacity: .42; }
-.eight .marks .hoop { color: var(--hot); font-size: 15px; }
+.eight .marks .hoop { color: var(--go); font-size: 15px; }
 .eight .turn { position: absolute; z-index: 1; min-height: 36px; padding: 6px 16px; border: 1px solid var(--rule); border-radius: 18px; background: var(--paper); color: var(--ink-2); font-size: 15px; transform: translateX(-50%); visibility: hidden; opacity: 0; transition: opacity .3s; }
 .eight .turn:hover { border-color: var(--low); color: var(--ink); }
 [data-view="skill"] .turn.on { visibility: visible; opacity: 1; }
@@ -670,7 +743,7 @@ body.eight { max-width: none; padding: 0; font-size: 16px; }
 .names a { position: absolute; z-index: 1; padding: 6px 4px; border-radius: 10px; color: var(--ink); font-size: 17px; line-height: 1.15; text-align: center; text-decoration: none; transform: translateX(-50%); transition: left .6s cubic-bezier(.4, 0, .2, 1), top .6s cubic-bezier(.4, 0, .2, 1), color .2s; }
 .names b { display: block; font-weight: 500; }
 .names em { display: block; margin-top: 3px; color: var(--low); font-size: 14px; font-style: normal; font-variant-numeric: tabular-nums; }
-.names a:hover, .names .last, .names .on { color: var(--hot); }
+.names a:hover, .names .last, .names .on { color: var(--go); }
 .names .last b, .names .on b { font-weight: 700; }
 .names .from, .names .to { max-width: 170px; }
 .names .from { text-align: left; transform: translateY(-50%); }
@@ -681,7 +754,7 @@ body.eight { max-width: none; padding: 0; font-size: 16px; }
 .foot { position: absolute; z-index: 1; bottom: 14px; left: max(26px, calc(50vw - 662px)); right: max(26px, calc(50vw - 662px)); display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
 .foot a, .eight .review { min-height: 36px; margin: 0; padding: 6px 14px; border-radius: 10px; background: none; color: var(--ink-2); font-size: 16px; text-decoration: none; pointer-events: auto; }
 .foot a:hover, .eight .review:hover { background: var(--surface-2); color: var(--ink); }
-.eight .review.due { color: var(--hot); font-weight: 600; }
+.eight .review.due { color: var(--go); font-weight: 600; }
 
 /* A skill: the program on the left, its hills on the right. */
 .heading, .work { position: relative; z-index: 1; width: 448px; }
@@ -711,7 +784,7 @@ body.eight { max-width: none; padding: 0; font-size: 16px; }
 .work .out pre span.on { opacity: 1; transition: opacity .25s; }
 .ticks { display: flex; max-width: 300px; margin: 18px 0 14px; }
 .ticks i { flex: 1; height: 4px; margin-right: 5px; border-radius: 2px; background: var(--rule); }
-.ticks .y { background: var(--hot); }
+.ticks .y { background: var(--go); }
 .ticks .next { background: var(--low); }
 .acts { display: flex; align-items: center; }
 .acts .plain { margin-left: 6px; padding: 12px 16px; border-radius: 24px; color: var(--ink-2); text-decoration: none; }
@@ -721,23 +794,23 @@ body.eight { max-width: none; padding: 0; font-size: 16px; }
 /* The 24 lessons from class. Nothing is drawn here: the page scrolls as usual. */
 .eight #app[data-view="class"] { height: auto; padding-bottom: 48px; }
 [data-view="class"] .heading, [data-view="class"] .work { width: auto; }
-.class-list { max-width: 860px; }
-.class-list .built { margin: 0 0 16px; color: var(--low); font-size: 15px; }
-.class-list ol { margin: 0; padding: 0; list-style: none; }
+.class-list { display: flex; align-items: flex-start; }
+.class-list ol { flex: 1; min-width: 0; max-width: 860px; margin: 0; padding: 0; list-style: none; }
 .class-list li { display: flex; align-items: center; border-bottom: 1px solid var(--rule); }
 .class-list li > a:first-child { display: flex; flex: 1; align-items: center; justify-content: space-between; min-width: 0; min-height: 48px; padding: 6px 10px 6px 0; color: var(--ink-2); text-decoration: none; }
 .class-list li > a:first-child:hover, .class-list .started > a:first-child, .class-list .done > a:first-child { color: var(--ink); }
-.class-list .next .title { color: var(--hot); font-weight: 600; }
+.class-list .next .title { color: var(--go); font-weight: 600; }
 .class-list .info { color: var(--low); font-size: 15px; font-variant-numeric: tabular-nums; }
 .class-list .study { flex: none; padding: 9px 12px; background: none; color: var(--ink-2); font-size: 15px; font-weight: 500; }
 .class-list .study:hover { background: var(--surface-2); color: var(--ink); }
 /* Learn stands in a column, also beside a lesson that has none. */
 .class-list .study { width: 104px; }
 .class-list li > a:only-child { margin-right: 104px; }
+.class-list .board { position: -webkit-sticky; position: sticky; top: 24px; flex: 0 1 380px; margin: 0 0 0 48px; }
+.class-list .board-art { height: 220px; }
 
 /* A low window, a narrow one, a phone: there everything stands in one column and the picture has a place of its own. */
 @media (max-height: 800px) and (min-width: 860px) {
-  .eight .prefs { height: 54px; }
   .eight #app { height: calc(100vh - 54px); }
   .eight .head { padding-top: .6vh; }
   .eight .head h1 { font-size: 46px; }
@@ -763,13 +836,11 @@ body.eight { max-width: none; padding: 0; font-size: 16px; }
   .work .code { font-size: 12.8px; }
   .eight .head h1 { font-size: 46px; }
   .names a { font-size: 15px; }
+  .class-list .board { display: none; }
 }
 @media (max-width: 859px) {
-  .eight .prefs { height: 60px; padding: 0 16px; }
-  .eight .prefs button, .me summary { min-width: 44px; min-height: 44px; }
+  .eight .prefs { padding: 0 16px; }
   .me summary { max-width: 26vw; padding: 6px 4px; }
-  .eight .prefs .lang { padding: 6px 8px; white-space: nowrap; }
-  .eight .prefs .theme-toggle { margin-left: 0; }
   .eight #app { display: flex; flex-direction: column; height: auto; min-height: 0; padding: 0 16px 36px; overflow: visible; }
   .eight .head { padding: 12px 0 0; text-align: left; }
   .eight .head h1 { font-size: 36px; }
@@ -800,39 +871,30 @@ body.eight { max-width: none; padding: 0; font-size: 16px; }
   .eight .turn { position: static; order: 1; align-self: center; min-height: 44px; margin-bottom: 8px; border-radius: 22px; transform: none; }
   .foot { position: static; order: 4; margin: 6px -14px 0; }
   .foot a, .eight .review { min-height: 44px; padding: 10px 14px; }
+  .class-list { display: block; }
   .class-list li { flex-wrap: wrap; padding-bottom: 4px; }
   .class-list li > a:first-child { flex: 0 0 100%; min-height: 44px; padding-right: 0; }
   .class-list .info { max-width: none; white-space: nowrap; }
   .class-list .study { min-height: 44px; padding-left: 0; text-align: left; }
   .class-list .study:hover { background: none; }
   .class-list li > a:only-child { margin-right: 0; }
+  .class-list .board { position: static; margin: 28px 0 0; }
 }
-/* The student's name needs the room of the site's name. */
-@media (max-width: 519px) { .me { margin-right: auto; } .me summary { max-width: 45vw; } .brand { display: none; } }
+@media (max-width: 519px) { .me summary { max-width: 45vw; } }
 @media (max-width: 380px) { .work .code { font-size: 11.6px; } .eight .head h1 { font-size: 32px; } }
 @media (prefers-reduced-motion: reduce) { .eight *, .eight *::after { transition: none !important; animation: none !important; } }
 
 /* "My gaps" (home.js) and the daily review (lesson.js). */
+.gapscreen { max-width: 660px; }
 .gapscreen > .link { margin: 0 0 8px -4px; min-height: 44px; }
 .gaps, .returns { list-style: none; margin: 0 0 20px; padding: 0; }
-.gaps li, .returns li { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding: 12px 14px; border-radius: 12px; background: var(--surface); }
 .gaps li > span:first-child, .returns li > span:first-child { min-width: 0; }
 .gaps li > span:last-child, .returns li > span:last-child { margin-left: 12px; white-space: nowrap; }
 .gapscreen > .go { display: block; width: 100%; }
 .panel .fb > span.when { display: block; margin-top: 6px; font-weight: 600; }
 .stage.reviewing .art:empty { display: none; }
-.meter { display: flex; margin: 0 -3px 16px; }
-.meter i { flex: 1; height: 10px; margin: 0 3px; border-radius: 5px; background: var(--surface-2); }
-.meter i.on { background: var(--go); }
-/* Where the student is in a skill (lesson.js). */
-.meter i.now { background: var(--ink-2); }
-.meter i.on.now { background: var(--go); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--go); }
-@media (min-width: 900px) {
-  /* One column: with no tower, a second one would stay empty. */
-  body.lesson.reviewing { max-width: 672px; }
-  .stage.reviewing { grid-template-columns: minmax(0, 1fr); }
-  .stage.reviewing .art { min-height: 0; }
-}
+.meter { display: flex; margin: 0 -3px; padding: 15px 0; }
+.meter i { flex: 1; margin: 0 3px; }
 
 /* The "Trial page" tab: what the results mean, and the nine tasks of one student. */
 .means { margin: 16px 0 24px; padding: 14px 16px; border-radius: 12px; background: var(--surface); }
@@ -841,3 +903,4 @@ body.eight { max-width: none; padding: 0; font-size: 16px; }
 .tasks td pre { margin: 6px 0; }
 .tasks tr.stuck td:first-child { font-weight: 600; }
 .tasks td .note, .tasks td details { font-weight: 400; }
+

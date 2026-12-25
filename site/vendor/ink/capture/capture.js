@@ -85,6 +85,8 @@ export async function capturePage(theme       , scale        , maxTextureSize   
       doc.head.appendChild(still);
       // Its text would be drawn at the top left.
       doc.querySelectorAll('noscript').forEach((el) => el.remove());
+      // Local change: a canvas is copied in the colours it has now, so the main page (skills-page.js) draws its picture again in this theme.
+      document.dispatchEvent(new CustomEvent('ink-copy', { detail: { doc, theme } }));
       // The live toggle is drawn above the overlay, so leave a hole for it. `visibility`
       // (not data-html2canvas-ignore) keeps its box in the layout so the nav doesn't shift.
       doc.querySelectorAll             ('[data-ink-live]').forEach((el) => {

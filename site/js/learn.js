@@ -507,7 +507,7 @@ async function start() {
     screen.out.textContent = ''; // the old output is not the solution's
   });
   skip.onclick = act(() => { lesson.skip(); screen.skipped = true; });
-  all.onclick = () => { location.href = './'; };
+  all.onclick = () => { location.href = './#class'; };
 
   render();
   addEventListener('pageshow', e => { if (e.persisted) isMe(); });

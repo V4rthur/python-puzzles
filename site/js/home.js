@@ -4,22 +4,20 @@ import { schedule, dueNow, coming, daysUntil } from './review.js';
 import { nextTwin, dayOf } from './twins.js';
 import { autoItems } from './core.js';
 import IDEAS from '../concepts/python.js';
+import * as store from './store.js';
 import { storage, getStudent, setStudent, same, syncStudent, clearStudent, load, merge, forget, showCode, progressRows,
   continueTarget, reviewUrl, saveRun, loadLearn, loadChecks, loadSeen, syncReviews } from './store.js';
-import { cover, tower, connector } from './figures.js';
+import { PATH, solvedIn } from './skills.js';
+import { showSkills } from './skills-page.js';
+import { cover, tower } from './figures.js';
 import { T, el, tx, configured, NOT_CONFIGURED, startSync, towersBuilt } from './ui.js';
 
 const app = document.getElementById('app');
 const STATES = {
-  new: T('Not started', 'Boshlanmagan'),
   started: T('Started', 'Boshlangan'),
   done: T('Done', 'Bajarildi'),
-  soon: T('Soon', 'Tez orada'),
   unknown: T('Score not available', "Natija ko'rinmayapti"),
 };
-
-// How far right each stop on the path sits, as a share of the width set in CSS; repeats.
-const OFFSETS = [0, 1, .35, .9, .2];
 
 const queue = startSync(document.getElementById('status'), storage);
 
@@ -231,9 +229,20 @@ function gapsScreen(loaded) {
     ...(due.length ? [start] : []));
 }
 
-function lessonList(student, loaded, heading) {
-  const { rows, done, total } = progressRows(LESSONS, loaded, load);
-  const target = continueTarget(rows, load);
+// A quiet button that opens the code screen, the code field or "My gaps".
+function opens(screen, student, text) {
+  const button = tx(el('button', { type: 'button', className: 'link' }), text);
+  button.onclick = () => { shown = { screen, student }; render(); };
+  return button;
+}
+
+// The site's name at the left of the top bar, on the main page only: the other screens have it as their heading.
+const brand = el('a', { className: 'brand', href: './' }, el('span', { className: 'en', lang: 'en' }, 'Python ', el('b', { textContent: 'puzzles' })),
+  el('span', { className: 'uz', lang: 'uz' }, 'Python ', el('b', { textContent: 'boshqotirmalari' })));
+
+// Behind the name in the top bar: the group, the personal code and the way out.
+let menu = null;
+function nameMenu(student) {
   const out = tx(el('button', { type: 'button', className: 'link' }), T('Not you?', 'Bu siz emasmisiz?'));
   out.onclick = () => {
     // Saved answers are removed only when nothing is still waiting to be sent. Both are asked again after the dialog.
@@ -244,24 +253,31 @@ function lessonList(student, loaded, heading) {
     } else if (same(student)) clearStudent();
     render();
   };
-  // A quiet button that opens the code screen or the code field.
-  const opens = (screen, text) => {
-    const button = tx(el('button', { type: 'button', className: 'link' }), text);
-    button.onclick = () => { shown = { screen, student }; render(); };
-    return button;
-  };
-  const mine = student.key ? [opens('code', T('My code', 'Mening kodim'))] : [];
-  const again = !student.key && taken && same(taken) ? [el('p', { className: 'note' },
-    tx(el('span'), T('Sign in again with your code to see your progress on other devices.',
-      "Boshqa qurilmadagi natijalarni ko'rish uchun kodingiz bilan qayta kiring.")),
-    opens('enter', T('Enter my code', 'Kodimni kiritish')))] : [];
+  const lost = !student.key && taken && same(taken), open = Boolean(menu && menu.open);
+  if (menu) menu.remove();
+  menu = el('details', { className: lost ? 'me due' : 'me', open }, el('summary', {}, el('span', { textContent: student.name })),
+    el('div', {}, el('p', { className: 'note' }, tx(el('span'), T('Group', 'Guruh')), ` ${student.code}`),
+      ...(lost ? [tx(el('p', { className: 'note' }), T('Sign in again with your code to see your progress on other devices.',
+        "Boshqa qurilmadagi natijalarni ko'rish uchun kodingiz bilan qayta kiring.")), opens('enter', student, T('Enter my code', 'Kodimni kiritish'))] : []),
+      ...(student.key ? [opens('code', student, T('My code', 'Mening kodim'))] : []), out));
+  document.querySelector('.prefs').prepend(brand);
+  document.querySelector('.prefs .lang').before(menu);
+}
+document.addEventListener('click', e => { if (menu && !menu.contains(e.target)) menu.open = false; });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !menu || !menu.open) return;
+  menu.open = false;
+  menu.firstChild.focus();
+});
+
+// The 24 lessons from class, in the teaching order, under a line that says how many are finished.
+function classList({ rows, done, total }) {
+  const target = continueTarget(rows, load);
   const title = row => T(row.no ? `${row.no}. ${row.title.en}` : row.title.en, row.no ? `${row.no}. ${row.title.uz}` : row.title.uz);
-  const href = row => `lesson.html?q=${row.quiz}`;
   // The link to a lesson's learning screens, if it has them.
   const study = row => {
     if (!LEARN.includes(row.quiz)) return [];
-    const named = title(row);
-    const link = tx(el('a', { className: 'study', href: `learn.html?l=${row.quiz}` }), T('Learn', "O'rganish"));
+    const named = title(row), link = tx(el('a', { className: 'study', href: `learn.html?l=${row.quiz}` }), T('Learn', "O'rganish"));
     link.append(tx(el('span', { className: 'vh' }), T(`: ${named.en}`, `: ${named.uz}`)));
     if (loadLearn(row.quiz)?.done) {
       const tick = el('span', { textContent: ' ✓' });
@@ -270,66 +286,43 @@ function lessonList(student, loaded, heading) {
     }
     return [link];
   };
-  // Puzzles that are ready are stops on the path; the rest wait in a short list. Both keep the teaching order.
-  const ready = rows.filter(r => r.quiz), offset = i => OFFSETS[i % OFFSETS.length];
-  const path = el('ol', { className: 'path' }, ...ready.map((row, i) => {
+  const bar = el('progress', { max: total, value: done });
+  bar.setAttribute('aria-label', 'Progress / Natija');
+  return el('div', { className: 'class-list' }, tx(el('p', { className: 'built' }), towersBuilt(done, total)), bar, el('ol', {}, ...rows.filter(r => r.quiz).map(row => {
     // A lesson not begun says nothing: 24 rows of "Not started, Best 0/9" would bury the next step.
     const info = el('span', { className: 'info' });
     if (row.state !== 'new') info.append(tx(el('span'), STATES[row.state]));
-    if (row.state !== 'new' && row.max != null) info.append(tx(el('span', { className: 'best' }), T(`Best ${row.best}/${row.max}`, `Eng yaxshi: ${row.best}/${row.max}`)));
-    // A finished stop's drawing turns green and gets a tick; its "Done" text tells screen readers.
-    const art = [cover(row.quiz)];
-    if (row.state === 'done') {
-      const badge = el('span', { className: 'badge', textContent: '✓' });
-      badge.setAttribute('aria-hidden', 'true');
-      art.push(badge);
-    }
-    const stop = el('li', { className: 'stop' }, ...(i < ready.length - 1 ? [connector(offset(i), offset(i + 1))] : []),
-      el('a', { href: href(row) }, el('span', { className: 'disc' }, ...art),
-        el('span', { className: 'text' }, tx(el('span', { className: 'title' }), title(row)), info)), ...study(row));
-    stop.style.setProperty('--o', offset(i));
-    if (row.state === 'done') stop.classList.add('done');
-    if (row === target?.row) stop.classList.add('now');
-    return stop;
-  }));
-  let next = null;
-  if (target) {
-    const { row, label } = target;
-    // Not '.next': the lesson page's Next button has that class.
-    const go = tx(el('a', { className: 'go', href: href(row) }), label === 'start' ? T('Start', 'Boshlash') : T('Continue', 'Davom etish'));
-    // On a phone the title above is hidden, so a screen reader gets it from the link itself.
-    const named = title(row);
-    go.append(tx(el('span', { className: 'vh' }), T(`: ${named.en}`, `: ${named.uz}`)));
-    next = el('div', { className: 'upnext' }, cover(row.quiz),
-      tx(el('p', { className: 'crumb' }), T(`Lesson ${row.no} · ${row.best} of ${row.max} points`, `${row.no}-dars · ${row.max} balldan ${row.best} ball`)),
-      tx(el('h2'), row.title), go, ...study(row));
-    next.setAttribute('data-ink-live', ''); // stays above the theme animation's snapshot
-  }
-  const soon = el('ol', { className: 'lessons' }, ...rows.filter(r => !r.quiz).map(row =>
-    el('li', {}, el('div', { className: 'soon' }, tx(el('span'), title(row)), tx(el('span', { className: 'info' }), STATES.soon)))));
-  const bar = el('progress', { max: total, value: done });
-  bar.setAttribute('aria-label', 'Progress / Natija');
-  const items = gaps(loaded), today = dayOf(new Date()), count = dueNow(items, today).length;
-  // Quiet: Continue stays the one green button.
-  const retry = opens('gaps', count ? T(`Review ${count} today`, `Bugun takrorlash (${count})`) : T('My gaps', "Bo'shliqlarim"));
-  retry.className = 'retry';
-  return el('div', {},
-    el('p', { className: 'who' }, el('strong', { textContent: student.name }), ` · ${student.code} `, ...mine, out),
-    el('div', { className: 'cols' },
-      el('div', {}, heading, ...(next ? [next] : []),
-        tx(el('p', { className: 'progress' }), towersBuilt(done, total)),
-        bar, ...(items.length ? [retry] : []), ...again),
-      el('div', {}, path, ...(soon.childElementCount ? [tx(el('h2'), T('Coming soon', 'Tez orada')), soon] : []))));
+    if (row.state !== 'new' && row.max != null) info.append(tx(el('span'), T(`Best ${row.best}/${row.max}`, `Eng yaxshi: ${row.best}/${row.max}`)));
+    return el('li', { className: row === target?.row ? `${row.state} next` : row.state },
+      el('a', { href: `lesson.html?q=${row.quiz}` }, tx(el('span', { className: 'title' }), title(row)), info), ...study(row));
+  })));
 }
 
+function mainPage(student, loaded) {
+  const progress = progressRows(LESSONS, loaded, load), items = gaps(loaded), count = dueNow(items, dayOf(new Date())).length;
+  const last = store.loadSkill ? store.loadSkill() : null; // for some minutes after a release a browser may still have the old store.js
+  const review = opens('gaps', student, count ? T(`Review ${count} today`, `Bugun takrorlash (${count})`) : T('My gaps', "Bo'shliqlarim"));
+  review.className = count ? 'review due' : 'review';
+  nameMenu(student);
+  showSkills(app, { solved: Object.fromEntries(PATH.map(s => [s.id, solvedIn(s, loaded, load)])), last: PATH.some(s => s.id === last) ? last : null,
+    note: null, gaps: items.length ? review : null, lessons: () => classList(progress) });
+}
+
+// The screen that was asked for, or null: the main page.
+const screenOf = student => shown && same(shown.student) && student ? shown.screen : null;
+
 async function render() {
-  const loaded = await quizzes, student = getStudent();
+  const { classList: classes } = document.body, before = getStudent();
+  classes.toggle('eight', Boolean(before) && !screenOf(before)); // before the wait: the colours must not flash
+  const loaded = await quizzes, student = getStudent(), screen = screenOf(student);
+  classes.toggle('eight', Boolean(student) && !screen);
+  if (student && !screen) return mainPage(student, loaded);
+  if (menu) menu.remove();
+  menu = null;
+  brand.remove();
   app.textContent = '';
-  const heading = tx(el('h1'), T('Python puzzles', 'Python boshqotirmalari'));
-  if (!student) return void app.append(welcome(loaded, heading));
-  const screen = shown && same(shown.student) ? shown.screen : null;
-  app.append(screen === 'code' ? codeScreen(student) : screen === 'enter' ? codeEntry(student)
-    : screen === 'gaps' ? gapsScreen(loaded) : lessonList(student, loaded, heading));
+  if (!student) return void app.append(welcome(loaded, tx(el('h1'), T('Python puzzles', 'Python boshqotirmalari'))));
+  app.append(screen === 'code' ? codeScreen(student) : screen === 'enter' ? codeEntry(student) : gapsScreen(loaded));
 }
 
 // The first screen: a finished tower, what students will do, and the sign-in form.

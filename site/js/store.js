@@ -152,6 +152,15 @@ export function createStore(storage) {
       const key = keyFor('twins~seen'), data = key ? read(key) : null;
       return isObject(data) ? data : {};
     },
+    // The skill practised last: its petal is the orange one.
+    saveSkill(id) {
+      const key = keyFor('skill~last');
+      return key ? write(key, id) : false;
+    },
+    loadSkill() {
+      const key = keyFor('skill~last');
+      return key ? read(key) : null;
+    },
     // A learning lesson's progress (learn.html). '~' keeps it apart from quiz data; merge never writes it.
     saveLearn(quizId, progress) {
       const key = keyFor(`learn~${quizId}`);
@@ -167,7 +176,8 @@ export function createStore(storage) {
 
 export const storage = (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })();
 export const { getStudent, setStudent, same, syncStudent, syncReviews, loadChecks, saveCheck, clearStudent, load,
-  save, merge, forget, saveRun, loadRun, saveLearn, loadLearn, saveSeen, loadSeen } = createStore(storage);
+  save, merge, forget, saveRun, loadRun, saveLearn, loadLearn, saveSeen, loadSeen,
+  saveSkill, loadSkill } = createStore(storage);
 
 export const reviewUrl = item => `lesson.html?q=${item.quiz}&review=1#${item.qid}`;
 

@@ -1,6 +1,5 @@
 // The situations and small rules of the page try-stuck.html. Design: docs/superpowers/specs/2026-12-23-where-are-you-stuck-design.md
 import { T } from '../js/ui.js';
-import { LESSONS } from '../js/lessons.js';
 
 // What the program has to do, in plain words: the student has not met the names of the skills yet.
 const DOES = {
@@ -14,14 +13,14 @@ const DOES = {
 };
 export const doing = id => DOES[id];
 
-// `page`: the skill's own page. Until it has one, `lesson` is where to go over it again.
+// `page`: the skill's own page, which needs no sign-in.
 export const SKILLS = {
-  clean: { name: T('Clean it', 'Tozalang'), sign: T('the same thing, written differently', 'bir xil narsa, har xil yozilgan'), lesson: 2 },
-  look: { name: T('Look it up', 'Mosini toping'), sign: T('the price of this item', 'shu narsaning narxi'), lesson: 4 },
-  keep: { name: T('Keep some', 'Keraklisini qoldiring'), sign: T('only those that…', 'faqat … bo\'lganlari'), lesson: 5 },
-  survive: { name: T('Survive bad data', "Xato ma'lumotga tayyor turing"), sign: T('some are missing or damaged', "ba'zilari yo'q yoki buzilgan"), lesson: 5 },
-  add: { name: T('Add it up', 'Jamlang'), sign: T('altogether', "hammasi bo'lib"), lesson: 6 },
-  best: { name: T('Find the best', 'Eng yaxshisini toping'), sign: T('the most, the cheapest, the winner', "eng ko'p, eng arzon, g'olib"), lesson: 6 },
+  clean: { name: T('Clean it', 'Tozalang'), sign: T('the same thing, written differently', 'bir xil narsa, har xil yozilgan') },
+  look: { name: T('Look it up', 'Mosini toping'), sign: T('the price of this item', 'shu narsaning narxi') },
+  keep: { name: T('Keep some', 'Keraklisini qoldiring'), sign: T('only those that…', 'faqat … bo\'lganlari') },
+  survive: { name: T('Survive bad data', "Xato ma'lumotga tayyor turing"), sign: T('some are missing or damaged', "ba'zilari yo'q yoki buzilgan") },
+  add: { name: T('Add it up', 'Jamlang'), sign: T('altogether', "hammasi bo'lib") },
+  best: { name: T('Find the best', 'Eng yaxshisini toping'), sign: T('the most, the cheapest, the winner', "eng ko'p, eng arzon, g'olib") },
   count: { name: T('Count by name', "Nomi bo'yicha sanang"), sign: T('how many of each', 'har biridan nechta'), page: 'try-count.html' },
 };
 
@@ -87,15 +86,14 @@ export function startHere(results) {
   return null;
 }
 
-// What the green card and the green button of the result say. A lesson opens only for a student who has signed in.
+// What the green card and the green button of the result say. The skill opens on the main page, which asks a stranger to sign in first.
 export function nextStep(results, signedIn) {
   const id = startHere(results), skill = SKILLS[id || 'count'], open = { button: T('Open Count by name', 'Sahifani ochish'), href: skill.page };
   if (!id) return { title: T('A whole task, alone', "Butun masala, o'zingiz"), ...open,
     text: T('You did all seven. Now try one with an empty box: press "Try it alone first" there.', "Yettitasini ham bajardingiz. Endi bo'sh oynada bittasini yeching: u yerda \"Avval o'zim urinib ko'raman\" tugmasini bosing.") };
-  if (skill.page) return { title: skill.name, ...open,
+  if (skill.page && !signedIn) return { title: skill.name, ...open,
     text: T('Eight short steps, then one task alone. About 15 minutes.', "Sakkizta qisqa qadam, keyin bitta masalani o'zingiz yechasiz. Taxminan 15 daqiqa.") };
-  const no = skill.lesson, { title, quiz } = LESSONS.find(l => l.no === no);
-  const again = T(`Go over it again in lesson ${no}, ${title.en}.`, `Uni ${no}-dars, ${title.uz} bo'limida takrorlang.`);
-  return signedIn ? { title: skill.name, text: again, button: T(`Open lesson ${no}`, `${no}-darsni ochish`), href: `learn.html?l=${quiz}` }
-    : { title: skill.name, text: T(`${again.en} Sign in with your group code, then open lesson ${no}.`, `${again.uz} Guruh kodingiz bilan kiring, keyin ${no}-darsni oching.`), button: T('Sign in', 'Kirish'), href: './' };
+  const go = T('Short exercises, one after another. Press Learn there if you want to go over it first.', "Ketma-ket qisqa mashqlar. Avval takrorlamoqchi bo'lsangiz, u yerda \"O'rganish\" tugmasini bosing.");
+  return { title: skill.name, href: `./#${id}`, ...(signedIn ? { text: go, button: T('Open this skill', "Ko'nikmani ochish") }
+    : { text: T(`${go.en} Sign in with your group code first.`, `${go.uz} Buning uchun avval guruh kodingiz bilan kiring.`), button: T('Sign in', 'Kirish') }) };
 }

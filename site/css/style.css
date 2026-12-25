@@ -32,6 +32,8 @@ label { display: block; margin: 8px 0; }
 /* 16px: smaller text makes iPhones zoom in on focus. */
 input, textarea { display: block; width: 100%; margin-top: 3px; padding: 10px 11px; border: 1px solid var(--ink-2); border-radius: 12px; background: var(--field); color: var(--ink); font-family: inherit; font-size: 16px; line-height: 1.4; }
 textarea { resize: vertical; }
+/* Browsers hide this anyway; the theme animation's copy of the page needs to be told, or it shows hints and menus open. */
+details:not([open]) > :not(summary) { display: none !important; }
 details { margin: 6px 0; color: var(--ink-2); }
 summary { cursor: pointer; padding: 4px 0; }
 details p { margin: 4px 0 8px; }
@@ -139,6 +141,7 @@ progress::-moz-progress-bar { background: var(--go); }
 .practise small { display: block; color: var(--ink-2); }
 .practise button { flex: none; min-height: 44px; }
 
+/* shortcut: the rules for .path, .stop, .upnext, .lessons and .retry belong to the old home page. An old home.js in a browser still needs them for some minutes after the release of the new one: remove them in the release after that. */
 /* Home: the lessons are stops on a winding path. --shift is how far the path swings. */
 .path { --shift: 40px; list-style: none; padding: 0; margin: 0 0 32px; }
 .stop { position: relative; padding: 0 0 32px calc(var(--o) * var(--shift)); }
@@ -607,6 +610,208 @@ pre, input.code, textarea.code, .keys button, .vars, .cols .choice span, .slot, 
 .fix .result .halt { margin-bottom: 8px; }
 .panel .halt strong, .fix .result .halt strong { font-size: 16px; }
 
+/* The main page has colours of its own: the flower of eight skills. turn.js draws on the same --paper. */
+body.eight { --paper: #f6f2e7; --surface: #fdfbf4; --surface-2: #eae5d5; --rule: #d5cfbb; --ink: #12291f; --ink-2: #3f584c; --low: #5d7265; --pill: #17382d; --pill-ink: #faf7ed; --hot: #a8430f; }
+:root[data-theme="dark"] body.eight { --paper: #06110e; --surface: #0a1814; --surface-2: #14271f; --rule: #26382f; --ink: #f4efe2; --ink-2: #c0cabd; --low: #97a59a; --pill: #f4efe2; --pill-ink: #06110e; --hot: #f6b25e; }
+
+body.eight { max-width: none; padding: 0; font-size: 16px; }
+.eight::before { display: none; }
+.eight button:active { transform: none; }
+.eight button:focus-visible, .eight a:focus-visible, .eight summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.eight .prefs { height: 64px; margin: 0; padding: 0 max(40px, calc(50vw - 648px)); }
+.eight .prefs button { background: none; color: var(--ink-2); }
+.eight .prefs button:hover, .me summary:hover { background: var(--surface-2); color: var(--ink); }
+.brand { margin-right: auto; color: var(--ink-2); font-size: 18px; line-height: 1.1; letter-spacing: -.01em; text-decoration: none; }
+.brand b { color: var(--ink); font-weight: 600; }
+.eight .status { margin: 0; padding: 6px 16px 14px; color: var(--ink-2); font-size: 15px; font-weight: 400; text-align: center; }
+.eight .status:empty { display: none; }
+/* The name in the top bar and what is behind it. A dot: there is something to do. */
+.me { position: relative; z-index: 3; margin: 0 4px 0 0; min-width: 0; } /* not on .prefs: the theme animation lifts the button out of it */
+.me summary { display: flex; align-items: center; min-height: 40px; max-width: 220px; padding: 6px 12px; border-radius: 8px; color: var(--ink-2); list-style: none; }
+.me summary::-webkit-details-marker { display: none; }
+.me summary span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me summary::after { content: ""; flex: none; width: 7px; height: 7px; margin: -4px 2px 0 9px; border: solid; border-width: 0 1.7px 1.7px 0; transform: rotate(45deg); }
+.me.due summary::before { content: ""; flex: none; width: 8px; height: 8px; margin-right: 8px; border-radius: 4px; background: var(--hot); }
+.me div { position: absolute; top: 44px; right: 0; width: 250px; padding: 14px 16px 8px; border: 1px solid var(--rule); border-radius: 14px; background: var(--surface); }
+.me .note { margin: 0 0 8px; }
+.eight .me .link { display: block; min-height: 44px; margin: 0; padding: 4px 0; background: none; color: var(--ink); text-align: left; text-decoration: none; }
+.eight .me .link:hover { background: none; text-decoration: underline; }
+
+.eight #app { position: relative; height: calc(100vh - 64px); min-height: 540px; padding: 0 max(40px, calc(50vw - 648px)); overflow: hidden; }
+.picture, .eight .marks { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.picture { pointer-events: none; }
+.picture canvas { display: block; width: 100%; height: 100%; }
+.picture .ghost { position: absolute; left: 0; top: 0; opacity: 0; }
+.picture .ghost.gone { animation: gone .5s ease-out; }
+@keyframes gone { from { opacity: 1; } to { opacity: 0; } }
+.eight .marks { display: block; }
+.eight .marks b, .eight .marks i { position: absolute; font-style: normal; line-height: 1; white-space: nowrap; transition: opacity .25s; }
+.eight .marks b { font-weight: 600; letter-spacing: -.03em; transform: translate(-50%, -52%); }
+.eight .marks i { color: var(--ink-2); font-size: 18px; font-weight: 500; transform: translateX(-50%); }
+.eight .marks .mono { font-family: var(--code); font-variant-ligatures: none; }
+.eight .marks .off { opacity: .42; }
+.eight .marks .hoop { color: var(--hot); font-size: 15px; }
+.eight .turn { position: absolute; z-index: 1; min-height: 36px; padding: 6px 16px; border: 1px solid var(--rule); border-radius: 18px; background: var(--paper); color: var(--ink-2); font-size: 15px; transform: translateX(-50%); visibility: hidden; opacity: 0; transition: opacity .3s; }
+.eight .turn:hover { border-color: var(--low); color: var(--ink); }
+[data-view="skill"] .turn.on { visibility: visible; opacity: 1; }
+[data-view="flower"] .heading, [data-view="flower"] .work, [data-view="flower"] .turn, [data-view="skill"] .head, [data-view="skill"] .foot,
+[data-view="class"] .head, [data-view="class"] .foot, [data-view="class"] .turn, [data-view="class"] .names, [data-view="class"] .picture { display: none; }
+
+/* The flower: a headline, the way on, and the eight names around it. */
+.eight .head { position: relative; z-index: 2; padding-top: 3vh; text-align: center; }
+.eight .head h1 { margin: 0; font-size: 64px; line-height: 1.04; letter-spacing: -.035em; }
+.eight .head > p { margin: 12px 0 24px; color: var(--ink-2); font-size: 22px; }
+.two { display: flex; flex-wrap: wrap; justify-content: center; }
+.two a + a { margin-left: 12px; }
+.cta, .outline { padding: 11px 26px; border: 1px solid var(--pill); border-radius: 26px; background: var(--pill); color: var(--pill-ink); font-size: 17px; font-weight: 600; text-decoration: none; }
+.cta:hover { opacity: .9; }
+.outline { border-color: var(--rule); background: var(--paper); color: var(--ink); font-size: 16px; font-weight: 500; }
+.outline:hover { border-color: var(--low); }
+.names a { position: absolute; z-index: 1; padding: 6px 4px; border-radius: 10px; color: var(--ink); font-size: 17px; line-height: 1.15; text-align: center; text-decoration: none; transform: translateX(-50%); transition: left .6s cubic-bezier(.4, 0, .2, 1), top .6s cubic-bezier(.4, 0, .2, 1), color .2s; }
+.names b { display: block; font-weight: 500; }
+.names em { display: block; margin-top: 3px; color: var(--low); font-size: 14px; font-style: normal; font-variant-numeric: tabular-nums; }
+.names a:hover, .names .last, .names .on { color: var(--hot); }
+.names .last b, .names .on b { font-weight: 700; }
+.names .from, .names .to { max-width: 170px; }
+.names .from { text-align: left; transform: translateY(-50%); }
+.names .to { text-align: right; transform: translate(-100%, -50%); }
+.names .above { transform: translate(-50%, -100%); }
+[data-view="skill"] .names a:not(.on) { color: var(--ink-2); }
+[data-view="skill"] .names a:hover { color: var(--ink); }
+.foot { position: absolute; z-index: 1; bottom: 14px; left: max(26px, calc(50vw - 662px)); right: max(26px, calc(50vw - 662px)); display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+.foot a, .eight .review { min-height: 36px; margin: 0; padding: 6px 14px; border-radius: 10px; background: none; color: var(--ink-2); font-size: 16px; text-decoration: none; pointer-events: auto; }
+.foot a:hover, .eight .review:hover { background: var(--surface-2); color: var(--ink); }
+.eight .review.due { color: var(--hot); font-weight: 600; }
+
+/* A skill: the program on the left, its hills on the right. */
+.heading, .work { position: relative; z-index: 1; width: 448px; }
+.heading { padding-top: 1.6vh; }
+.ico { display: flex; }
+.ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.heading .back { display: inline-flex; align-items: center; min-height: 32px; margin-left: -8px; padding: 4px 12px 4px 4px; border-radius: 8px; color: var(--low); font-size: 15px; text-decoration: none; }
+.heading .back:hover { color: var(--ink); }
+.heading .back svg { width: 18px; height: 18px; }
+.heading h2 { display: flex; align-items: center; margin: 6px 0 0; font-size: 31px; letter-spacing: -.025em; }
+.heading .again { width: 44px; height: 44px; margin-left: 6px; padding: 12px; border-radius: 22px; background: none; color: var(--low); }
+.heading .again:hover { background: var(--surface-2); color: var(--ink); }
+.heading .ask { margin: 0 0 14px; color: var(--ink-2); font-size: 18px; }
+.work .card { border: 1px solid var(--rule); border-radius: 16px; background: var(--surface); overflow: hidden; }
+.work .code { position: relative; margin: 0; padding: 14px 10px; border-radius: 0; background: #1e1e2e; color: #cdd6f4; font-size: 15px; line-height: 27px; white-space: pre; }
+:root[data-theme="dark"] .work .code { background: none; }
+.work .line { display: block; position: relative; height: 27px; padding: 0 10px; opacity: .58; transition: opacity .2s; }
+.work .line.has { opacity: .85; }
+.work .line.at, .work.over .line { opacity: 1; }
+.work .bar { position: absolute; top: 14px; left: 10px; right: 10px; height: 27px; border-radius: 7px; background: #f9e2af; opacity: .16; transition: transform .16s ease-out, opacity .4s; }
+.work.over .bar { opacity: 0; }
+.work .in { border-radius: 4px; background: #f9e2af; color: #0a0b0e; box-shadow: 0 0 0 3px #f9e2af; }
+.work .out { display: flex; max-height: none; margin: 0; padding: 9px 20px; border-top: 1px solid var(--rule); font-size: 15px; overflow: visible; }
+.work .cap { flex: none; width: 72px; color: var(--low); line-height: 25px; }
+.work .out pre { margin: 0; padding: 0; background: none; font-size: 15px; line-height: 25px; white-space: pre; }
+.work .out pre span { display: block; opacity: 0; }
+.work .out pre span.on { opacity: 1; transition: opacity .25s; }
+.ticks { display: flex; max-width: 300px; margin: 18px 0 14px; }
+.ticks i { flex: 1; height: 4px; margin-right: 5px; border-radius: 2px; background: var(--rule); }
+.ticks .y { background: var(--hot); }
+.ticks .next { background: var(--low); }
+.acts { display: flex; align-items: center; }
+.acts .plain { margin-left: 6px; padding: 12px 16px; border-radius: 24px; color: var(--ink-2); text-decoration: none; }
+.acts .plain:hover { background: var(--surface-2); color: var(--ink); }
+.work .where { margin: 10px 0 0; color: var(--low); font-size: 15px; }
+
+/* The 24 lessons from class. Nothing is drawn here: the page scrolls as usual. */
+.eight #app[data-view="class"] { height: auto; padding-bottom: 48px; }
+[data-view="class"] .heading, [data-view="class"] .work { width: auto; }
+.class-list { max-width: 860px; }
+.class-list .built { margin: 0 0 16px; color: var(--low); font-size: 15px; }
+.class-list ol { margin: 0; padding: 0; list-style: none; }
+.class-list li { display: flex; align-items: center; border-bottom: 1px solid var(--rule); }
+.class-list li > a:first-child { display: flex; flex: 1; align-items: center; justify-content: space-between; min-width: 0; min-height: 48px; padding: 6px 10px 6px 0; color: var(--ink-2); text-decoration: none; }
+.class-list li > a:first-child:hover, .class-list .started > a:first-child, .class-list .done > a:first-child { color: var(--ink); }
+.class-list .next .title { color: var(--hot); font-weight: 600; }
+.class-list .info { color: var(--low); font-size: 15px; font-variant-numeric: tabular-nums; }
+.class-list .study { flex: none; padding: 9px 12px; background: none; color: var(--ink-2); font-size: 15px; font-weight: 500; }
+.class-list .study:hover { background: var(--surface-2); color: var(--ink); }
+/* Learn stands in a column, also beside a lesson that has none. */
+.class-list .study { width: 104px; }
+.class-list li > a:only-child { margin-right: 104px; }
+
+/* A low window, a narrow one, a phone: there everything stands in one column and the picture has a place of its own. */
+@media (max-height: 800px) and (min-width: 860px) {
+  .eight .prefs { height: 54px; }
+  .eight #app { height: calc(100vh - 54px); }
+  .eight .head { padding-top: .6vh; }
+  .eight .head h1 { font-size: 46px; }
+  .eight .head > p { margin: 6px 0 16px; font-size: 19px; }
+  .cta { padding: 9px 24px; font-size: 16px; }
+  .outline { padding: 9px 22px; font-size: 15px; }
+  .names a { font-size: 16px; }
+  .heading { padding-top: 0; }
+  .heading h2 { margin-top: 0; font-size: 26px; }
+  .heading .again { height: 38px; padding: 9px 12px; }
+  .heading .ask { margin-bottom: 9px; font-size: 16px; }
+  .work .code { padding: 9px 8px; font-size: 14px; line-height: 23px; }
+  .work .line, .work .bar { height: 23px; }
+  .work .bar { top: 9px; left: 8px; right: 8px; }
+  .work .out { padding: 6px 18px; }
+  .work .out pre, .work .cap { font-size: 14px; line-height: 21px; }
+  .ticks { margin: 13px 0 10px; }
+  .acts .plain { padding: 9px 14px; }
+  .work .where { margin-top: 6px; }
+}
+@media (max-width: 1160px) and (min-width: 860px) {
+  .heading, .work { width: 384px; }
+  .work .code { font-size: 12.8px; }
+  .eight .head h1 { font-size: 46px; }
+  .names a { font-size: 15px; }
+}
+@media (max-width: 859px) {
+  .eight .prefs { height: 60px; padding: 0 16px; }
+  .eight .prefs button, .me summary { min-width: 44px; min-height: 44px; }
+  .me summary { max-width: 26vw; padding: 6px 4px; }
+  .eight .prefs .lang { padding: 6px 8px; white-space: nowrap; }
+  .eight .prefs .theme-toggle { margin-left: 0; }
+  .eight #app { display: flex; flex-direction: column; height: auto; min-height: 0; padding: 0 16px 36px; overflow: visible; }
+  .eight .head { padding: 12px 0 0; text-align: left; }
+  .eight .head h1 { font-size: 36px; }
+  .eight .head > p { margin: 6px 0 16px; font-size: 18px; }
+  .two { flex-direction: column; align-items: flex-start; }
+  .two a + a { margin: 10px 0 0; }
+  .cta, .outline { min-height: 48px; }
+  .picture { position: relative; order: 1; flex: none; width: 100vw; height: 86vw; margin: 6px 0 0 -16px; }
+  [data-view="flower"] .picture { height: 66vw; }
+  .heading, .work { width: auto; }
+  .heading { padding-top: 0; }
+  .heading .back { min-height: 44px; }
+  .heading .ask { margin-bottom: 0; }
+  [data-view="class"] .ask { margin-bottom: 10px; }
+  .work { order: 2; margin-top: 8px; }
+  .work .code { padding: 12px 6px; font-size: 12.6px; overflow-x: auto; }
+  .work .line { padding: 0 8px; }
+  .work .bar { top: 12px; left: 6px; right: 6px; }
+  .work .out { padding: 9px 14px; }
+  .work .out pre { font-size: 12.6px; }
+  .work .cap { width: 60px; }
+  .ticks { max-width: none; }
+  .eight .marks i { font-size: 14px; }
+  .names { order: 3; margin-top: 10px; }
+  [data-view="skill"] .names { margin-top: 26px; padding-top: 10px; border-top: 1px solid var(--rule); }
+  .names a { position: static; display: flex; align-items: center; justify-content: space-between; min-height: 50px; padding: 6px 0; font-size: 18px; text-align: left; transform: none; }
+  .names em { flex: none; margin: 0 0 0 12px; }
+  .eight .turn { position: static; order: 1; align-self: center; min-height: 44px; margin-bottom: 8px; border-radius: 22px; transform: none; }
+  .foot { position: static; order: 4; margin: 6px -14px 0; }
+  .foot a, .eight .review { min-height: 44px; padding: 10px 14px; }
+  .class-list li { flex-wrap: wrap; padding-bottom: 4px; }
+  .class-list li > a:first-child { flex: 0 0 100%; min-height: 44px; padding-right: 0; }
+  .class-list .info { max-width: none; white-space: nowrap; }
+  .class-list .study { min-height: 44px; padding-left: 0; text-align: left; }
+  .class-list .study:hover { background: none; }
+  .class-list li > a:only-child { margin-right: 0; }
+}
+/* The student's name needs the room of the site's name. */
+@media (max-width: 519px) { .me { margin-right: auto; } .me summary { max-width: 45vw; } .brand { display: none; } }
+@media (max-width: 380px) { .work .code { font-size: 11.6px; } .eight .head h1 { font-size: 32px; } }
+@media (prefers-reduced-motion: reduce) { .eight *, .eight *::after { transition: none !important; animation: none !important; } }
+
 /* "My gaps" (home.js) and the daily review (lesson.js). */
 .gapscreen > .link { margin: 0 0 8px -4px; min-height: 44px; }
 .gaps, .returns { list-style: none; margin: 0 0 20px; padding: 0; }
@@ -619,6 +824,9 @@ pre, input.code, textarea.code, .keys button, .vars, .cols .choice span, .slot, 
 .meter { display: flex; margin: 0 -3px 16px; }
 .meter i { flex: 1; height: 10px; margin: 0 3px; border-radius: 5px; background: var(--surface-2); }
 .meter i.on { background: var(--go); }
+/* Where the student is in a skill (lesson.js). */
+.meter i.now { background: var(--ink-2); }
+.meter i.on.now { background: var(--go); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--go); }
 @media (min-width: 900px) {
   /* One column: with no tower, a second one would stay empty. */
   body.lesson.reviewing { max-width: 672px; }

@@ -11,6 +11,8 @@ import { runView } from './run-view.js';
 import { codeBox, colored } from './highlight.js';
 import { advice, markLine, showStop } from './errors.js';
 import { loadOwn, askOwn, ownCard } from './own-question.js';
+import { PATH, solvedIn, after, skillUrl, goalOf } from './skills.js';
+import * as store from './store.js';
 import { storage, getStudent, load, save, progressRows, continueTarget, loadRun, saveRun, reviewUrl, loadSeen, saveSeen, loadChecks, saveCheck } from './store.js';
 import { T, el, tx, tabLabel, indentAfter, makeId, startSync, startChecks, tooLong, heading, panelState, panelText, towersBuilt, fill, CODE_KEYS, typeKey } from './ui.js';
 
@@ -27,7 +29,7 @@ const UI = {
   legend: T('✓ first try · ↻ after another try · ✗ not yet', "✓ birinchi urinishda · ↻ boshqa urinishdan keyin · ✗ hali emas"),
   daily: T('Daily review', 'Kundalik takrorlash'), result: T('See result', "Natijani ko'rish"),
   leaves: T('Done: it leaves your list.', "Tayyor: ro'yxatdan chiqdi."), still: T('Still due', 'Hali takrorlanmagan'),
-  gone: T('Off your list', "Ro'yxatdan chiqdi"),
+  gone: T('Off your list', "Ro'yxatdan chiqdi"), skills: T('Back to the skills', "Ko'nikmalarga qaytish"),
   run: T('Run', 'Ishga tushirish'),
   running: T('Running… Python takes a few seconds to load the first time.', 'Ishlamoqda… Birinchi marta Python yuklanishi bir necha soniya oladi.'),
   checking: T('Checking… Code needs Python, which takes a few seconds to load the first time.',
@@ -62,6 +64,9 @@ async function start() {
   const sync = startSync($('status'), storage);
   let quiz;
   try { quiz = (await import(`../quizzes/${id}.js`)).default; } catch { return void tx($('app'), UI.noLoad); }
+  // A walk through one of the eight skills: only its exercises, which lie in several lessons. `again`: it was finished before.
+  const skill = params.has('review') ? null : PATH.find(s => s.id === params.get('skill') && s.exercises.some(e => e.quiz === id));
+  const quizzes = skill && await loadQuizzes(), solved = () => solvedIn(skill, quizzes, load), again = Boolean(skill) && solved().every(Boolean);
   const runner = createRunner(), saved = load(id).answers, checks = [];
   // A lesson that names its ideas explains each result in the panel.
   const tagged = quiz.parts.some(p => p.items.some(q => q.concepts));
@@ -95,21 +100,28 @@ async function start() {
     const twin = Object.prototype.hasOwnProperty.call(IDEAS, i.idea) && IDEAS[i.idea].twins?.find(t => t.id === i.qid);
     return twin ? [{ part: twinPart(twin), q: twin, idea: i.idea }] : [];
   });
-  const reviewing = here.length > 0;
-  const questions = reviewing ? here : all;
+  const reviewing = here.length > 0, alone = reviewing || Boolean(skill); // alone: outside the lesson, so no tower and no levels
+  const questions = reviewing ? here : skill ? skill.exercises.filter(e => e.quiz === id).flatMap(e => all.filter(x => x.q.id === e.qid)) : all;
   if (!reviewing && all.some(({ q }) => q.own)) loadOwn();
-  document.title = reviewing ? UI.daily.en : quiz.title.en;
+  document.title = reviewing ? UI.daily.en : skill ? skill.name.en : quiz.title.en;
+  if (skill) {
+    if (store.saveSkill) store.saveSkill(skill.id); // for some minutes after a release a browser may still have the old store.js
+    const back = document.querySelector('header a');
+    back.href = `./#${skill.id}`;
+    tx(back, T(`← ${skill.name.en}`, `← ${skill.name.uz}`));
+  }
   const scored = questions.filter(({ part, q }) => part.id !== 'warmup' && q.type !== 'written' && pointsOf(q) > 0);
   const built = () => earned(quiz, load(id).subs);
   const place = qid => queue.findIndex(i => i.quiz === id && i.qid === qid);
-  // In a review the question buttons would name the lesson's levels: one pill per item shows how far along it is.
-  const meter = el('div', { className: 'meter' }, ...queue.map(() => el('i')));
+  const spot = qid => skill.exercises.findIndex(e => e.quiz === id && e.qid === qid);
+  // Outside the lesson the question buttons would name its levels: one pill per item shows how far along it is.
+  const meter = el('div', { className: 'meter' }, ...(skill ? skill.exercises : queue).map(() => el('i')));
   meter.setAttribute('aria-hidden', 'true'); // the line under it says the same in words
-  if (reviewing) fill($('steps-bar'), meter);
-  document.body.classList.toggle('reviewing', reviewing);
+  if (alone) fill($('steps-bar'), meter);
+  document.body.classList.toggle('reviewing', alone);
   const answered = () => {
-    const done = queue.filter(i => typeof i.right === 'boolean').length;
-    [...meter.children].forEach((pill, i) => pill.classList.toggle('on', i < done));
+    const got = skill && solved(), done = queue.filter(i => typeof i.right === 'boolean').length;
+    [...meter.children].forEach((pill, i) => pill.classList.toggle('on', got ? got[i] : i < done));
   };
 
   // Saves one review answer and says when the item comes back.
@@ -142,7 +154,9 @@ async function start() {
     steps.append(step);
 
     const task = el('div', { className: 'task' }, tx(el('h2'), heading(q.type))), art = el('div', { className: 'art' });
-    const section = el('section', { className: reviewing ? 'stage reviewing' : 'stage' }, task, art);
+    const section = el('section', { className: alone ? 'stage reviewing' : 'stage' }, task, art);
+    const goal = alone && goalOf(part, q);
+    if (goal) task.append(tx(el('p', { className: 'prompt' }), goal));
     if (q.prompt) task.append(tx(el('p', { className: 'prompt' }), q.prompt));
     // The same code window as on the learn screens.
     if (q.code) task.append(el('div', { className: 'win' }, el('div', { className: 'file', textContent: 'main.py' }), el('pre', {}, ...colored(q.code))));
@@ -154,7 +168,7 @@ async function start() {
     field.spellcheck = prose;
     // Phone keyboards must not capitalise or "correct" code.
     if (!prose) for (const a of ['autocapitalize', 'autocorrect']) field.setAttribute(a, 'off');
-    field.value = (reviewing ? q.start : saved[q.id] ?? q.start) ?? ''; // a review never shows the old answer
+    field.value = (reviewing || again ? q.start : saved[q.id] ?? q.start) ?? ''; // practising again never shows the old answer
     const feedback = el('p', { className: 'fb' });
     const stopped = el('div', { className: 'halt' }); // where Python stopped: under the code, because nothing was judged
     stopped.setAttribute('role', 'status');
@@ -168,7 +182,7 @@ async function start() {
     // One question about the student's own program, under the result (own-question.js). Not again once it was answered or skipped.
     const asked = el('div', { className: 'fix asked' });
     let coming, askedDone = false;
-    const again = tx(el('button', { type: 'button', hidden: true }), UI.again);
+    const retry = tx(el('button', { type: 'button', hidden: true }), UI.again);
     const more = tx(el('button', { type: 'button', hidden: true }), UI.more);
     let run;
     const check = tx(el('button', { type: 'button', className: 'go check' }), UI.check);
@@ -178,6 +192,12 @@ async function start() {
     let pending; // the picture that follows a correct answer
     const next = tx(el('button', { type: 'button', className: 'next' }), index === questions.length - 1 ? UI.finish : UI.next);
     next.onclick = () => {
+      if (skill) {
+        const to = skill.exercises[after(solved(), spot(q.id), again)];
+        if (to?.quiz === id) location.hash = to.qid;
+        else location.href = to ? skillUrl(skill, to) : './';
+        return;
+      }
       if (!reviewing) return void (location.hash = questions[index + 1]?.q.id ?? 'done');
       const item = queue[place(q.id) + 1];
       if (!item) location.hash = 'reviewed';
@@ -186,7 +206,7 @@ async function start() {
     };
     checks.push(check);
     // The one green button: Check while answering, then Next or Try again.
-    const main = button => [check, next, again].forEach(b => b.classList.toggle('go', b === button));
+    const main = button => [check, next, retry].forEach(b => b.classList.toggle('go', b === button));
     // Back to answering: no result, Check and Run in their places.
     const close = () => {
       clearTimeout(coming);
@@ -194,13 +214,13 @@ async function start() {
       row.hidden = false;
       box.className = 'panel';
       feedback.textContent = '';
-      again.hidden = more.hidden = true;
+      retry.hidden = more.hidden = true;
       check.hidden = false;
       if (run) run.hidden = false;
       row.insertBefore(next, why);
       main(check);
     };
-    const solved = () => { close(); main(next); };
+    const over = () => { close(); main(next); };
     const openResult = (state, message, cheer) => {
       // A similar question is worth nothing: no points in its title lines, nor on the first line of a failed task.
       const rest = text => text.split('\n').slice(1).join('\n');
@@ -214,9 +234,9 @@ async function start() {
       if (body) feedback.append(tx(el('span'), body));
       check.hidden = true;
       if (run) run.hidden = true;
-      again.hidden = done;
+      retry.hidden = done;
       more.hidden = state !== 'wrong' || hints.every(h => h.open);
-      main(done ? next : again);
+      main(done ? next : retry);
       // After a wrong answer Next comes last, as a quiet link: trying again and the help come first.
       if (state === 'wrong') row.append(next);
       else row.insertBefore(next, why);
@@ -238,7 +258,7 @@ async function start() {
       }, 1400);
     };
 
-    const panel = { part, q, idea, step, section, art, box, next, solved, revealed: false };
+    const panel = { part, q, idea, step, section, art, box, next, over, revealed: false };
     const explain = () => {
       panel.revealed = true;
       why.hidden = true;
@@ -263,7 +283,7 @@ async function start() {
       if (!idea) keep(data => { data.answers[q.id] = field.value; }); // a similar question keeps no answer
       close();
     });
-    again.onclick = () => { close(); field.focus(); reveal(field, 'nearest'); };
+    retry.onclick = () => { close(); field.focus(); reveal(field, 'nearest'); };
     // Enter keeps the indentation in code boxes. In a one-line answer it checks.
     field.addEventListener('keydown', e => {
       if (e.key !== 'Enter' || prose) return;
@@ -315,7 +335,7 @@ async function start() {
       task.append(keys, out, stopped); // outside the label, which would pass taps on to the field
     }
     // One fixed order that puts the green button first in every result.
-    row.append(again, more, ...(run ? [run] : []), check, next, why, watch);
+    row.append(retry, more, ...(run ? [run] : []), check, next, why, watch);
 
     // Each hint appears once the one before it has been opened.
     const hints = (q.hints || []).map((hint, i) => el('details', { hidden: i > 0 },
@@ -412,15 +432,15 @@ async function start() {
           else { fix.textContent = ''; section.classList.remove('helping'); }
         }
         // The hidden Check button takes the keyboard focus with it.
-        if (pressed && [check, document.body].includes(document.activeElement)) (again.hidden ? next : again).focus();
+        if (pressed && [check, document.body].includes(document.activeElement)) (retry.hidden ? next : retry).focus();
         if (!reviewing && results[q.id] === pointsOf(q) && scored.some(x => x.q === q)) { // the block lands first, then the picture
           why.hidden = true;
           watch.hidden = !trace;
           panel.revealed = false;
-          fill(art, tower(quiz, built(), q.id));
+          fill(art, ...(skill ? [] : [tower(quiz, built(), q.id)]));
           reveal(art, 'nearest');
           clearTimeout(pending);
-          if (q.show) pending = setTimeout(explain, 1400);
+          if (q.show) pending = setTimeout(explain, skill ? 400 : 1400);
           if (facts) askAbout(facts, answer);
         } else {
           if (results[q.id] != null) {
@@ -448,6 +468,7 @@ async function start() {
       p.step.classList.toggle('done', done.has(p.q.id));
       p.step.classList.toggle('run', streak.length >= CHEER && streak.includes(p.q.id));
     });
+    answered();
   }
   const HOW = {
     first: ['✓', T('first try', 'birinchi urinishda')], later: ['↻', T('after another try', 'boshqa urinishdan keyin')],
@@ -500,8 +521,8 @@ async function start() {
     const mend = all ? [] : [tx(el('button', { type: 'button', className: 'go' }), UI.mend)];
     if (!all) mend[0].onclick = () => { location.hash = scored.find(x => !done.has(x.q.id)).q.id; };
     if (!finished) return fill(finish, art, title, tx(el('p'), all ? UI.all : UI.missing), score, ...summary(),
-      el('div', { className: 'choices' }, ...mend, button(UI.back, './', all ? 'go' : '')));
-    const lessons = button(UI.lessons, './', all ? 'go' : ''), choices = el('div', { className: 'choices' }, ...mend, lessons);
+      el('div', { className: 'choices' }, ...mend, button(UI.back, './#class', all ? 'go' : '')));
+    const lessons = button(UI.lessons, './#class', all ? 'go' : ''), choices = el('div', { className: 'choices' }, ...mend, lessons);
     fill(finish, art, title, score, ...summary(), choices);
     // The rest needs every quiz file. It is added around these nodes, so a focused button keeps the focus.
     const quizzes = await loadQuizzes();
@@ -541,8 +562,8 @@ async function start() {
   // The open question is kept in the address, so a reload stays on it.
   const show = () => {
     const reviewed = reviewing && location.hash === '#reviewed';
-    const ended = reviewed || (!reviewing && location.hash === '#done');
-    // In a review `panels` holds only its own questions.
+    const ended = reviewed || (!alone && location.hash === '#done');
+    // In a review or a skill `panels` holds only its own questions.
     const open = ended ? null : panels.find(p => `#${p.q.id}` === location.hash) ?? panels[0];
     for (const p of panels) {
       p.section.hidden = p !== open;
@@ -550,9 +571,8 @@ async function start() {
       else p.step.removeAttribute('aria-current');
     }
     finish.hidden = !ended;
-    intro.hidden = reviewing || open !== panels[0];
+    intro.hidden = alone || open !== panels[0];
     paint();
-    answered();
     if (reviewed) {
       tx(crumb, UI.daily);
       return reviewResult();
@@ -570,13 +590,18 @@ async function start() {
       if (open.idea) saveSeen({ ...loadSeen(), [open.q.id]: dayOf(new Date()) });
       return;
     }
-    tx(crumb, T(`${quiz.title.en} · ${part.title.en}`, `${quiz.title.uz} · ${part.title.uz}`));
-    if (built().has(open.q.id) || open.box.matches('.right, .saved')) open.solved();
-    if (!open.revealed) fill(open.art, tower(quiz, built()));
+    if (skill) {
+      const at = spot(open.q.id), many = skill.exercises.length;
+      tx(crumb, T(`${skill.name.en} · ${at + 1} of ${many}`, `${skill.name.uz} · ${at + 1}/${many}`));
+      tx(open.next, after(solved(), at, again) < 0 ? UI.skills : UI.next);
+      [...meter.children].forEach((pill, i) => pill.classList.toggle('now', i === at));
+    } else tx(crumb, T(`${quiz.title.en} · ${part.title.en}`, `${quiz.title.uz} · ${part.title.uz}`));
+    if ((!again && built().has(open.q.id)) || open.box.matches('.right, .saved')) open.over();
+    if (!open.revealed && !skill) fill(open.art, tower(quiz, built()));
   };
   show();
   // A new question starts at its top: checking may have scrolled the last one down.
   addEventListener('hashchange', () => { show(); scrollTo(0, 0); });
-  addEventListener('pageshow', e => { if (e.persisted) isMe(); });
+  addEventListener('pageshow', e => { if (e.persisted && isMe()) paint(); }); // another exercise may have been solved since
   addEventListener('storage', e => { if (e.key === 'pz:student') isMe(); });
 }

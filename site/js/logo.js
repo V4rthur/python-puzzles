@@ -55,25 +55,22 @@ export function board(count, lands = false) {
   return el('div', { className: 'board' }, art, tx(el('p'), (lands ? landedText : placedText)(count)));
 }
 
-// The film beside the sign-in form, once in a browser. It ends as `logo`, the page's own, which is hidden meanwhile.
+// The film beside the sign-in form, each time the form is shown. It ends as `logo`, the page's own, which is hidden meanwhile.
 export async function opening(logo) {
   const box = logo.parentNode, canvas = el('canvas', { className: 'film' });
   try {
-    if (calm() || localStorage.getItem('pz:opening')) return;
+    if (calm()) return;
     canvas.setAttribute('aria-hidden', 'true');
     canvas.setAttribute('data-html2canvas-ignore', '');
     box.classList.add('playing');
     const { playFilm } = await import('./logo-film.js');
     logo.before(canvas);
-    const scale = await playFilm(canvas, logo.getBoundingClientRect().width);
-    localStorage.setItem('pz:opening', '1');
-    if (!scale) return; // signed in before the end
-    const from = canvas.getBoundingClientRect(), to = logo.getBoundingClientRect();
-    logo.animate([{ transform: `translate(${from.left + from.width / 2 - to.left - to.width / 2}px, ${from.top + from.height / 2 - to.top - to.height / 2}px) scale(${200 * scale / to.width})` },
-      { transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.77, 0, .175, 1)' });
-  } catch { /* no WebGL, storage or connection: the flat logo shows */ } finally {
+    const middle = r => r.top + r.height / 2, to = logo.getBoundingClientRect();
+    if (!await playFilm(canvas, to.width, middle(to) - middle(canvas.getBoundingClientRect()))) return; // signed in before the end
+    logo.animate([{ opacity: 0 }, { opacity: 1 }], 300); // over the film's last picture, which is the same and goes only afterwards
+  } catch { /* no WebGL or connection: the flat logo shows */ } finally {
     box.classList.remove('playing');
     canvas.style.opacity = 0;
-    setTimeout(() => canvas.remove(), 300);
+    setTimeout(() => canvas.remove(), 600);
   }
 }

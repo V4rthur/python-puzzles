@@ -5,18 +5,18 @@ import { PIECES, ORDER, CORE } from './logo.js';
 // The film's times, in film seconds; SPEED of them pass in one real second.
 const SPEED = 2;
 const F = { lamp: .1, square: .2, squareGap: .05, squareFor: 1.35, diamond: .75, diamondGap: .08, diamondFor: 1.35, turn: 2.15, turnFor: 1.15,
-  lower: 2.85, lowerFor: .75, arms: 2.75, armsGap: .07, armsFor: 1.75, dots: 4.25, dotsGap: .1, dotsFor: .75, wave: 5.3, rise: 5.15, riseFor: 1.7, flat: 6.05, flatFor: .9 };
-export const FILM_END = 7;
+  lower: 2.85, lowerFor: .75, arms: 2.75, armsGap: .07, armsFor: 1.75, dots: 4.25, dotsGap: .1, dotsFor: .75, wave: 5.3, rise: 5.15, riseFor: 3, flat: 6.3, flatFor: 1.9 };
+export const FILM_END = 8.3;
 // The student's logo: the new piece is down after LAND seconds, then the next one flies in and waits above its place.
 const LAND = 1.1, WAITS = 26;
 export const BOARD_END = 3.2;
 const SLOW_MS = 6000; // a device that needs longer goes straight to the last picture
 
 const HIGH = { square: 7, diamond: 7, arm: 9, dot: 9, core: 12 };
-// `paper` and `go` are those of the student pages (style.css, body.student).
+// `paper`, `ink` and `go` are those of the student pages (style.css, body.student): the film ends as the page's own logo.
 const THEMES = {
-  dark: { paper: '#06110e', floor: '#24473a', ink: '#e8ecf5', body: '#e8ecf5', go: '#f6b25e', sky: [.34, .42, .4], ground: [.1, .12, .2], key: [.8, .77, .72], spec: .16, line: .34, lamp: 1 },
-  light: { paper: '#f6f2e7', floor: '#fbf7ea', ink: '#131a2b', body: '#3f584c', go: '#a8430f', sky: [.56, .56, .54], ground: [.34, .35, .32], key: [.52, .5, .47], spec: .3, line: .3, lamp: .55 },
+  dark: { paper: '#06110e', floor: '#24473a', ink: '#f4efe2', body: '#e8ecf5', go: '#f6b25e', sky: [.34, .42, .4], ground: [.1, .12, .2], key: [.8, .77, .72], spec: .16, line: .34, lamp: 1 },
+  light: { paper: '#f6f2e7', floor: '#fbf7ea', ink: '#12291f', body: '#3f584c', go: '#a8430f', sky: [.56, .56, .54], ground: [.34, .35, .32], key: [.52, .5, .47], spec: .3, line: .3, lamp: .55 },
 };
 const theme = () => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 
@@ -188,15 +188,16 @@ function filmPlace(p, t) {
 }
 const BEATS = [F.lower + F.lowerFor * .92, ...[0, 1, 2, 3].flatMap(k => [F.arms + k * F.armsGap + F.armsFor * .96, F.dots + k * F.dotsGap + F.dotsFor])];
 
-// `size`: how wide the page's own logo is. Its drawing is 200 units wide.
-export const filmShow = size => ({
+// Where the page's own logo is: `size`, its width in parts of the film's, and `low`, how much lower its middle is than the film's, in parts of the film's height.
+// Its drawing is 200 units wide.
+export const filmShow = (size, low = 0) => ({
   end: FILM_END, speed: SPEED, wave: F.wave, fade: 0, place: filmPlace,
   glow: t => soft(seg(t, F.lamp, 1.3)) * .5 + BEATS.reduce((s, b) => s + pulse(t - b) * .34, 0) + pulse(t - F.wave) * .9,
   look(t, W, H) {
-    const up = soft(seg(t, F.rise, F.riseFor)), drift = seg(t, 0, F.rise + F.riseFor * .6), near = soft(seg(t, F.dots - .6, F.rise - F.dots + .6));
+    const up = soft(seg(t, F.rise, F.riseFor)), drift = seg(t, 0, F.rise + F.riseFor), near = soft(seg(t, F.dots - .6, F.rise - F.dots + .6));
     const half = mix(mix(163, 112, near), 128, up);
     return { az: mix(mix(.98, .56, drift), 0, up), el: mix(mix(.56, .74, soft(drift)), Math.PI / 2, up),
-      scale: mix(Math.min(H / (2 * half), W / (2 * half * mix(1.56, .98, near))), size / 200, up), y: mix(-.03, 0, up) * H, flat: soft(seg(t, F.flat, F.flatFor)) };
+      scale: mix(Math.min(H / (2 * half), W / (2 * half * mix(1.56, .98, near))), size * W / 200, up), y: mix(-.03, low, up) * H, flat: soft(seg(t, F.flat, F.flatFor)) };
   },
 });
 
@@ -233,7 +234,7 @@ float lit() {
 }
 float ink(float d) { return 1. - smoothstep(.4, 1.3, abs(d) / fwidth(d)); }
 void main() {
-  if (fl >= 1.) { gl_FragColor = vec4(base, 1.); return; }
+  if (fl >= 1.) { gl_FragColor = vec4(what > .5 ? paper : base, 1.); return; } // the ground too: just before the end fl is rounded up to 1
   vec3 N = normalize(m), B = pow(base, vec3(2.2)), G = pow(go, vec3(2.2)), c, d = vec3(0., 0., 17.) - w; float far = length(d), sh = lit();
   float g = glow * lamp * max(dot(N, d / far) * .75 + .25, 0.) / (1. + far * far / 1100.);
   if (what > .5) {
@@ -373,9 +374,9 @@ export const run = (canvas, draw, show) => new Promise(resolve => {
   requestAnimationFrame(step);
 });
 
-// Resolves to the screen size of one unit of the logo in the last picture, or 0 if the student has signed in meanwhile.
-export async function playFilm(canvas, size) {
-  const show = filmShow(size);
+// `size` and `low` in the page's pixels. Resolves to the screen size of one unit of the logo in the last picture, or 0 if the student has signed in meanwhile.
+export async function playFilm(canvas, size, low = 0) {
+  const show = filmShow(size / canvas.clientWidth, low / canvas.clientHeight);
   if (!await run(canvas, scene(canvas), show)) return 0;
   return show.look(show.end, canvas.clientWidth, canvas.clientHeight).scale;
 }

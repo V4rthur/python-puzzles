@@ -118,7 +118,7 @@ async function tryPiece() {
 }
 
 function start() {
-  return [note(T('For students who have finished loops (lesson 6). About 10 minutes.', 'Sikllarni (6-dars) tugatganlar uchun. Taxminan 10 daqiqa.')),
+  return [note(T('For students who have finished loops. About 10 minutes.', 'Sikllarni tugatganlar uchun. Taxminan 10 daqiqa.')),
     tx(el('p', { className: 'prompt' }), T('Seven small situations from everyday life. In each one you do two things: say what the program has to do, then type one missing piece of code.\n\nThis is not a test, and there is no score. You answer each part once and see everything at the end.\n\nIf you do not know something, press "I don\'t know yet". That answer helps too: it shows where to start.',
       "Kundalik hayotdan yettita kichik vaziyat. Har birida ikki ish qilasiz: dastur nima qilishi kerakligini aytasiz, keyin kodning bitta yetishmayotgan qismini yozasiz.\n\nBu imtihon emas, ball ham qo'yilmaydi. Har bir qismga bir marta javob berasiz va natijani oxirida ko'rasiz.\n\nBiror narsani bilmasangiz, \"Hali bilmayman\" tugmasini bosing. Bu javob ham foydali: u qayerdan boshlashni ko'rsatadi."))];
 }
@@ -206,7 +206,7 @@ function render() {
   const end = at === SITUATIONS.length, q = SITUATIONS[at], now = at * 2 + part;
   halves.forEach((node, i) => { node.className = `${spaces[i]} ${end || i < now ? 'did' : at >= 0 && i === now ? 'now' : ''}`; });
   $('bar').hidden = end;
-  tx($('crumb'), q ? T(`Where are you stuck? · ${at + 1} of ${SITUATIONS.length}`, `Qayerda qiynalyapsiz? · ${SITUATIONS.length} tadan ${at + 1}`) : T('After lesson 6', '6-darsdan keyin'));
+  tx($('crumb'), q ? T(`Where are you stuck? · ${at + 1} of ${SITUATIONS.length}`, `Qayerda qiynalyapsiz? · ${SITUATIONS.length} tadan ${at + 1}`) : T('After loops', 'Sikllardan keyin'));
   const kind = !q ? (end ? T('Your result', 'Natijangiz') : T('A short check', 'Qisqa tekshiruv')) : part ? T('Write it', 'Yozing') : T('See it', "Ko'ring");
   fill($('app'), tx(el('p', { className: 'kind' }), kind), tx(el('h1', { tabIndex: -1 }), q ? q.title : end ? T('This is where you are now', 'Hozir shu yerdasiz') : UI.title),
     ...(end ? result() : q ? (part ? writeIt : see)(q) : start()));

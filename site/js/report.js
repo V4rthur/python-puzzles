@@ -102,6 +102,7 @@ export function markRows(group, key, quiz, items, values) {
 }
 
 // The class at a glance, from one group's rows. `lessons`: [{ quiz }] in teaching order.
+// A lesson with `hidden` shows its answers, but does not count as finished: students no longer see it.
 export function overview(lessons, subs, marks) {
   const byQuiz = lessons.map(({ quiz }) => students(subs.filter(s => s.quiz === quiz.id)));
   const rows = students(subs).map(({ key, name }) => {
@@ -113,7 +114,7 @@ export function overview(lessons, subs, marks) {
       toMark += needsMarking(quiz, own.subs, marks.filter(m => m.name_key === key)).length;
       return { state: row.finished ? 'done' : 'started', best: row.best, toMark: row.toMark };
     });
-    return { key, name, cells, done: cells.filter(c => c.state === 'done').length, toMark };
+    return { key, name, cells, done: cells.filter((c, i) => c.state === 'done' && !lessons[i].hidden).length, toMark };
   }).sort((a, b) => a.done - b.done || a.name.localeCompare(b.name));
   // Behind: more than 2 finished lessons below the middle student.
   const middle = rows.length && (rows[Math.floor((rows.length - 1) / 2)].done + rows[Math.ceil((rows.length - 1) / 2)].done) / 2;

@@ -12,8 +12,8 @@ with open("people.csv", "w") as _f:
 export default {
   id: 'review-8-11',
   title: T('The CSV workshop', 'CSV ustaxonasi'),
-  intro: T('Practice for lessons 8–11: functions, files, exceptions, classes and modules · about 50 minutes. Predict first, then press Check.',
-    "8–11-darslar bo'yicha amaliyot: funksiyalar, fayllar, istisnolar, klasslar va modullar · taxminan 50 daqiqa. Avval natijani taxmin qiling, keyin Tekshirish tugmasini bosing."),
+  intro: T('Practice: functions, files, exceptions, classes and modules · about 50 minutes. Predict first, then press Check.',
+    "Amaliyot: funksiyalar, fayllar, istisnolar, klasslar va modullar · taxminan 50 daqiqa. Avval natijani taxmin qiling, keyin Tekshirish tugmasini bosing."),
   parts: [
     { id: 'warmup', title: T('Warm-up: what is printed? (not scored)', "Mashq: ekranga nima chiqadi? (baholanmaydi)"), items: [
       { id: 'w1', type: 'predict', points: 0, code: 'print(len("a,b,c".split(",")))', answer: '3' },
@@ -55,7 +55,7 @@ export default {
         ] },
       { id: 'with', type: 'written',
         prompt: T('Why is a class a good choice for working with one file, and why open files with with? (1 point, your teacher marks it).', "Nega bitta fayl bilan ishlash uchun klass qulay va nega fayllar with bilan ochiladi? (1 ball, o'qituvchi baholaydi).") },
-      { id: 'reflect', type: 'written', points: 0, prompt: T('Which topic from lessons 8–11 do you want to practise more?', "8–11-darslardagi qaysi mavzuni ko'proq mashq qilmoqchisiz?") },
+      { id: 'reflect', type: 'written', points: 0, prompt: T('Which topic do you want to practise more?', "Qaysi mavzuni ko'proq mashq qilmoqchisiz?") },
     ]},
   ],
 };

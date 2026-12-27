@@ -93,8 +93,9 @@ async function start() {
     return clear(app).append(el('h2', { textContent: 'No access' }),
       el('p', { textContent: 'This account is not a teacher account.' }), button('Sign out', () => signOut()));
   }
-  lessons = await Promise.all(LESSONS.filter(l => l.quiz).map(async l => ({
-    no: l.no, label: l.no ? `${l.no}. ${l.title.en}` : l.title.en, quiz: (await import(`../quizzes/${l.quiz}.js`)).default,
+  // The hidden lessons come last.
+  lessons = await Promise.all([...LESSONS.filter(l => !l.hidden), ...LESSONS.filter(l => l.hidden)].map(async l => ({
+    number: l.number, hidden: l.hidden, label: l.hidden ? `${l.title.en} (hidden)` : `${l.number}. ${l.title.en}`, quiz: (await import(`../quizzes/${l.quiz}.js`)).default,
   })));
   if (mine !== view) return;
   await loadGroups();
@@ -265,10 +266,13 @@ async function openAnswers(lesson, key) {
 function showOverview(box, { students: list, toMark, reteach }) {
   if (!list.length) return box.append(el('p', { textContent: 'No answers from this group yet.' }));
   const card = (value, text) => el('li', {}, el('strong', { textContent: value }), ` ${text}`);
-  const name = lesson => lesson.no ? `lesson ${lesson.no}` : lesson.label;
+  const name = lesson => lesson.hidden ? lesson.label : `lesson ${lesson.number}`;
+  // A hidden lesson has a column only when somebody answered it.
+  const column = i => !lessons[i].hidden || list.some(s => s.cells[i].state !== 'none'), columns = lessons.filter((l, i) => column(i));
   const rows = list.map(student => el('tr', {},
     el('th', { scope: 'row' }, student.name, ...(student.behind ? [el('span', { className: 'flag', textContent: 'behind' })] : [])),
     ...student.cells.map((c, i) => {
+      if (!column(i)) return '';
       if (c.state === 'none') return el('td', { className: 'none', textContent: '·', title: 'Not started' });
       const about = `${student.name}, ${name(lessons[i])}: ${c.state === 'done' ? 'finished' : 'started'}, ` +
         `${c.best === null ? 'nothing checked' : `best ${c.best}`}${c.toMark ? ', needs marking' : ''}`;
@@ -277,7 +281,7 @@ function showOverview(box, { students: list, toMark, reteach }) {
       cell.setAttribute('aria-label', about);
       return el('td', {}, cell);
     }),
-    el('td', { className: 'sum', textContent: `${student.done} of ${lessons.length}` })));
+    el('td', { className: 'sum', textContent: `${student.done} of ${lessons.filter(l => !l.hidden).length}` })));
   const missed = reteach.map(r => {
     const lesson = lessons[r.lesson], part = lesson.quiz.parts.find(p => p.id === r.part);
     const q = part.items.find(i => i.id === r.qid);
@@ -294,10 +298,11 @@ function showOverview(box, { students: list, toMark, reteach }) {
       card(list.filter(s => s.behind).length, 'more than 2 lessons behind the class'), card(toMark, 'written answers waiting for marks')),
     el('h3', { textContent: 'Students and lessons' }),
     el('p', { className: 'note', textContent: 'Those furthest behind come first. A square shows the best score; press it to open the answers. ' +
-      'Filled: finished. Outlined: started. Thick line underneath: needs marking.' }),
+      'Filled: finished. Outlined: started. Thick line underneath: needs marking.' +
+      (columns.some(l => l.hidden) ? ' A dot at the top: a hidden lesson; point at it to see which. It does not count as finished.' : '') }),
     el('div', { className: 'scroll' }, el('table', { className: 'grid' },
       el('thead', {}, el('tr', {}, el('th', { scope: 'col', textContent: 'Name' }),
-        ...lessons.map(l => el('th', { scope: 'col', textContent: l.no ?? '•', title: l.label })),
+        ...columns.map(l => el('th', { scope: 'col', textContent: l.number ?? '•', title: l.label })),
         el('th', { scope: 'col', textContent: 'Finished' }))),
       el('tbody', {}, ...rows))),
     el('h3', { textContent: 'Reteach next' }),

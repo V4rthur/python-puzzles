@@ -69,13 +69,13 @@ function card(id) {
   fill(marks, ...tags.flatMap(t => [t.big, t.name]), ...(now.hoop ? [el('i', { className: 'hoop', textContent: now.hoop.text })] : []));
 }
 function progress(id) {
-  const solved = data.solved[id], n = solved.length, k = done(id), i = start(id), { no, hidden } = LESSONS.find(l => l.quiz === skill(id).exercises[i].quiz);
+  const solved = data.solved[id], n = solved.length, k = done(id), i = start(id), { number } = LESSONS.find(l => l.quiz === skill(id).exercises[i].quiz);
   const ticks = el('div', { className: 'ticks' }, ...solved.map((yes, j) => el('i', { className: yes ? 'y' : j === i ? 'next' : '' })));
   ticks.setAttribute('aria-hidden', 'true'); // the line under the links says how far it is
   fill(steps, ticks, el('div', { className: 'acts' },
     link('cta', open(id), k === n ? T('Practise again', 'Yana mashq qilish') : k ? T('Continue', 'Davom etish') : T('Start', 'Boshlash')),
     link('plain', skill(id).learn, T('Learn', "O'rganish"))),
-  tx(el('p', { className: 'where' }), k === n ? T(`All ${n} solved`, `${n} tasi ham yechilgan`) : T(`Exercise ${i + 1} of ${n}${hidden ? '' : ` · from lesson ${no}`}`, `${n} ta mashqdan ${i + 1}-si${hidden ? '' : ` · ${no}-darsdan`}`)));
+  tx(el('p', { className: 'where' }), k === n ? T(`All ${n} solved`, `${n} tasi ham yechilgan`) : T(`Exercise ${i + 1} of ${n}${number ? ` · from lesson ${number}` : ''}`, `${n} ta mashqdan ${i + 1}-si${number ? ` · ${number}-darsdan` : ''}`)));
 }
 const back = () => { const node = link('back', '#', T('All eight skills', "Sakkizala ko'nikma")); node.prepend(icon('M14.5 5.5L8 12l6.5 6.5')); return node; };
 again.onclick = () => play(false);

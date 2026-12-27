@@ -434,7 +434,7 @@ const VIEWS = { start, tap: (q, s) => [win(q.code), ...cards(q, s)], build, writ
 function render() {
   const q = SCREENS[at], s = states[at], name = STAGES[q.stage];
   segments.forEach((node, i) => { const state = states[i + 1]; node.className = `${gaps[i]} ${i + 1 === at ? 'now' : { first: 'on', later: 'later', open: 'missed', '': '' }[mark(state)[0]]}`; });
-  tx($('crumb'), T('After lesson 6 · Count by name', "6-darsdan keyin · Nomi bo'yicha sanang"));
+  tx($('crumb'), T('After loops · Count by name', "Sikllardan keyin · Nomi bo'yicha sanang"));
   const kind = name ? T(`${q.stage + 1} of ${STAGES.length} · ${name.en}`, `${STAGES.length} tadan ${q.stage + 1} · ${name.uz}`) : q.kind === 'done' ? T('Done', 'Tayyor') : T('One skill', "Bitta ko'nikma");
   const title = welcome ? T(`Welcome back, ${old.name.trim().split(' ')[0]}!`, `Yana salom, ${old.name.trim().split(' ')[0]}!`) : sent ? T(`Thank you, ${first()}!`, `Rahmat, ${first()}!`)
     : q.kind === 'done' && from < LAST ? T(`You stopped at task ${from}`, `${from}-topshiriqda to'xtadingiz`) : q.title;

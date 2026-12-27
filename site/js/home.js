@@ -214,7 +214,7 @@ function gapsScreen(loaded) {
     el('li', {}, tx(el('span'), gapName(item, loaded)), tx(el('span', { className: 'note' }), note(item)))));
   const lesson = item => {
     const row = LESSONS.find(l => l.quiz === item.quiz);
-    return row.no ? T(`Lesson ${row.no}`, `${row.no}-dars`) : T('Review', 'Takrorlash');
+    return row.number ? T(`Lesson ${row.number}`, `${row.number}-dars`) : row.title;
   };
   const when = item => {
     const days = daysUntil(item.due, today);
@@ -268,7 +268,7 @@ document.addEventListener('keydown', e => {
 // The lessons from class, in the teaching order, and the logo that grows with them.
 function classList(rows) {
   const target = continueTarget(rows, load);
-  const title = row => T(row.no ? `${row.no}. ${row.title.en}` : row.title.en, row.no ? `${row.no}. ${row.title.uz}` : row.title.uz);
+  const title = row => row.number ? T(`${row.number}. ${row.title.en}`, `${row.number}. ${row.title.uz}`) : row.title;
   // The link to a lesson's learning screens, if it has them.
   const study = row => {
     if (!LEARN.includes(row.quiz)) return [];

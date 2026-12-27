@@ -405,7 +405,7 @@ function paint() {
 function render() {
   const q = SCREENS[at], s = states[at];
   segments.forEach((node, i) => { node.className = `${gaps[i]} ${i + 1 < at ? 'on' : i + 1 === at ? 'now' : ''}`; });
-  tx($('crumb'), T(`Lessons 1–6 · ${TITLE.en}`, `1–6-darslar · ${TITLE.uz}`));
+  tx($('crumb'), T(`After loops · ${TITLE.en}`, `Sikllardan keyin · ${TITLE.uz}`));
   const name = STAGES[q.stage];
   const kind = name ? T(`${q.stage + 1} of ${STAGES.length} · ${name.en}`, `${STAGES.length} tadan ${q.stage + 1} · ${name.uz}`) : q.kind === 'done' ? T('Done', 'Tayyor') : T('The story', 'Hikoya');
   const body = q.kind === 'story' ? story(q) : q.kind === 'tap' ? [win(q.code), ...cards(q, s)] : q.kind === 'plan' ? plan(q, s) : q.kind === 'build' ? build(q, s) : q.kind === 'done' ? done() : write(q, s);

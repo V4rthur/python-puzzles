@@ -70,7 +70,8 @@ async function start() {
   const runs = await runsLoad, orders = await ordersLoad;
   const lesson = createLesson(data, loadLearn(id), orders), runner = createRunner();
   const starts = new Set(lesson.starts);
-  const traces = TRACES[`learn/${id}`] || {}, no = LESSONS.find(l => l.quiz === id).no;
+  const traces = TRACES[`learn/${id}`] || {}, { number } = LESSONS.find(l => l.quiz === id),
+    name = number ? T(`Lesson ${number}: ${data.title.en}`, `${number}-dars: ${data.title.uz}`) : data.title;
   document.title = data.title.en;
   $('who').textContent = student.name;
   document.querySelector('.prefs .lang').before($('who')); // into the top bar
@@ -417,9 +418,9 @@ async function start() {
     }
     segments.forEach((s, i) => { s.className = `${i && starts.has(i) ? 'gap ' : ''}${i < v.index ? 'on' : i === v.index ? 'now' : ''}`; });
     const n = v.n, named = v.kind && v.kind !== 'guess';
-    tx($('crumb'), v.done ? T(`Lesson ${no}: ${data.title.en}`, `${no}-dars: ${data.title.uz}`)
-      : T(`Lesson ${no}: ${data.title.en} · Idea ${n}${named ? `: ${v.idea.title.en}` : ''}`,
-        `${no}-dars: ${data.title.uz} · ${n}-g'oya${named ? `: ${v.idea.title.uz}` : ''}`));
+    tx($('crumb'), v.done ? name
+      : T(`${name.en} · Idea ${n}${named ? `: ${v.idea.title.en}` : ''}`,
+        `${name.uz} · ${n}-g'oya${named ? `: ${v.idea.title.uz}` : ''}`));
     // The write and watch screens are drawn once: drawing again would take the focus from the code box or the Step button.
     let heading = $('app').querySelector('h1');
     if (entered || v.kind === 'guess' || v.kind === 'tap' || v.kind === 'build' || v.kind === 'order') {

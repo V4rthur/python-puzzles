@@ -9,8 +9,8 @@ const scores = (text, expect) => ({ before: `import os\nif os.path.exists("best.
 export default {
   id: 'lesson-09',
   title: T('The damaged logbook', 'Shikastlangan jurnal'),
-  intro: T('Lesson 9: exceptions and files · about 40 minutes. Predict first, then press Check. Your typing is saved in this browser.',
-    "9-dars: istisnolar va fayllar · taxminan 40 daqiqa. Avval natijani taxmin qiling, keyin Tekshirish tugmasini bosing. Yozganlaringiz shu brauzerda saqlanadi."),
+  intro: T('Exceptions and files · about 40 minutes. Predict first, then press Check. Your typing is saved in this browser.',
+    "Istisnolar va fayllar · taxminan 40 daqiqa. Avval natijani taxmin qiling, keyin Tekshirish tugmasini bosing. Yozganlaringiz shu brauzerda saqlanadi."),
   parts: [
     { id: 'warmup', title: T('Warm-up: what is printed? (not scored)', "Mashq: ekranga nima chiqadi? (baholanmaydi)"), items: [
       { id: 'w1', type: 'predict', points: 0, code: 'try:\n    int("a")\nexcept ValueError:\n    print("bad")', answer: 'bad' },

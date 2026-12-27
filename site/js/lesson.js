@@ -142,8 +142,7 @@ async function start() {
     const when = !item ? UI.leaves : days <= 1 ? T('Comes back tomorrow.', 'Ertaga qaytadi.')
       : T(`Comes back in ${days} days.`, `${days} kundan keyin qaytadi.`);
     const lesson = LESSONS.find(l => l.quiz === quiz.id);
-    const named = T(lesson.no ? `Lesson ${lesson.no}, ${lesson.title.en}` : lesson.title.en,
-      lesson.no ? `${lesson.no}-dars, ${lesson.title.uz}` : lesson.title.uz);
+    const named = lesson.number ? T(`Lesson ${lesson.number}, ${lesson.title.en}`, `${lesson.number}-dars, ${lesson.title.uz}`) : lesson.title;
     return T(`${named.en} · ${when.en}`, `${named.uz} · ${when.uz}`);
   };
 

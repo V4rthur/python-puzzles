@@ -16,7 +16,7 @@ const LATE_TESTS = [{ code: 'assert count == E', msg: T("count is not right yet.
 // \0 is a gap to type into: `gaps` lists the texts that are right, the model one first.
 export const SCREENS = [
   { stage: -1, kind: 'start', title: T('Count by name', "Nomi bo'yicha sanang"),
-    level: T('For students who have finished loops (lesson 6).', 'Sikllarni (6-dars) tugatganlar uchun.'),
+    level: T('For students who have finished loops.', 'Sikllarni tugatganlar uchun.'),
     text: T('How many of each? Shops, schools and apps ask this every day.\n\nAt the end you will do it alone, in an empty box. First come eight short steps that get you ready. Mistakes are fine: you can try again.',
       "Har biridan nechta? Do'konlar, maktablar va ilovalar buni har kuni so'raydi.\n\nOxirida buni bo'sh oynada o'zingiz bajarasiz. Undan oldin sizni tayyorlaydigan sakkizta qisqa qadam bor. Xato qilish mumkin: qayta urinib ko'rasiz.") },
 

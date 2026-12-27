@@ -1,6 +1,8 @@
 // Not in the students' list. They still open by link, and the skills, the teacher page and saved answers use them.
 const HIDDEN = [1, 2, 10, 11, 12, 15, 23];
-const L = (no, en, uz, quiz = null) => ({ no, title: { en, uz }, quiz, hidden: HIDDEN.includes(no) });
+// `no` is the place in the 24-lesson course: file names, skills.js and saved work go by it. `number` is the one people see; a hidden lesson has none.
+let shown = 0;
+const L = (no, en, uz, quiz = null) => { const hidden = HIDDEN.includes(no); return { no, number: hidden ? null : ++shown, title: { en, uz }, quiz, hidden }; };
 
 export const LESSONS = [
   L(1, 'Introduction, Numbers', 'Kirish, sonlar', 'lesson-01'),

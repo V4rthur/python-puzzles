@@ -519,8 +519,8 @@ async function start() {
       return node;
     };
     // A finished lesson shows the student's logo in place of the tower. It needs every quiz file, so its room is kept first.
-    const logo = finished && isTopic(id), art = logo ? el('div', { className: 'board' }) : tower(quiz, done);
-    const title = tx(el('h2'), logo ? (all ? UI.over : T(`${done.size} of ${scored.length} right`, `${scored.length} tadan ${done.size} tasi to'g'ri`))
+    const art = finished ? el('div', { className: 'board' }) : tower(quiz, done);
+    const title = tx(el('h2'), finished ? (all ? UI.over : T(`${done.size} of ${scored.length} right`, `${scored.length} tadan ${done.size} tasi to'g'ri`))
       : all ? UI.complete : T(`${done.size} of ${scored.length} blocks`, `${scored.length} blokdan ${done.size} tasi`));
     const score = tx(el('p'), T(`Best score: ${best} of ${max}`, `Eng yaxshi natija: ${max} balldan ${best}`));
     // With blocks still missing, going to the first of them is the main thing to do.
@@ -534,9 +534,7 @@ async function start() {
     const quizzes = await loadQuizzes();
     if (location.hash !== '#done' || !choices.isConnected) return; // left, or drawn again meanwhile
     const { rows } = progressRows(LESSONS, quizzes, load), count = piecesOf(rows);
-    if (logo) art.replaceWith(board(count, !placed));
-    else choices.before(tx(el('p', { className: 'msg ok' }), T(`A practice lesson adds no piece. Your logo has ${count.placed} of ${count.total}.`,
-      `Amaliyot darsi bo'lak qo'shmaydi. Logotipingizda ${count.total} ta bo'lakdan ${count.placed} tasi bor.`)));
+    art.replaceWith(board(count, placed ? 0 : isTopic(id) ? 1 : 2));
     placed = true;
     const row = continueTarget(rows, load)?.row;
     if (!row) return;

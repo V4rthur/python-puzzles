@@ -1,4 +1,6 @@
-const L = (no, en, uz, quiz = null) => ({ no, title: { en, uz }, quiz });
+// Not in the students' list. They still open by link, and the skills, the teacher page and saved answers use them.
+const HIDDEN = [1, 2, 10, 11, 12, 15, 23];
+const L = (no, en, uz, quiz = null) => ({ no, title: { en, uz }, quiz, hidden: HIDDEN.includes(no) });
 
 export const LESSONS = [
   L(1, 'Introduction, Numbers', 'Kirish, sonlar', 'lesson-01'),

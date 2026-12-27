@@ -34,25 +34,27 @@ export const brand = home => el(home ? 'a' : 'span', { className: 'brand', ...(h
   el('span', { className: 'en', lang: 'en' }, 'Python ', el('b', { textContent: 'puzzles' })),
   el('span', { className: 'uz', lang: 'uz' }, 'Python ', el('b', { textContent: 'boshqotirmalari' }))));
 
-// What earns a piece: a finished lesson with a topic of its own. Practice lessons add none.
+// What a finished lesson earns: one piece for a topic, two for a mixed practice. The 14 topics and 3 practices of the students' list make the 20.
+// A hidden lesson finished earlier still counts, so nobody loses a piece.
 export const isTopic = quizId => !quizId.startsWith('review');
 export function piecesOf(rows) {
-  const topics = rows.filter(r => r.quiz && isTopic(r.quiz));
-  return { placed: topics.filter(r => r.state === 'done').length, total: topics.length };
+  const earned = rows.filter(r => r.quiz && r.state === 'done').reduce((n, r) => n + (isTopic(r.quiz) ? 1 : 2), 0);
+  return { placed: Math.min(PIECES.length, earned), total: PIECES.length };
 }
 
 const COMPLETE = T('Your logo is complete', "Logotipingiz to'liq");
 export const placedText = ({ placed, total }) => placed === total ? COMPLETE
   : T(`${placed} of ${total} pieces in place`, `${total} ta bo'lakdan ${placed} tasi joyida`);
-export const landedText = ({ placed, total }) => placed === total ? COMPLETE
+export const landedText = ({ placed, total }, lands = 1) => placed === total ? COMPLETE
+  : lands > 1 ? T(`Pieces ${placed - 1} and ${placed} of ${total} are yours`, `${total} ta bo'lakdan ${placed - 1}-si va ${placed}-si sizniki`)
   : T(`Piece ${placed} of ${total} is yours`, `${total} ta bo'lakdan ${placed}-si sizniki`);
 
-// The student's own logo. `lands`: its newest piece comes down now.
-export function board(count, lands = false) {
+// The student's own logo. `lands`: how many of its newest pieces come down now.
+export function board(count, lands = 0) {
   const art = el('div', { className: 'board-art' });
-  import('./logo-film.js').then(m => m.showBoard(art, count.placed, lands && !calm()))
+  import('./logo-film.js').then(m => m.showBoard(art, count.placed, calm() ? 0 : lands))
     .catch(() => fill(art, mark(count.placed))); // no WebGL or no connection
-  return el('div', { className: 'board' }, art, tx(el('p'), (lands ? landedText : placedText)(count)));
+  return el('div', { className: 'board' }, art, tx(el('p'), (lands ? landedText : placedText)(count, lands)));
 }
 
 // The film beside the sign-in form, each time the form is shown. It ends as `logo`, the page's own, which is hidden meanwhile.

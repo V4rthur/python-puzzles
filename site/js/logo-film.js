@@ -201,12 +201,13 @@ export const filmShow = (size, low = 0) => ({
   },
 });
 
-export const boardShow = placed => ({
+// `added`: how many of the placed pieces come down in it, the last one at LAND.
+export const boardShow = (placed, added = 1) => ({
   end: BOARD_END, speed: 1, wave: Infinity, fade: .45,
   place(p, t) {
     const n = p === core ? -1 : ORDER.indexOf(pieces.indexOf(p)), [x, y] = p.home, at = { x, y, z: 0, a: p.rot, lean: 0, dir: [1, 0] };
-    if (n < placed - 1) return at;
-    if (n === placed - 1) return { ...at, z: p === core ? 0 : WAITS * (1 - travel(seg(t, .35, LAND - .35))) };
+    if (n < placed - added) return at;
+    if (n < placed) return { ...at, z: p === core ? 0 : WAITS * (1 - travel(seg(t, .35 - .25 * (placed - 1 - n), LAND - .35))) };
     const u = n > placed ? 0 : seg(t, placed ? LAND + .3 : .3, 1.5), far = 1 - (1 - (1 - u) ** 3), out = unit(p.home);
     return u ? { ...at, x: x + out[0] * 190 * far, y: y + out[1] * 190 * far, z: WAITS + 20 * far, a: p.rot + 1.8 * far } : { ...at, z: -9999 };
   },
@@ -386,7 +387,7 @@ let kept = {}; // the last pictures, so the home page does not blink when a sync
 export async function showBoard(art, placed, lands) {
   const size = [art.clientWidth || 300, art.clientHeight || 170], key = [placed, ...size].join();
   if (!lands && kept.key === key) return art.append(...kept.pictures);
-  const canvas = document.createElement('canvas'), show = boardShow(placed), draw = scene(canvas);
+  const canvas = document.createElement('canvas'), show = boardShow(placed, lands || 1), draw = scene(canvas);
   if (lands) {
     art.append(canvas);
     if (!await run(canvas, draw, show)) return draw.free();

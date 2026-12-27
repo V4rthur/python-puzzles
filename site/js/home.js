@@ -265,7 +265,7 @@ document.addEventListener('keydown', e => {
   menu.firstChild.focus();
 });
 
-// The 24 lessons from class, in the teaching order, and the logo that grows with them.
+// The lessons from class, in the teaching order, and the logo that grows with them.
 function classList(rows) {
   const target = continueTarget(rows, load);
   const title = row => T(row.no ? `${row.no}. ${row.title.en}` : row.title.en, row.no ? `${row.no}. ${row.title.uz}` : row.title.uz);
@@ -281,8 +281,8 @@ function classList(rows) {
     }
     return [link];
   };
-  return el('div', { className: 'class-list' }, el('ol', {}, ...rows.filter(r => r.quiz).map(row => {
-    // A lesson not begun says nothing: 24 rows of "Not started, Best 0/9" would bury the next step.
+  return el('div', { className: 'class-list' }, el('ol', {}, ...rows.filter(r => r.quiz && !r.hidden).map(row => {
+    // A lesson not begun says nothing: 17 rows of "Not started, Best 0/9" would bury the next step.
     const info = el('span', { className: 'info' });
     if (row.state !== 'new') info.append(tx(el('span'), STATES[row.state]));
     if (row.state !== 'new' && row.max != null) info.append(tx(el('span'), T(`Best ${row.best}/${row.max}`, `Eng yaxshi: ${row.best}/${row.max}`)));
@@ -321,10 +321,10 @@ async function render() {
 
 // The first screen: the logo, what students will do, and the sign-in form.
 function welcome(heading) {
-  const logo = mark(), count = LESSONS.filter(l => l.quiz).length;
+  const logo = mark(), count = LESSONS.filter(l => l.quiz && !l.hidden).length;
   app.append(el('div', { className: 'welcome' }, logo, heading,
-    tx(el('p', { className: 'lead' }), T(`${count} lessons. Predict, fix and write code. Each finished lesson puts one piece of your logo in its place.`,
-      `${count} ta dars. Natijani taxmin qiling, kodni tuzating va yozing. Har bir tugatilgan dars logotipingizning bitta bo'lagini joyiga qo'yadi.`)),
+    tx(el('p', { className: 'lead' }), T(`${count} lessons. Predict, fix and write code. Each finished lesson adds to your logo.`,
+      `${count} ta dars. Natijani taxmin qiling, kodni tuzating va yozing. Har bir tugatilgan dars logotipingizga yangi bo'lak qo'shadi.`)),
     signIn()));
   opening(logo);
 }

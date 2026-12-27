@@ -1,5 +1,5 @@
 // The main page of a student who has signed in: a flower with a petal for each skill, and in each skill a short program whose hills
-// are seen from above while it runs and then from the side. Addresses: ./ the flower, ./#count a skill, ./#class the 24 lessons.
+// are seen from above while it runs and then from the side. Addresses: ./ the flower, ./#count a skill, ./#class the lessons from class.
 // Everything but the hills is ordinary text and links. Nothing is drawn while the page is still.
 import { T, el, fill, tx } from './ui.js';
 import { coloredLines } from './highlight.js';
@@ -24,7 +24,8 @@ heading.setAttribute('aria-live', 'polite');
 names.setAttribute('aria-label', "Eight skills / Sakkizta ko'nikma");
 again.title = 'Run it again / Qayta ishga tushirish';
 again.setAttribute('aria-label', again.title);
-foot.append(link('more', '#class', T('24 lessons from class', '24 ta darsdagi mavzu')), gaps);
+const count = LESSONS.filter(l => !l.hidden).length;
+foot.append(link('more', '#class', T(`${count} lessons from class`, `${count} ta darsdagi mavzu`)), gaps);
 
 // What home.js gives: { solved: { cut: [true, false, …], … }, last (a skill id or null), note, gaps (nodes or null), lessons() (the list as a node) }.
 let data, chosen, now = null;
@@ -68,20 +69,20 @@ function card(id) {
   fill(marks, ...tags.flatMap(t => [t.big, t.name]), ...(now.hoop ? [el('i', { className: 'hoop', textContent: now.hoop.text })] : []));
 }
 function progress(id) {
-  const solved = data.solved[id], n = solved.length, k = done(id), i = start(id), { no } = LESSONS.find(l => l.quiz === skill(id).exercises[i].quiz);
+  const solved = data.solved[id], n = solved.length, k = done(id), i = start(id), { no, hidden } = LESSONS.find(l => l.quiz === skill(id).exercises[i].quiz);
   const ticks = el('div', { className: 'ticks' }, ...solved.map((yes, j) => el('i', { className: yes ? 'y' : j === i ? 'next' : '' })));
   ticks.setAttribute('aria-hidden', 'true'); // the line under the links says how far it is
   fill(steps, ticks, el('div', { className: 'acts' },
     link('cta', open(id), k === n ? T('Practise again', 'Yana mashq qilish') : k ? T('Continue', 'Davom etish') : T('Start', 'Boshlash')),
     link('plain', skill(id).learn, T('Learn', "O'rganish"))),
-  tx(el('p', { className: 'where' }), k === n ? T(`All ${n} solved`, `${n} tasi ham yechilgan`) : T(`Exercise ${i + 1} of ${n} · from lesson ${no}`, `${n} ta mashqdan ${i + 1}-si · ${no}-darsdan`)));
+  tx(el('p', { className: 'where' }), k === n ? T(`All ${n} solved`, `${n} tasi ham yechilgan`) : T(`Exercise ${i + 1} of ${n}${hidden ? '' : ` · from lesson ${no}`}`, `${n} ta mashqdan ${i + 1}-si${hidden ? '' : ` · ${no}-darsdan`}`)));
 }
 const back = () => { const node = link('back', '#', T('All eight skills', "Sakkizala ko'nikma")); node.prepend(icon('M14.5 5.5L8 12l6.5 6.5')); return node; };
 again.onclick = () => play(false);
 
 function classes() {
   now = null;
-  fill(heading, back(), tx(el('h2'), T('Lessons from class', 'Darsdagi mavzular')), tx(el('p', { className: 'ask' }), T('Every lesson, in the order of the course.', 'Barcha darslar, kurs tartibida.')));
+  fill(heading, back(), tx(el('h2'), T('Lessons from class', 'Darsdagi mavzular')), tx(el('p', { className: 'ask' }), T('In the order of the course.', 'Kurs tartibida.')));
   fill(work, data.lessons());
 }
 

@@ -11,6 +11,14 @@
 <title>Count by name</title>
 <link rel="icon" href="data:,">
 <script src="js/prefs-early.js"></script>
+<script>
+// A student's link opens in Uzbek until they choose a language themselves.
+(function () {
+  var chosen = null;
+  try { chosen = localStorage.getItem('pz:lang'); } catch (e) {}
+  if (!chosen && /[?&]g=[^&]/.test(location.search)) document.documentElement.setAttribute('data-lang', 'uz');
+})();
+</script>
 <link rel="stylesheet" href="css/style.css">
 <script type="module" src="js/prefs.js"></script>
 <style>
@@ -21,6 +29,16 @@
 .oslot .gap.bad { border-color: var(--bad); }
 .oslot .undo { flex: none; min-width: 36px; margin-left: auto; padding: 4px; background: none; color: var(--ink-2); }
 .pieces .blank { display: inline-block; width: 44px; height: 18px; border: 2px solid var(--ink-2); border-radius: 6px; vertical-align: middle; }
+/* On a phone a long line goes on below, further in than its own start, so no gap is hidden at the side. */
+@media (max-width: 480px) {
+  .oslot { padding: 3px 8px; font-size: 13px; }
+  .oslot b { width: 24px; }
+  .oslot > span { flex: 1; min-width: 0; padding-left: 6ch; }
+  .oslot > span, .pieces button { text-indent: -6ch; white-space: pre-wrap; }
+  .pieces button { padding-left: calc(12px + 6ch); }
+  .oslot .gap, .pieces .blank { text-indent: 0; }
+  .oslot .undo { min-width: 30px; min-height: 36px; }
+}
 .reasons { margin: 0; padding: 0; list-style: none; }
 .reasons .win { margin: 12px 0 6px; }
 .reasons p { margin: 0 0 4px; }
@@ -290,17 +308,16 @@ function start(q) {
       : T(`You were at task ${old.at}. Your answers are still here.`, `Siz ${old.at}-topshiriqda edingiz. Javoblaringiz shu yerda.`)),
     note(T(`Not ${name}? Press "Start again".`, `${name} emasmisiz? "Boshidan boshlash" tugmasini bosing.`))];
   }
-  const intro = [note(q.level), tx(el('p', { className: 'prompt' }), q.text)];
-  if (!group) return shut ? intro.concat(note(UI.shut)) : intro;
+  const level = note(q.level), prompt = tx(el('p', { className: 'prompt' }), q.text);
+  if (!group) return shut ? [level, prompt, note(UI.shut)] : [level, prompt];
   const name = el('input', { value: who, maxLength: 60, autocomplete: 'name', spellcheck: false });
   name.oninput = () => { who = name.value; paint(); };
   name.onkeydown = e => { if (e.key === 'Enter' && !go.disabled) { e.preventDefault(); go.click(); } };
-  return intro.concat(
+  // The name comes first, so that a small phone shows it without scrolling, and right under it what it is for.
+  return [level, el('div', { className: 'ask' }, field(T('Your name and surname', 'Ismingiz va familiyangiz'), name)),
     note(T('Your teacher will see your answers, tries and hints, how long each task took, your long pauses, and how long you were away from the page. This shows which tasks are unclear. There is no mark.',
       "O'qituvchingiz javoblaringizni, urinish va maslahatlar sonini, har bir topshiriqqa ketgan vaqtni, uzoq to'xtab qolgan joylaringizni va sahifadan qancha vaqt chiqib turganingizni ko'radi. Shunda qaysi topshiriq tushunarsiz ekani bilinadi. Baho qo'yilmaydi.")),
-    note(T('Please do it without a friend or an AI. If you are stuck, open a hint, or stop.', "Iltimos, do'stingiz yoki AI yordamisiz bajaring. Qiynalsangiz, maslahatni oching yoki to'xtating.")),
-    // Last, so that nobody types a name before reading what it is for.
-    el('div', { className: 'ask' }, field(T('Your name and surname', 'Ismingiz va familiyangiz'), name)));
+    note(T('Please do it without a friend or an AI. If you are stuck, open a hint, or stop.', "Iltimos, do'stingiz yoki AI yordamisiz bajaring. Qiynalsangiz, maslahatni oching yoki to'xtating.")), prompt];
 }
 
 const mark = s => !isDone(s) ? ['', '·'] : s.status === 'shown' ? ['open', '–'] : [s.first ? 'first' : 'later', '✓'];

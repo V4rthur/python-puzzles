@@ -20,7 +20,7 @@ body.student { --paper: #f6f2e7; --surface: #fdfbf4; --surface-2: #eae5d5; --rul
 body::before { content: ""; position: fixed; top: 0; left: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='59' height='102'%3E%3Cpath d='M0 17L29.5 0L59 17V51L29.5 68L0 51ZM29.5 68V102' fill='none' stroke='%237e8aa8' stroke-opacity='.065' stroke-width='1.5'/%3E%3C/svg%3E"); }
 [hidden] { display: none !important; }
-body { margin: 0 auto; max-width: 760px; padding: 16px 16px 60px; background: var(--paper); color: var(--ink); font: 15px/1.5 Figtree, "Segoe UI", system-ui, sans-serif; overflow-wrap: break-word; }
+body { --ring: var(--ink); margin: 0 auto; max-width: 760px; padding: 16px 16px 60px; background: var(--paper); color: var(--ink); font: 15px/1.5 Figtree, "Segoe UI", system-ui, sans-serif; overflow-wrap: break-word; }
 h1, h2 { font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; }
 h1 { font-size: 2.1rem; }
 h2 { font-size: 1.2rem; }
@@ -38,6 +38,9 @@ label { display: block; margin: 8px 0; }
 /* 16px: smaller text makes iPhones zoom in on focus. */
 input, textarea { display: block; width: 100%; margin-top: 3px; padding: 10px 11px; border: 1px solid var(--ink-2); border-radius: 12px; background: var(--field); color: var(--ink); font-family: inherit; font-size: 16px; line-height: 1.4; }
 textarea { resize: vertical; }
+/* The browser's own line is near-black, in the dark theme too. --ring is the ink of the page, or of the code window (.win) the field is in. */
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--ring); }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 /* Browsers hide this anyway; the theme animation's copy of the page needs to be told, or it shows hints and menus open. */
 details:not([open]) > :not(summary) { display: none !important; }
 details { margin: 6px 0; color: var(--ink-2); }
@@ -423,7 +426,7 @@ body.learn { display: flex; flex-direction: column; min-height: 100vh; max-width
 .learn .note { margin: 8px 0; }
 /* The question's code: a flat window. Answers below are lettered cards. */
 /* One text column 32px in from the edge of the output and the code; the arrows sit in that gutter. */
-.win { margin: 0 0 12px; padding-bottom: 8px; border-radius: 12px; background: var(--surface); overflow: hidden; }
+.win { --ring: var(--ink); margin: 0 0 12px; padding-bottom: 8px; border-radius: 12px; background: var(--surface); overflow: hidden; }
 .win .file { height: 36px; margin-bottom: 8px; padding: 0 12px 0 32px; background: var(--field); color: var(--ink-2); font-size: 13px; line-height: 36px; }
 .win pre { margin: 0; padding: 0 12px 0 32px; border-radius: 0; font-size: 16px; line-height: 1.8; }
 .win .ln { display: block; position: relative; min-height: 36px; margin: 0 -12px 0 -20px; padding: 0 12px 0 32px; line-height: 36px; }
@@ -536,6 +539,8 @@ body.learn { display: flex; flex-direction: column; min-height: 100vh; max-width
 /* Code windows are Catppuccin Mocha in both themes: the colours are swapped for everything inside them. */
 .win, .run-code, .codebox { --surface: #1e1e2e; --surface-2: #313244; --field: #181825; --ink: #cdd6f4; --ink-2: #a6adc8; --go: #a6e3a1; --bad: #f38ba8; --no-wash: #45293a; color: var(--ink); }
 .art .run-view .run-code { background: var(--surface); }
+/* Lines of code on their way into a window: still to place, or flying into the code box (start-help.js). */
+:root:not([data-theme="dark"]) .pieces button, :root:not([data-theme="dark"]) .fly { --surface: #1e1e2e; --surface-2: #313244; --ink: #cdd6f4; --ink-2: #a6adc8; border-color: #1e1e2e; background: #1e1e2e; color: #cdd6f4; }
 /* Catppuccin Mocha's colours for Python (highlight.js). */
 .tk-kw { color: #cba6f7; }
 .tk-str { color: #a6e3a1; }
@@ -546,7 +551,7 @@ body.learn { display: flex; flex-direction: column; min-height: 100vh; max-width
 .tk-op { color: #89dceb; }
 .tk-punct, .tk-comment { color: #9399b2; }
 /* Last, because the font shorthand turns ligatures back on. A beginner must see != as two characters. */
-pre, input.code, textarea.code, .keys button, .vars, .cols .choice span, .slot, .chips button { font-variant-ligatures: none; }
+pre, input.code, textarea.code, .keys button, .vars, .cols .choice span, .slot, .chips button, .oslot, .win .oslot .gap, input.blank, pre.fly { font-variant-ligatures: none; }
 /* JetBrains Mono is wider than the old code font: this keeps as much on a line of a phone as before. */
 @media (max-width: 480px) { .win pre { font-size: 14.5px; } }
 
@@ -619,7 +624,6 @@ pre, input.code, textarea.code, .keys button, .vars, .cols .choice span, .slot, 
 body.student { max-width: none; min-height: 100vh; padding: 0 max(40px, calc(50vw - 648px)); font-size: 16px; } /* full height: the theme animation paints what lies under it in the colour of the other pages */
 body.student::before { display: none; }
 .student button:active, .student button.go:active:not(:disabled), .student .choice:active:not(:disabled), .student .pieces button:active:not(:disabled) { transform: none; }
-.student button:focus-visible, .student a:focus-visible, .student summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 /* The top bar, with the student's name in it. */
 .student .prefs { flex: none; height: 64px; margin: 0; }
 .student .prefs button { background: none; color: var(--ink-2); }
@@ -932,9 +936,7 @@ body.eight { padding: 0; }
 .grow .oslot.kept { min-height: 30px; opacity: .72; }
 .grow .oslot b { width: 24px; }
 .oslot .gap { display: inline-block; width: 6ch; height: 28px; margin: 0; padding: 0 6px; border: 2px solid var(--ink-2); border-radius: 6px; background: var(--field); font: 15px/22px var(--code); text-align: center; vertical-align: middle; }
-.start .oslot, .start .oslot .gap, .start .pieces button, pre.fly { font-variant-ligatures: none; }
 .start .oslot .gap:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
-:root:not([data-theme="dark"]) .start .pieces button, :root:not([data-theme="dark"]) .fly { --surface: #1e1e2e; --surface-2: #313244; --ink: #cdd6f4; --ink-2: #a6adc8; border-color: #1e1e2e; background: #1e1e2e; color: #cdd6f4; }
 .oslot .gap.bad { border-color: var(--bad); }
 .oslot .undo { flex: none; min-width: 36px; min-height: 36px; margin-left: auto; padding: 4px; background: none; color: var(--ink-2); }
 .pieces .blank { display: inline-block; width: 36px; height: 18px; border: 2px solid var(--ink-2); border-radius: 6px; vertical-align: middle; }

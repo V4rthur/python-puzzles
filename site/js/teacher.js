@@ -1,7 +1,8 @@
 // Teacher page. English only. Database text only ever goes in as text (el, textContent).
 import { signIn, rest, fetchAll } from './api.js';
 import { hardest, nameKey } from './core.js';
-import { LESSONS } from './lessons.js';
+import { LESSONS, LEARN } from './lessons.js';
+import { QUIZ as LEARNING, learningOf } from './learn-report.js';
 import { el, configured } from './ui.js';
 import { cleanCode, where, students, studentRow, markItems, markRows, csvText, createDrafts, overview, noStudents, newCode, questionName, nextToMark } from './report.js';
 import { showCode } from './store.js';
@@ -226,7 +227,12 @@ async function loadOverview() {
     throw e;
   }
   if (mine !== view) return;
-  showOverview(clear(box), overview(lessons, subs, marks));
+  // Learning is not scored: it has a table of its own.
+  const all = subs;
+  subs = all.filter(s => s.quiz !== LEARNING);
+  const seen = overview(lessons, subs, marks);
+  showOverview(clear(box), seen);
+  showLearning(box, learningOf(all, seen.students));
 }
 
 async function loadTrial() {
@@ -308,6 +314,27 @@ function showOverview(box, { students: list, toMark, reteach }) {
     el('h3', { textContent: 'Reteach next' }),
     el('p', { className: 'note', textContent: 'Questions most often missed on the first try, from those at least 3 students tried.' }),
     missed.length ? el('ol', { className: 'reteach' }, ...missed) : el('p', { textContent: 'Nothing to show yet.' }));
+}
+
+// How far each student got in the learning lessons (learn-report.js).
+function showLearning(box, list) {
+  if (!list.length) return;
+  const columns = lessons.filter(l => LEARN.includes(l.quiz.id) && (!l.hidden || list.some(s => s.lessons[l.quiz.id])));
+  const counted = columns.filter(l => !l.hidden);
+  box.append(el('h3', { textContent: 'Learning lessons' }),
+    el('p', { className: 'note', textContent: '✓ finished. 3/5: finished 3 of the 5 ideas. ·: not started. Finished means the student reached the end, also with Show answer. ' +
+      'Work from before this table was added shows once the student opens that lesson again and moves on.' }),
+    el('div', { className: 'scroll' }, el('table', { className: 'grid' },
+      el('thead', {}, el('tr', {}, el('th', { scope: 'col', textContent: 'Name' }),
+        ...columns.map(l => el('th', { scope: 'col', textContent: l.number ?? '•', title: l.label })),
+        el('th', { scope: 'col', textContent: 'Finished' }))),
+      el('tbody', {}, ...list.map(s => el('tr', {}, el('th', { scope: 'row', textContent: s.name }),
+        ...columns.map(l => {
+          const step = s.lessons[l.quiz.id];
+          return step ? el('td', { textContent: step.done ? '✓' : `${step.ideas}/${step.of}`, title: `${l.label}: ${step.done ? 'finished' : `${step.ideas} of ${step.of} ideas`}` })
+            : el('td', { className: 'none', textContent: '·', title: `${l.label}: not started` });
+        }),
+        el('td', { className: 'sum', textContent: `${counted.filter(l => s.lessons[l.quiz.id]?.done).length} of ${counted.length}` })))))));
 }
 
 function showReport(box, quiz, subs, marks) {

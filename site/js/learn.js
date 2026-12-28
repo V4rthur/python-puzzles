@@ -1,4 +1,4 @@
-// A learning lesson, one screen at a time (rules in learn-model.js). Progress stays on this device; nothing is sent.
+// A learning lesson, one screen at a time (rules in learn-model.js). Progress stays on this device; the teacher gets only how many ideas are finished (learn-report.js).
 import { LESSONS, LEARN } from './lessons.js';
 import { createLesson, mergeProgress } from './learn-model.js';
 import { createRunner, runCode } from './checker.js';
@@ -8,8 +8,11 @@ import { runView } from './run-view.js';
 import { codeBox, colored } from './highlight.js';
 import { showStop } from './errors.js';
 import { playRun } from './play-run.js';
-import { getStudent, loadLearn, saveLearn } from './store.js';
-import { T, el, tx, fill, indentAfter, CODE_KEYS, typeKey, learnKey } from './ui.js';
+import { storage, getStudent, loadLearn, saveLearn } from './store.js';
+import { submit } from './api.js';
+import { createQueue } from './queue.js';
+import { ideasDone, rowOf } from './learn-report.js';
+import { T, el, tx, fill, indentAfter, CODE_KEYS, typeKey, learnKey, makeId, configured } from './ui.js';
 
 const UI = {
   guess: T('Guess', 'Taxmin qiling'), watch: T('Watch', 'Kuzating'), learn: T('Learn', "O'rganing"),
@@ -18,6 +21,7 @@ const UI = {
   watchTitle: T('Step through it.', "Qadamma-qadam ko'ring."),
   learnTitle: T('What happened', "Nima bo'ldi"),
   pickOutput: T('Pick one output', 'Bitta natijani tanlang'), pickAnswer: T('Pick one answer', 'Bitta javobni tanlang'),
+  seen: T('Your teacher sees how far you got.', "O'qituvchingiz qayergacha yetganingizni ko'radi."),
   notScored: T('A guess is not scored.', 'Taxmin baholanmaydi.'),
   guessRight: T('Your guess was right.', "Taxminingiz to'g'ri chiqdi."),
   guessOther: T('Your guess was different. Now you know why.', 'Taxminingiz boshqacha edi. Endi sababini bilasiz.'),
@@ -60,6 +64,12 @@ function isMe() {
   home();
   return false;
 }
+
+// A queue of its own: a refused row must not make other pages say that answers were not accepted.
+// `true` lets the browser finish a row when the student leaves the page at once.
+const queue = createQueue(storage, configured ? row => submit(row, true) : () => Promise.reject(new Error('not configured')), 'pz:learn:');
+addEventListener('online', () => queue.flush());
+queue.flush();
 
 async function start() {
   // Every build filling's recorded run; without it Check judges at once.
@@ -413,7 +423,14 @@ async function start() {
     if (entered) {
       if (!isMe()) return;
       // A failed save changes nothing else: a browser that cannot save still lets the student learn.
-      if (!first) saveLearn(id, mergeProgress(loadLearn(id), lesson.progress(), v.total));
+      if (!first) {
+        const saved = loadLearn(id), progress = mergeProgress(saved, lesson.progress(), v.total), ideas = ideasDone(progress, lesson.starts);
+        // `sent`: the number the teacher has, so each step forward goes once.
+        if (saveLearn(id, { ...progress, sent: ideas }) && saved?.sent !== ideas) {
+          queue.add(rowOf(id, { ideas, of: lesson.starts.length }, { id: makeId(), group: student.code, name: student.name }));
+          queue.flush();
+        }
+      }
       token = v.token;
       screen = {};
       said.textContent = '';
@@ -429,7 +446,7 @@ async function start() {
     if (entered || v.kind === 'guess' || v.kind === 'tap' || v.kind === 'build' || v.kind === 'order') {
       const kind = v.done ? UI.done : T(`${v.part} · ${UI[v.kind].en}`, `${v.part} · ${UI[v.kind].uz}`);
       heading = tx(el('h1', { tabIndex: -1 }), title(v));
-      fill($('app'), tx(el('p', { className: 'kind' }), kind), heading, ...body(v));
+      fill($('app'), tx(el('p', { className: 'kind' }), kind), heading, ...body(v), ...(v.index ? [] : [tx(el('p', { className: 'note' }), UI.seen)]));
       const shown = $('app').querySelector('.shown');
       if (shown) shown.scrollTop = shown.scrollHeight; // the newest printed line in sight
     }

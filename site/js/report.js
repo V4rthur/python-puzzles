@@ -51,6 +51,19 @@ export function questionName(quiz, qid) {
   return `${part.title.en.split(':')[0]}, question ${part.items.findIndex(q => q.id === qid) + 1}`;
 }
 
+// "I don't know where to start" (start-help.js): the steps finished before the first right answer, or until the latest check of that level.
+function startedWith(quiz, subs) {
+  return quiz.parts.flatMap(part => {
+    const own = subs.filter(s => s.part === part.id).sort((a, b) => Date.parse(a.checked_at) - Date.parse(b.checked_at));
+    return own.length ? part.items.filter(q => q.begin).flatMap(q => {
+      const steps = (own.find(s => s.results?.[q.id] >= pointsOf(q)) ?? own[own.length - 1]).answers?.[`${q.id}.help`];
+      // Anyone can send any value: only a number the lesson page writes counts.
+      if (typeof steps !== 'string' || !/^[1-9]$/.test(steps) || steps > q.begin.length) return [];
+      return [`${questionName(quiz, q.id)}: started with the lines (${q.begin.slice(0, steps).join(', ')})`];
+    }) : [];
+  });
+}
+
 // The next student after `key` in the list, wrapping round, who has something to mark.
 export function nextToMark(list, key) {
   const at = list.findIndex(s => s.key === key);
@@ -78,6 +91,7 @@ export function studentRow(quiz, student, marks) {
     written: given.length ? given.reduce((a, b) => a + b, 0) : null,
     writtenMax: written.reduce((t, q) => t + pointsOf(q), 0),
     toMark: toMark.length > 0, remark: toMark.some(qid => own.some(m => m.qid === qid)),
+    started: startedWith(quiz, student.subs),
   };
 }
 

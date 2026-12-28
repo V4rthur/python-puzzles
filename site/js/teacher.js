@@ -343,6 +343,7 @@ function showReport(box, quiz, subs, marks) {
     const r = student.row;
     const name = el('th', { scope: 'row', textContent: r.name });
     if (r.unchecked) name.append(el('span', { className: 'flag', textContent: 'code not checked' }));
+    for (const line of r.started ?? []) name.append(el('span', { className: 'flag', textContent: line })); // ??: an older report.js for some minutes after a release
     // The label names the number where the phone layout has no column headings.
     const cell = (label, textContent) => {
       const td = el('td', { textContent });

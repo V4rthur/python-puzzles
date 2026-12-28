@@ -42,6 +42,7 @@ export default {
     ]},
     { id: 'l3', title: T('Level 3: read the diary (4 points)', "3-bosqich: kundalikni o'qing (4 ball)"), cls: 'c3', items: [
       { id: 'diary', type: 'code', own: true, // asks one question about the student's program (own-question.js)
+        begin: ['total', 'longest', 'half of streak'], // "I don't know where to start" (start-help.js, starts/lesson-06.js): what each step gives, for the teacher page
         prompt: T('runs (kilometres per day) already exists. Use a loop. Create:\n• total: all kilometres\n• longest: the longest single run (0 if none)\n• streak: the largest number of days in a row with a run\n(3 points, one for each)',
           "runs (har kungi kilometrlar) allaqachon mavjud. Sikldan foydalaning. Quyidagilarni yarating:\n• total: barcha kilometrlar\n• longest: eng uzun bitta yugurish (bo'lmasa 0)\n• streak: ketma-ket yugurilgan kunlarning eng katta soni\n(3 ball, har biri uchun bittadan)"),
         code: 'runs = [5, 3, 0, 4, 4, 4, 0, 1]',

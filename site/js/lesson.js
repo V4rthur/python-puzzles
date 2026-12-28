@@ -188,6 +188,9 @@ async function start() {
     // One question about the student's own program, under the result (own-question.js). Not again once it was answered or skipped.
     const asked = el('div', { className: 'fix asked' });
     let coming, askedDone = false;
+    // "I don't know where to start" (start-help.js): an extra, so without its files there is no button.
+    let starting;
+    const begin = el('div', { className: 'begin' }), extra = name => `${q.id}.${name}`; // saved beside the answers
     const retry = tx(el('button', { type: 'button', hidden: true }), UI.again);
     const more = tx(el('button', { type: 'button', hidden: true }), UI.more);
     let run;
@@ -341,7 +344,12 @@ async function start() {
         };
         return key;
       }));
-      task.append(keys, out, stopped); // outside the label, which would pass taps on to the field
+      task.append(begin, keys, out, stopped); // outside the label, which would pass taps on to the field
+      if (q.begin && !reviewing) import('./start-help.js').then(m => m.startHelp({
+        quiz: id, field, begin, art, section, again, solved: !again && built().has(q.id),
+        read: name => load(id).answers[extra(name)], keep: (name, text) => { if (isMe()) keep(data => { data.answers[extra(name)] = text; }); },
+        rest: () => { panel.revealed = false; fill(art, ...(skill ? [] : [tower(quiz, built())])); },
+      })).then(help => { starting = help; }).catch(error => console.warn('No start help:', error));
     }
     // One fixed order that puts the green button first in every result.
     row.append(retry, more, ...(run ? [run] : []), check, next, why, watch);
@@ -408,6 +416,11 @@ async function start() {
         if (!idea) {
           const state = levelState(before, part.id, part.items.map(i => i.id), q.id, answer, results[q.id]);
           if (tooLong(state.answers)) return void tx(feedback, UI.tooLong);
+          // The teacher sees how many steps of the start help were finished. After the size check: these few characters may never stop an answer.
+          for (const { id: qid, begin: steps } of part.items) {
+            const finished = steps && load(id).answers[`${qid}.help`];
+            if (finished) state.answers[`${qid}.help`] = finished;
+          }
           sub = { id: makeId(), group_code: student.code, name: student.name, quiz: quiz.id, part: part.id, ...state, checked_at };
           // Queued first, under the student who pressed Check, whatever happens to this page next.
           const queued = sync.add(sub);
@@ -443,6 +456,7 @@ async function start() {
         }
         // The hidden Check button takes the keyboard focus with it.
         if (pressed && [check, document.body].includes(document.activeElement)) (retry.hidden ? next : retry).focus();
+        if (starting && results[q.id] === pointsOf(q)) starting.done();
         if (!reviewing && results[q.id] === pointsOf(q) && scored.some(x => x.q === q)) { // the block lands first, then the picture
           why.hidden = true;
           watch.hidden = !trace;

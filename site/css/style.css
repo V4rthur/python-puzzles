@@ -909,3 +909,64 @@ body.eight { padding: 0; }
 .tasks tr.stuck td:first-child { font-weight: 600; }
 .tasks td .note, .tasks td details { font-weight: 400; }
 
+/* "I don't know where to start" (start-help.js): the button under the code box, and the steps in the place of the picture. */
+.begin { display: flex; flex-wrap: wrap; align-items: center; margin: 8px 0 12px; }
+.begin:empty { display: none; }
+.begin button { min-height: 44px; margin: 0 12px 0 0; padding: 9px 20px; border: 1px solid var(--rule); border-radius: 26px; background: none; color: var(--ink); }
+.begin button:hover { background: var(--surface-2); }
+.begin button.back { padding: 9px 4px; border: 0; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+.start { width: 100%; max-width: 640px; margin: 0 auto; padding: 18px 20px 12px; border: 1px solid var(--rule); border-radius: 20px; background: var(--surface); font-size: 16px; text-align: left; }
+.start h3 { margin: 16px 0 4px; font-size: 21px; font-weight: 600; line-height: 1.25; }
+.start > p { margin: 0 0 12px; }
+.start .told { margin: 8px 0 6px; color: var(--ink-2); font-size: 14px; }
+.start .goal { margin: 0 0 8px; color: var(--ink-2); font-size: 14px; }
+.goals { display: flex; margin: 0; padding: 0; list-style: none; }
+.goals li { display: flex; flex: 1 1 0; align-items: baseline; justify-content: space-between; min-width: 0; margin: 0 0 0 8px; padding: 8px 14px; border: 1px solid var(--rule); border-radius: 12px; color: var(--ink-2); font: 14px/1.5 var(--code); transition: background-color .5s, border-color .5s, color .5s; }
+.goals li:first-child { margin-left: 0; }
+.goals li b { font-size: 17px; font-weight: 600; }
+.goals li.now { border-color: var(--low); color: var(--ink); }
+.goals li.got { border-color: var(--go-side); background: var(--go-top); color: var(--ink); }
+.grow { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 16px; align-items: start; }
+.grow .win { margin: 0 0 12px; overflow-x: auto; }
+.grow .oslot { min-height: 38px; padding: 0 6px 0 10px; }
+.grow .oslot.kept { min-height: 30px; opacity: .72; }
+.grow .oslot b { width: 24px; }
+.oslot .gap { display: inline-block; width: 6ch; height: 28px; margin: 0; padding: 0 6px; border: 2px solid var(--ink-2); border-radius: 6px; background: var(--field); font: 15px/22px var(--code); text-align: center; vertical-align: middle; }
+.start .oslot, .start .oslot .gap, .start .pieces button, pre.fly { font-variant-ligatures: none; }
+.start .oslot .gap:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+:root:not([data-theme="dark"]) .start .pieces button, :root:not([data-theme="dark"]) .fly { --surface: #1e1e2e; --surface-2: #313244; --ink: #cdd6f4; --ink-2: #a6adc8; border-color: #1e1e2e; background: #1e1e2e; color: #cdd6f4; }
+.oslot .gap.bad { border-color: var(--bad); }
+.oslot .undo { flex: none; min-width: 36px; min-height: 36px; margin-left: auto; padding: 4px; background: none; color: var(--ink-2); }
+.pieces .blank { display: inline-block; width: 36px; height: 18px; border: 2px solid var(--ink-2); border-radius: 6px; vertical-align: middle; }
+.grow .pieces { margin: 0 0 4px; }
+.grow .note { margin: 0 0 12px; font-size: 14px; }
+.start .say { margin: 0 0 4px; padding: 10px 14px; border-radius: 12px; white-space: pre-line; }
+.start .say:empty { display: none; }
+.start .say.right { background: var(--ok-wash); }
+.start .say.wrong { background: var(--no-wash); }
+.start .say strong { display: block; font-weight: 600; }
+.start .say.right strong { color: var(--right); }
+.start .say.wrong strong { color: var(--bad); }
+.start .win pre { font-size: 15px; }
+.landing .codebox pre { opacity: 0; }
+.fly { position: absolute; z-index: 1500; margin: 0; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); font: 14px/1.6 var(--code); pointer-events: none; }
+.lesson .art.helps { justify-content: flex-start; }
+.lesson .art.helps::before { display: none; }
+@media (max-width: 899px) {
+  .lesson .stage.with-start .panel:not(.right):not(.wrong) { position: relative; max-height: none; margin: 8px 0 0; padding: 0; }
+  .lesson .art.helps { padding: 8px 0; scroll-margin-top: 8px; }
+}
+@media (max-width: 640px) {
+  .grow { display: block; }
+  .start { padding: 14px 14px 8px; }
+  .goals li { display: block; padding: 6px 10px; }
+  .goals li b { display: block; }
+}
+/* The narrowest phones: "longest" stays in one piece, and the longest line keeps its cross. */
+@media (max-width: 360px) {
+  .goals li { margin-left: 6px; padding: 6px 8px; }
+  .grow .oslot { padding: 0 0 0 6px; }
+  .grow .oslot b { width: 22px; }
+  .oslot .gap { width: 5ch; }
+  .oslot .undo { min-width: 30px; }
+}

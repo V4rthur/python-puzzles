@@ -34,6 +34,7 @@
 import { T, el, tx, fill, indentAfter, learnKey } from './js/ui.js';
 import { codeBox, colored } from './js/highlight.js';
 import { createRunner, runCode, checkPart } from './js/checker.js';
+import { getReady } from './js/loading.js';
 
 const S = s => T(s, s);
 const STAGES = [T('Recall', 'Eslang'), T('Choose', 'Tanlang'), T('Plan', 'Rejalang'), T('Build', "Yig'ing"), T('Write', 'Yozing'), T('Exam', 'Imtihon')];
@@ -177,6 +178,7 @@ const EMPTY = T('Nothing here yet, and that is fine. Write one line: what do you
 const mock = { restMs: 60000 };
 const $ = id => document.getElementById(id);
 const runner = createRunner();
+getReady(runner, ''); // Python starts while the first screen is read
 const button = (text, className = '') => tx(el('button', { type: 'button', className }), text);
 const win = (code, name = 'main.py') => el('div', { className: 'win' }, el('div', { className: 'file', textContent: name }), el('pre', {}, ...colored(code)));
 const note = text => tx(el('p', { className: 'note' }), text);

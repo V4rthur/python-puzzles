@@ -1,6 +1,41 @@
 // Worker for createRunner (checker.js): posts {id: 0, ready} or {id: 0, failed}, then answers each {id, code} with {id, error, fatal, output}.
-// A program that imports a data library first gets {id, loading}, or {id, unavailable} if the library cannot be fetched.
+// A program that imports a data library first gets {id, loading, what}, or {id, unavailable} if the library cannot be fetched.
+// While files arrive: {got, all}, the bytes of this download as the net sends them. No id, so that nothing takes it for an answer.
 const BASE = 'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/';
+const WASM = 10105545; // pyodide.asm.wasm unpacked: it is sent at a third of that size, but read here unpacked
+
+let part = { got: 0, all: 0 }, told = 0;
+const count = async (reader, size, scale, mine) => {
+  let got = 0;
+  if (!mine.all) told = Date.now(); // files the browser has saved arrive at once: nothing to tell
+  mine.all += size;
+  for (;;) {
+    const { done, value } = await reader.read(), now = done ? size : Math.min(size, got + value.length * scale);
+    mine.got += now - got;
+    got = now;
+    const news = { got: Math.round(mine.got), all: mine.all };
+    if (mine === part && (Date.now() - told > 250 || news.got === news.all)) {
+      told = Date.now();
+      postMessage(news);
+    }
+    if (done) return;
+  }
+};
+// Pyodide says nothing about its downloads, so a copy of each is counted.
+const get = globalThis.fetch;
+const sumOf = async bytes => `sha256-${btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))))}`;
+globalThis.fetch = async (url, options) => {
+  const counted = String(url).startsWith(BASE);
+  // Asked to check a library file's sum, a browser hands over nothing before the whole file is here. So the sum is checked below.
+  const sum = counted && globalThis.crypto?.subtle && options?.integrity;
+  const reply = await get(url, sum ? { ...options, integrity: '' } : options), size = Number(reply.headers.get('content-length'));
+  if (counted && reply.ok && reply.body && size)
+    count(reply.clone().body.getReader(), size, String(url).endsWith('.wasm') ? size / WASM : 1, part).catch(() => {});
+  if (!sum || !reply.ok) return reply;
+  const bytes = await reply.arrayBuffer();
+  if (await sumOf(bytes) !== sum) throw new TypeError(`Damaged file: ${url}`);
+  return new Response(bytes);
+};
 
 (async () => {
   importScripts(BASE + 'pyodide.js');
@@ -26,8 +61,9 @@ const BASE = 'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/';
     const needed = Object.keys(PACKAGES).filter(name => !ready.has(name) &&
       new RegExp(`^\\s*(import|from)\\s+${name}\\b`, 'm').test(code));
     if (!needed.length) return true;
-    postMessage({ id, loading: true });
     for (const name of needed) {
+      part = { got: 0, all: 0 };
+      postMessage({ id, loading: true, what: name });
       try {
         await (name === 'requests' ? own(PACKAGES[name]) : py.loadPackage(PACKAGES[name]));
         // A worker has no screen, so Matplotlib must draw into memory.

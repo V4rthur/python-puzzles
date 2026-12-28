@@ -281,6 +281,11 @@ html.theme-fade, html.theme-fade * { transition: background-color .45s ease, bor
 
 .out { margin: 8px 0; max-height: 200px; overflow: auto; }
 .out:has(.chart) { max-height: none; }
+/* Python on its way (loading.js): how much has arrived. */
+.arrives { display: flex; align-items: center; margin-top: 8px; font: 400 14px/1.4 Figtree, system-ui, sans-serif; }
+.arrives b { flex: 0 1 220px; height: 8px; margin-right: 12px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.arrives i { display: block; height: 100%; border-radius: 4px; background: var(--go); transition: width .25s linear; }
+.arrives small { flex: none; color: var(--ink-2); font-size: 14px; font-variant-numeric: tabular-nums; }
 .chart { display: block; max-width: 100%; height: auto; background: #ffffff; border-radius: 6px; }
 
 /* "See it run" (run-view.js), inside the picture area */

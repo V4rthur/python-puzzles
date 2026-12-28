@@ -17,16 +17,31 @@ const SILENT = T('Nothing was printed. Add print() to see a value.', "Hech narsa
 // Runs programs one at a time in py-worker.js. `spawn` is replaced in tests.
 export function createRunner(spawn = () => new Worker(new URL('./py-worker.js', import.meta.url))) {
   let worker = null, runs = 0, last = Promise.resolve();
-  const stop = () => { worker.terminate(); worker = null; };
+  // For the page's waiting line (loading.js): whether Python is ready and, if not, how much of what has arrived. `onload` hears each change.
+  const load = { ready: false, what: 'Python', got: 0, all: 0 };
+  const tell = news => {
+    Object.assign(load, news);
+    if (api.onload) api.onload();
+  };
+  const stop = () => { worker.terminate(); worker = null; tell({ ready: false, what: 'Python', got: 0, all: 0 }); };
   // The worker's answer to run `id` (0: loading). Replies with any other id are ignored.
   const reply = (id, ms) => new Promise((resolve, reject) => {
-    const limit = time => setTimeout(() => reject(new Error('Timeout')), time);
-    let timer = limit(ms);
+    let timer, loading = ms === LOAD_MS;
+    const limit = time => { clearTimeout(timer); timer = setTimeout(() => reject(new Error('Timeout')), time); };
+    limit(ms);
     worker.onmessage = ({ data }) => {
+      if (loading && data?.all) { // a slow download is not a dead one: the wait starts again
+        limit(LOAD_MS);
+        return tell({ got: data.got, all: data.all });
+      }
       if (data?.id !== id) return;
-      clearTimeout(timer);
       // Libraries are downloaded before the program starts: that wait has the longer limit.
-      if ('loading' in data) return void (timer = limit(data.loading ? LOAD_MS : RUN_MS));
+      if ('loading' in data) {
+        loading = data.loading;
+        limit(loading ? LOAD_MS : RUN_MS);
+        return tell(loading ? { ready: false, what: data.what ?? 'Python', got: 0, all: 0 } : { ready: true });
+      }
+      clearTimeout(timer);
       resolve(data);
     };
     worker.onerror = e => { clearTimeout(timer); reject(new Error(cut(e.message || 'Python stopped'))); };
@@ -38,6 +53,7 @@ export function createRunner(spawn = () => new Worker(new URL('./py-worker.js', 
       try {
         const { failed } = await reply(0, LOAD_MS);
         if (failed) throw new Error(cut(failed));
+        tell({ ready: true });
       } catch (e) { stop(); throw e; }
     }
     let done;
@@ -46,7 +62,9 @@ export function createRunner(spawn = () => new Worker(new URL('./py-worker.js', 
       worker.postMessage({ id, code });
       done = await answer;
     } catch (e) {
+      const { ready } = load;
       stop();
+      if (!ready) throw e; // a library that stopped arriving: not the student's loop
       return { error: e.message, output: '' };
     }
     const { error, fatal, unavailable, output = '', image, lines } = done;
@@ -64,7 +82,8 @@ export function createRunner(spawn = () => new Worker(new URL('./py-worker.js', 
     return result;
   };
   // `run` resolves with the error line ('' means success); `output` also gives what was printed and the line numbers of an error.
-  return { output, run: code => output(code).then(r => r.error) };
+  const api = { output, run: code => output(code).then(r => r.error), load, onload: null };
+  return api;
 }
 
 // How many lines stand before the student's program.

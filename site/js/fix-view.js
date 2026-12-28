@@ -1,6 +1,7 @@
 // "Let's fix this idea": the concept card shown under a missed question, then similar questions on the same
 // idea. Nothing here touches the lesson's answers or scores; only each similar question's result is sent.
 import { checkPart } from './checker.js';
+import { getReady, showWait } from './loading.js';
 import { pointsOf, isFilled } from './core.js';
 import { codeBox, colored } from './highlight.js';
 import { advice, showStop } from './errors.js';
@@ -49,6 +50,7 @@ export function fixCard(key, concept, ctx) {
     if (!twin) return show(card, line(UI.done), el('div', { className: 'row' }, back('go')));
     ctx.keep({ ...ctx.seen(), [twin.id]: dayOf(new Date()) }); // seen once shown, whether or not it is answered
     const predict = twin.type === 'predict';
+    if (!predict) getReady(ctx.runner, twin.data[0].before);
     const field = predict ? el('input', { className: 'code', maxLength: 200, autocomplete: 'off' })
       : el('textarea', { className: 'code', rows: twin.start.split('\n').length + 2, maxLength: 5000 });
     field.spellcheck = false;
@@ -63,7 +65,8 @@ export function fixCard(key, concept, ctx) {
       showStop(stopped, field);
       if (!isFilled(twin, answer)) return void tx(verdict, UI.empty);
       check.disabled = true;
-      tx(verdict, UI.checking);
+      if (predict) tx(verdict, UI.checking);
+      else showWait(verdict, ctx.runner, UI.checking);
       const { results, messages } = await checkPart({ items: [twin] }, { [twin.id]: answer }, ctx.runner, {}, true);
       check.disabled = false;
       if (!card.contains(field) || !ctx.isMe()) return; // left meanwhile

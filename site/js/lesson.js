@@ -3,6 +3,7 @@ import { isFilled, pointsOf, levelState, summarize, autoMax, earned, nextRun, fi
 import { tower, EXPLAIN } from './figures.js';
 import { board, piecesOf, isTopic } from './logo.js';
 import { createRunner, checkPart, runCode } from './checker.js';
+import { getReady, showWait } from './loading.js';
 import { TRACES } from './traces.js';
 import IDEAS from '../concepts/python.js';
 import { fixCard } from './fix-view.js';
@@ -31,9 +32,8 @@ const UI = {
   leaves: T('Done: it leaves your list.', "Tayyor: ro'yxatdan chiqdi."), still: T('Still due', 'Hali takrorlanmagan'),
   gone: T('Off your list', "Ro'yxatdan chiqdi"), skills: T('Back to the skills', "Ko'nikmalarga qaytish"),
   run: T('Run', 'Ishga tushirish'),
-  running: T('Running… Python takes a few seconds to load the first time.', 'Ishlamoqda… Birinchi marta Python yuklanishi bir necha soniya oladi.'),
-  checking: T('Checking… Code needs Python, which takes a few seconds to load the first time.',
-    'Tekshirilmoqda… Kod uchun Python kerak, birinchi marta yuklanishi bir necha soniya oladi.'),
+  running: T('Running…', 'Ishlamoqda…'),
+  checking: T('Checking…', 'Tekshirilmoqda…'),
   empty: T('Write an answer first', 'Avval javob yozing'),
   tooLong: T('Your answer is too long, so nothing was sent. Shorten it and check again.',
     "Javobingiz juda uzun, shuning uchun hech narsa yuborilmadi. Uni qisqartirib, qayta tekshiring."),
@@ -112,6 +112,11 @@ async function start() {
     back.href = `./#${skill.id}`;
     tx(back, T(`← ${skill.name.en}`, `← ${skill.name.uz}`));
   }
+  // Python starts for the next question that needs it, while the one before is read.
+  const warm = index => {
+    const code = questions.slice(index).find(({ q }) => q.type === 'code');
+    if (code) getReady(runner, code.q.data[0].before);
+  };
   const scored = questions.filter(({ part, q }) => part.id !== 'warmup' && q.type !== 'written' && pointsOf(q) > 0);
   const built = () => earned(quiz, load(id).subs);
   const place = qid => queue.findIndex(i => i.quiz === id && i.qid === qid);
@@ -306,7 +311,7 @@ async function start() {
         showStop(stopped, field);
         if (!source.trim()) return void reveal(tx(out, UI.empty));
         checks.forEach(b => { b.disabled = true; });
-        tx(out, UI.running);
+        showWait(out, runner, UI.running);
         try {
           const shown = await runCode(q, source, runner);
           if (shown.stop) {
@@ -319,7 +324,10 @@ async function start() {
           tx(out, shown);
           if (shown.image) out.append(el('img', { src: `data:image/png;base64,${shown.image}`, alt: 'Your chart / Diagrammangiz', className: 'chart' }));
           reveal(out);
-        } finally { checks.forEach(b => { b.disabled = false; }); }
+        } finally {
+          checks.forEach(b => { b.disabled = false; });
+          warm(index); // a program that was stopped took Python with it
+        }
       };
       field.addEventListener('input', () => { out.hidden = true; });
       const keys = el('div', { className: 'keys' }, ...CODE_KEYS.map(text => {
@@ -390,7 +398,8 @@ async function start() {
       if (!isFilled(q, answer)) return void tx(feedback, UI.empty);
       const checked_at = new Date().toISOString();
       checks.forEach(b => { b.disabled = true; });
-      tx(feedback, UI.checking);
+      if (q.type === 'code') showWait(feedback, runner, UI.checking);
+      else tx(feedback, UI.checking);
       try {
         const { results, messages } = await checkPart({ items: [q] }, { [q.id]: answer }, runner, IDEAS, true);
         const before = load(id).subs;
@@ -453,6 +462,7 @@ async function start() {
         }
       } finally {
         checks.forEach(b => { b.disabled = false; });
+        warm(index);
         if (halted && document.activeElement === document.body) check.focus({ preventScroll: true }); // it lost the focus while it was off
       }
     };
@@ -587,6 +597,7 @@ async function start() {
       tx(crumb, quiz.title);
       return finishScreen();
     }
+    warm(panels.indexOf(open));
     const { part } = open;
     if (reviewing) {
       // No lesson name here: knowing it would give the idea away. It appears with the result.

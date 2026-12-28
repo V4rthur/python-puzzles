@@ -2,6 +2,7 @@
 import { LESSONS, LEARN } from './lessons.js';
 import { createLesson, mergeProgress } from './learn-model.js';
 import { createRunner, runCode } from './checker.js';
+import { getReady, showWait } from './loading.js';
 import { TRACES } from './traces.js';
 import { runView } from './run-view.js';
 import { codeBox, colored } from './highlight.js';
@@ -25,7 +26,7 @@ const UI = {
   inOrder: T('Answer: the lines are in order now', 'Javob: qatorlar endi tartibda'),
   noRun: T('This run cannot be shown here. Press Continue.', "Bu ishlashni bu yerda ko'rsatib bo'lmaydi. Davom etish tugmasini bosing."),
   code: T('Your code', 'Kodingiz'), output: T('Output', 'Natija'),
-  running: T('Running… Python takes a few seconds to load the first time.', 'Ishlamoqda… Birinchi marta Python yuklanishi bir necha soniya oladi.'),
+  running: T('Running…', 'Ishlamoqda…'),
   lets: T("Let's see", "Ko'ramiz"), next: T('Continue', 'Davom etish'), got: T('Got it', 'Tushundim'),
   check: T('Check', 'Tekshirish'), again: T('Try again', 'Qayta urinish'), run: T('Run', 'Ishga tushirish'),
   why: T('Why?', 'Nega?'), back: T('Previous', 'Oldingi'), show: T('Show answer', "Javobni ko'rsatish"),
@@ -307,7 +308,7 @@ async function start() {
     s.running = true;
     showStop(s.stopped, s.area);
     s.out.hidden = false;
-    tx(s.out, UI.running);
+    showWait(s.out, runner, UI.running);
     render();
     // runCode words the result as the practice page does. The run is kept: its output is judged below.
     let result;
@@ -319,6 +320,7 @@ async function start() {
       printed = error ? null : output;
       timedOut = error === 'Timeout';
     } catch { s.noPython = true; }
+    if (timedOut) getReady(runner, source); // the stopped program took Python with it
     s.running = false;
     if (s !== screen) return; // another screen now
     if (s.area.value !== source) { // edited meanwhile: the result is not about this code
@@ -415,6 +417,7 @@ async function start() {
       token = v.token;
       screen = {};
       said.textContent = '';
+      if (!v.done) getReady(runner, v.idea.write.solution); // each idea ends with a program to write
     }
     segments.forEach((s, i) => { s.className = `${i && starts.has(i) ? 'gap ' : ''}${i < v.index ? 'on' : i === v.index ? 'now' : ''}`; });
     const n = v.n, named = v.kind && v.kind !== 'guess';

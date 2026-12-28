@@ -49,6 +49,7 @@ import { checkGroup, submit } from './js/api.js';
 import { createQueue } from './js/queue.js';
 import { codeBox, colored } from './js/highlight.js';
 import { createRunner, runCode, checkPart } from './js/checker.js';
+import { getReady } from './js/loading.js';
 import { STAGES, SCREENS, assemble, gapOk, canExplain, isDone, lastLine, stepsLine } from './trials/count-by-name.js';
 import { LONG, TASKS, WORDS, createClock, makeRun, rowOf } from './trials/record.js';
 
@@ -95,6 +96,7 @@ const REST_MS = 60000;
 const EMPTY = T('Nothing here yet, and that is fine. Write one line: what do you need first?', "Hali hech narsa yo'q, bu normal holat. Bitta qator yozing: avval nima kerak?");
 const $ = id => document.getElementById(id);
 const runner = createRunner();
+getReady(runner, ''); // Python starts while the first screen is read
 const button = (text, className = '') => tx(el('button', { type: 'button', className }), text);
 const win = code => el('div', { className: 'win' }, el('div', { className: 'file', textContent: 'main.py' }), el('pre', {}, ...colored(code)));
 const note = text => tx(el('p', { className: 'note' }), text);

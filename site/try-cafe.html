@@ -20,10 +20,26 @@
 .oslot .gap.bad { border-color: var(--bad); }
 .oslot .undo { flex: none; min-width: 36px; margin-left: auto; padding: 4px; background: none; color: var(--ink-2); }
 .pieces .blank { display: inline-block; width: 44px; height: 18px; border: 2px solid var(--ink-2); border-radius: 6px; vertical-align: middle; }
+/* On a phone a long line goes on below, further in than its own start, so no gap is hidden at the side. */
+@media (max-width: 480px) {
+  .oslot { padding: 3px 8px; font-size: 13px; }
+  .oslot b { width: 24px; }
+  .oslot > span { flex: 1; min-width: 0; padding-left: 6ch; }
+  .oslot > span, .pieces button { text-indent: -6ch; white-space: pre-wrap; }
+  .pieces button { padding-left: calc(12px + 6ch); }
+  .oslot .gap, .pieces .blank { text-indent: 0; }
+  .oslot .undo { min-width: 30px; min-height: 36px; }
+}
 .reasons { margin: 0; padding: 0; list-style: none; }
 .reasons .win { margin: 12px 0 6px; }
 .reasons p { margin: 0 0 4px; }
 .solution h2 { margin: 24px 0 0; }
+/* Spaces in an answer must show: the site's cards join them together. */
+.cols .choice span { white-space: pre-wrap; }
+/* A step solved later, and one whose answer was shown, must not look like a first-try success. */
+.learn .bar i.later { background: var(--go-lip); }
+.learn .bar i.missed { background: var(--bad); }
+.summary .tries li { margin: 0 0 6px; }
 </style>
 </head>
 <body class="learn">
@@ -56,10 +72,12 @@ const CAFE = (expect2, expect3, expect1) => [
 
 const SCREENS = [
   { stage: -1, kind: 'story', title: T('The café queue', 'Kafe navbati'),
-    text: T('It is a busy morning. All the orders arrive as one messy text. The barista needs two things: how many of each item to make, and which items are popular (ordered 3 times or more).',
-      "Tong juda band. Barcha buyurtmalar bitta tartibsiz matn bo'lib keladi. Baristaga ikki narsa kerak: har bir mahsulotdan nechta tayyorlash va qaysilari ommabop (3 marta yoki undan ko'p buyurtma qilingan)."),
-    uses: T('You need five topics you already know: strings, lists, dictionaries, conditions and loops.',
-      "Sizga o'zingiz bilgan beshta mavzu kerak: satrlar, ro'yxatlar, lug'atlar, shartlar va sikllar.") },
+    level: T('For students who have finished loops. Not there yet? Come back after loops: it will be much easier then.',
+      "Sikllarni tugatganlar uchun. Hali u yerga yetmadingizmi? Sikllardan keyin qayting: o'shanda ancha oson bo'ladi."),
+    text: T('You work in a busy café. This morning all the orders were saved as one line of text, with commas between them. The text is messy: some orders have extra spaces, and some are in capital letters. So "Tea", " tea" and "TEA" are the same item.\n\nThe barista needs two things from you:\n• count: how many of each item to make\n• popular: which items were ordered 3 times or more',
+      "Siz gavjum kafeda ishlaysiz. Bugun ertalab barcha buyurtmalar bitta qator matn bo'lib saqlangan, ular orasida vergul bor. Matn tartibsiz: ba'zi buyurtmalarda ortiqcha bo'sh joy bor, ba'zilari bosh harflar bilan yozilgan. Ya'ni \"Tea\", \" tea\" va \"TEA\" bitta mahsulot.\n\nBaristaga sizdan ikki narsa kerak:\n• count: har bir mahsulotdan nechta tayyorlash kerak\n• popular: qaysi mahsulotlar 3 marta yoki undan ko'p buyurtma qilingan"),
+    uses: T('You will not write it all at once. First you recall the tools, then choose, make a plan, and only then write code. There are 13 short tasks, about 30 minutes in all. Mistakes are fine: you can try again.',
+      "Hammasini birdan yozmaysiz. Avval vositalarni eslaysiz, keyin tanlaysiz, reja tuzasiz va shundan keyingina kod yozasiz. Jami 13 ta qisqa topshiriq, taxminan 30 daqiqa. Xato qilish mumkin: qayta urinib ko'rasiz.") },
 
   { stage: 0, kind: 'tap', title: T('What is printed?', 'Ekranga nima chiqadi?'), code: 'word = "  Tea "\nprint("[" + word.strip().lower() + "]")', cols: true,
     choices: [S('[Tea]'), S('[tea]'), S('[  tea ]')], answer: 1, tool: CLEAN,
@@ -84,11 +102,11 @@ const SCREENS = [
     miss: { 0: T('strip only cleans the two ends. The text stays in one piece.', "strip faqat ikki chetini tozalaydi. Matn bitta bo'lib qoladi."), 2: T('join does the opposite: many pieces → one text.', "join teskarisini qiladi: ko'p bo'lak → bitta matn.") } },
   { stage: 1, kind: 'tap', title: T('Some orders say "Tea", some " tea" and some "TEA". They are the same item. Which pattern is this?', "Buyurtmalar \"Tea\", \" tea\" va \"TEA\" deb yozilgan. Ular bitta mahsulot. Bu qaysi usul?"), code: ORDERS,
     choices: [CLEAN, KEEP, BEST], answer: 0, tool: CLEAN,
-    why: T('The sign is "the same thing, written differently".', "Belgisi: \"bir xil narsa, har xil yozilgan\"."),
+    why: T('The sign is "the same thing, written differently". To clean here means: make the same things look the same.', "Belgisi: \"bir xil narsa, har xil yozilgan\". Bu yerda tozalash degani: bir xil narsalarni bir xil ko'rinishga keltirish."),
     miss: { 1: T('Keep some throws orders away. Every order must stay.', "Bu usul ba'zi buyurtmalarni tashlab yuboradi. Hamma buyurtma qolishi kerak."), 2: T('You are not looking for one winner yet.', "Hozircha bitta g'olibni qidirmayapsiz.") } },
   { stage: 1, kind: 'tap', title: toolFor(CLEAN), code: ORDERS,
     choices: [T('strip and lower', 'strip va lower'), T('sorted', 'sorted'), T('len and count', 'len va count')], answer: 0, tool: CLEAN,
-    why: T('strip removes the spaces at the ends. lower makes the capital letters small.', "strip chetdagi bo'sh joylarni olib tashlaydi. lower bosh harflarni kichik qiladi."),
+    why: T('strip removes the spaces at the ends. lower removes nothing: it only makes the letters small. Together they turn "Tea", " tea" and "TEA" into one word: "tea".', "strip chetdagi bo'sh joylarni olib tashlaydi. lower hech narsani olib tashlamaydi: u faqat harflarni kichik qiladi. Ikkalasi birga \"Tea\", \" tea\" va \"TEA\" ni bitta so'zga aylantiradi: \"tea\"."),
     miss: { 1: T('sorted changes the order, not the words.', "sorted tartibni o'zgartiradi, so'zlarni emas."), 2: T('These give numbers. The words would still be different.', "Bular son beradi. So'zlar baribir har xil qoladi.") } },
   { stage: 1, kind: 'tap', title: T('The barista asks: how many of each item? Which pattern is this?', "Barista so'raydi: har bir mahsulotdan nechta? Bu qaysi usul?"), code: ORDERS,
     choices: [ADD, BEST, COUNT_BY], answer: 2, tool: COUNT_BY,
@@ -145,7 +163,7 @@ const UI = {
   start: T('Start', 'Boshlash'), next: T('Continue', 'Davom etish'), check: T('Check', 'Tekshirish'), again: T('Try again', 'Qayta urinish'),
   back: T('Previous', 'Oldingi'), run: T('Run', 'Ishga tushirish'), hint: T('Hint', 'Maslahat'), show: T('Show answer', "Javobni ko'rsatish"),
   solution: T('Explained solution', 'Izohli yechim'), restart: T('Start again', 'Boshidan'),
-  right: T('✓ Correct', "✓ To'g'ri"), wrong: T('Not quite', 'Hali emas'), shown: T('Here is one answer', 'Mana bitta javob'),
+  right: T('✓ Correct', "✓ To'g'ri"), wrong: T('Not quite', 'Hali emas'), shown: T('Not solved. Here is the right answer', "Yechilmadi. To'g'ri javob mana bu"),
   pick: T('Pick one answer', 'Bitta javobni tanlang'), code: T('Your code', 'Kodingiz'),
   plan: T('Tap a step to put it in the next place. Tap a placed step to take it back.', "Qadamni keyingi joyga qo'yish uchun bosing. Qaytarish uchun qo'yilgan qadamni bosing."),
   loading: T('Checking… Python takes a few seconds to load the first time.', 'Tekshirilmoqda… Birinchi marta Python yuklanishi bir necha soniya oladi.'),
@@ -212,7 +230,7 @@ function open(i) { at = i; render(); scrollTo(0, 0); }
 
 function cards(q, s) {
   return [tx(el('p', { className: 'pick' }), UI.pick), el('div', { className: q.cols ? 'choices cols' : 'choices' }, ...q.choices.map((text, i) => {
-    const mark = s.picked !== i ? '' : s.status === 'wrong' ? 'wrong' : 'picked';
+    const mark = s.status === 'shown' && s.missed === i ? 'wrong' : s.picked !== i ? '' : s.status === 'wrong' ? 'wrong' : 'picked';
     const card = el('button', { type: 'button', className: `choice ${mark}`, disabled: judged(s) }, el('b', { textContent: 'ABC'[i] }), tx(el('span'), text), el('kbd', { textContent: String(i + 1) }));
     card.setAttribute('aria-pressed', String(s.picked === i));
     card.onclick = () => { s.picked = i; s.status = 'open'; render(); $('app').querySelectorAll('.choice')[i].focus(); };
@@ -299,20 +317,33 @@ function write(q, s) {
 
 function story(q) {
   const pair = (k, v) => el('span', { className: 'pair' }, el('b', { textContent: k }), el('i', { textContent: '→' }), el('b', { textContent: v }));
-  return [tx(el('p'), q.text), win(ORDERS), el('div', { className: 'art goal' }, tx(el('span', { className: 'note' }), T('What the barista needs', 'Baristaga kerak natija')),
+  return [note(q.level), tx(el('p', { className: 'prompt' }), q.text), win(ORDERS), el('div', { className: 'art goal' }, tx(el('span', { className: 'note' }), T('What the barista needs', 'Baristaga kerak natija')),
     el('ul', { className: 'vars' }, el('li', {}, el('small', { textContent: 'count' }), pair('tea', '3'), pair('coffee', '1'), pair('pie', '1')),
       el('li', {}, el('small', { textContent: 'popular' }), el('span', { className: 'item', textContent: 'tea' })))), note(q.uses)];
 }
 
+const mark = s => s.first ? ['first', '✓'] : s.status === 'right' ? ['later', '✓'] : ['open', '–'];
+// How a step went, for the ones not solved on the first try.
+function howItWent(s) {
+  const n = s.wrong, tries = T(n === 1 ? '1 wrong try' : `${n} wrong tries`, `${n} marta xato`);
+  if (s.status !== 'right') return T(`${tries.en}, then the answer was shown`, `${tries.uz}, keyin javob ko'rsatildi`);
+  if (s.peeked) return T(`${tries.en}, then right after reading the solution`, `${tries.uz}, yechimni o'qigandan keyin to'g'ri`);
+  return n ? T(`${tries.en}, then right`, `${tries.uz}, keyin to'g'ri`) : T('right, with a hint', "maslahat bilan to'g'ri");
+}
+
 function done() {
   const rows = SCREENS.map((q, i) => ({ q, s: states[i] })).filter(({ q }) => q.stage >= 0 && q.stage < STAGES.length);
-  const mark = ({ s }) => s.first ? ['first', '✓'] : s.status === 'right' ? ['later', '✓'] : ['open', '–'];
-  const good = rows.filter(r => r.s.first).length, exam = states[SCREENS.length - 2];
+  const good = rows.filter(r => r.s.first).length, solved = rows.filter(r => r.s.status === 'right').length, wrong = rows.reduce((sum, r) => sum + r.s.wrong, 0), exam = states[SCREENS.length - 2];
   const tools = Array.from(new Map(rows.filter(r => r.q.tool && r.s.first === false).map(r => [r.q.tool.en, r.q.tool])).values());
   return [tx(el('p', { className: 'prompt' }), T('Take a screenshot of this page and send it to your teacher. Nothing was saved.', "Shu sahifaning skrinshotini olib, o'qituvchingizga yuboring. Hech narsa saqlanmadi.")), el('div', { className: 'summary' },
     tx(el('p'), exam.status === 'right' && !exam.peeked ? T('You solved the exam puzzle on your own.', "Imtihon masalasini mustaqil yechdingiz.") : T('Try the exam puzzle again tomorrow, without the solution.', "Imtihon masalasini ertaga yechimga qaramasdan yana yechib ko'ring.")),
     tx(el('h3'), T(`Right on the first try: ${good} of ${rows.length}`, `Birinchi urinishda to'g'ri: ${rows.length} tadan ${good} ta`)),
-    el('ul', { className: 'marks' }, ...rows.map(r => { const [c, t] = mark(r); return el('li', { className: c, textContent: t }); })),
+    el('ul', { className: 'marks' }, ...rows.map(r => { const [c, t] = mark(r.s); return el('li', { className: c, textContent: t }); })),
+    note(T(`Right later: ${solved - good}. Not solved: ${rows.length - solved}. Wrong tries in all: ${wrong}.`, `Keyinroq to'g'ri: ${solved - good}. Yechilmagan: ${rows.length - solved}. Jami xato urinishlar: ${wrong}.`)),
+    ...(good < rows.length ? [tx(el('h3'), T('Tasks that needed more work', "Ko'proq ishlagan topshiriqlaringiz")), el('ul', { className: 'tries' }, ...rows.map((r, i) => ({ r, i })).filter(({ r }) => !r.s.first).map(({ r: { q, s }, i }) => {
+      const how = howItWent(s), stage = STAGES[q.stage];
+      return tx(el('li'), T(`${i + 1}. ${stage.en}: ${how.en}`, `${i + 1}. ${stage.uz}: ${how.uz}`));
+    }))] : []),
     ...(tools.length ? [tx(el('h3'), T('Patterns to go over again', "Qayta ko'rib chiqiladigan usullar")), tx(el('p'), T(tools.map(t => t.en).join(', '), tools.map(t => t.uz).join(', ')))] : []))];
 }
 
@@ -358,7 +389,7 @@ function act() {
     render();
     return void $('app').querySelector('textarea')?.focus();
   }
-  if (q.kind === 'tap') settle(s, s.picked === q.answer);
+  if (q.kind === 'tap') { settle(s, s.picked === q.answer); if (s.status === 'wrong') s.missed = s.picked; }
   else if (q.kind === 'plan') settle(s, q.accept.some(a => a.join() === s.slots.join()));
   else return void check(q, s);
   render();
@@ -389,7 +420,7 @@ function paint() {
   const ready = q.kind === 'tap' ? s.picked !== null : q.lines ? !s.slots.includes(null) && (!q.gaps || gapsOf(q).every(line => (s.fills[line] || '').trim())) : true;
   tx(go, q.kind === 'story' ? UI.start : q.kind === 'done' ? UI.restart : judged(s) ? UI.next : s.status === 'wrong' ? UI.again : UI.check);
   go.append(el('kbd', { textContent: 'Enter' }));
-  go.disabled = busy || !ready;
+  go.disabled = busy || !ready || q.kind === 'done';
   go.hidden = q.kind === 'done';
   back.disabled = busy || at === 0;
   run.hidden = !code || judged(s); run.disabled = busy;
@@ -400,13 +431,13 @@ function paint() {
   const verdict = s.status === 'open' ? null : s.status === 'wrong' && made && s.title || UI[s.status];
   const reason = s.status === 'open' ? s.message : s.status === 'wrong' ? (q.kind === 'tap' ? q.miss[s.picked] : q.kind === 'plan'
     ? T('The red steps are in the wrong place. What must be ready before the loop starts?', "Qizil qadamlar noto'g'ri joyda. Sikl boshlanishidan oldin nima tayyor bo'lishi kerak?") : s.message) : q.why;
-  panel.className = `panel ${s.status === 'right' || s.status === 'wrong' ? s.status : ''}${verdict ? ' rise' : ''}`;
+  panel.className = `panel ${s.status === 'right' ? 'right' : s.status === 'open' ? '' : 'wrong'}${verdict ? ' rise' : ''}`;
   fill(fb, ...(verdict ? [tx(el('strong'), verdict)] : []), ...(reason ? [tx(el('span'), reason)] : []));
 }
 
 function render() {
   const q = SCREENS[at], s = states[at];
-  segments.forEach((node, i) => { node.className = `${gaps[i]} ${i + 1 < at ? 'on' : i + 1 === at ? 'now' : ''}`; });
+  segments.forEach((node, i) => { node.className = `${gaps[i]} ${i + 1 < at ? { first: 'on', later: 'later', open: 'missed' }[mark(states[i + 1])[0]] : i + 1 === at ? 'now' : ''}`; });
   tx($('crumb'), T(`After loops · ${TITLE.en}`, `Sikllardan keyin · ${TITLE.uz}`));
   const name = STAGES[q.stage];
   const kind = name ? T(`${q.stage + 1} of ${STAGES.length} · ${name.en}`, `${STAGES.length} tadan ${q.stage + 1} · ${name.uz}`) : q.kind === 'done' ? T('Done', 'Tayyor') : T('The story', 'Hikoya');

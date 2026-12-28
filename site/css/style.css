@@ -972,6 +972,22 @@ body.eight { padding: 0; }
   .oslot .gap { width: 5ch; }
   .oslot .undo { min-width: 30px; }
 }
+/* Steps that are functions of their own have long lines: the pieces stand under the program, side by side, and the gap holds "return" or a whole condition. */
+.start.long .grow { display: block; }
+.start.long .goals li { display: block; }
+.start.long .goals li b { display: block; font-size: 15px; }
+.start.long .oslot .gap { width: 9ch; }
+.start.long .oslot .gap.wide { width: 18ch; }
+.start.long .pieces { flex-flow: row wrap; margin: 0 -8px 4px 0; }
+.start.long .pieces button { flex: 1 1 auto; width: auto; margin: 0 8px 8px 0; text-align: left; }
+@media (max-width: 480px) {
+  .start.long .goals { display: block; }
+  .start.long .goals li { display: flex; margin: 0 0 6px; }
+  .start.long .oslot { padding: 0 0 0 4px; font-size: 12.5px; }
+  .start.long .oslot b { width: 17px; }
+  .start.long .oslot .gap.wide { width: 16ch; }
+  .start.long .oslot .undo { min-width: 28px; }
+}
 
 /* "What should come out?" (by-hand.js): beside the drawing on a wide screen, under the data on a phone. First three fields, later the table that compares. */
 .outs { max-width: 560px; margin: 16px auto 12px; padding: 16px 20px; box-sizing: border-box; }

@@ -7,10 +7,11 @@ import { colored } from './highlight.js';
 const filled = (step, gap = step.ok[0]) => step.lines.map(line => line.replace('\0', gap));
 
 // The program while step n is built: a string is a line that is already there, a number is the place for that line of this step.
-// The first line of a step goes before the loop, the others to the end of it.
+// The first line of a step goes before the loop, the others to the end of it. A step with `apart` is a function of its own, under the lines before it.
 export function rows(steps, n, gaps = {}) {
   if (!n) return steps[0].lines.map((_, k) => k);
   const before = program(steps, n - 1, gaps), loop = before.findIndex(line => line.startsWith('for '));
+  if (steps[n].apart) return [...before, '', ...steps[n].lines.map((_, k) => k)];
   return [...before.slice(0, loop), 0, ...before.slice(loop), ...steps[n].lines.slice(1).map((_, k) => k + 1)];
 }
 // The program after step n, with the student's own gaps ({step: text}).
@@ -53,7 +54,7 @@ const onPage = node => { const r = node.getBoundingClientRect(); return { left: 
 // rest(): what stands in `art` without the help. again: the skill is practised once more. Gives done(), for when the task is solved.
 export async function startHelp({ quiz, field, begin, art, section, read, keep, rest, solved, again }) {
   const { goal, results, steps, last } = (await import(`../starts/${quiz}.js`)).default;
-  const card = el('div', { className: 'start' }), toggle = button(UI.begin), back = button(UI.back, 'back');
+  const card = el('div', { className: steps.some(step => step.apart) ? 'start long' : 'start' }), toggle = button(UI.begin), back = button(UI.back, 'back');
   const spoken = el('p', { className: 'vh' }); // the card is drawn anew each time, and a screen reader reads only a text that changes in its place
   spoken.setAttribute('role', 'status');
   const gaps = {};
@@ -112,7 +113,7 @@ export async function startHelp({ quiz, field, begin, art, section, read, keep, 
       const line = slots[row], node = el('div', { className: `oslot${line === null ? ' empty' : ''}${row === cur ? ' cur' : ''}${bad && bad.places.includes(i + 1) ? ' wrong' : ''}` }, number);
       if (line === null) return node;
       node.append(el('span', {}, ...colored(step.lines[line], () => {
-        const box = el('input', { className: `gap${bad && !bad.places.length ? ' bad' : ''}`, value: gap, maxLength: 12, spellcheck: false, readOnly: ok });
+        const box = el('input', { className: `gap${step.wide ? ' wide' : ''}${bad && !bad.places.length ? ' bad' : ''}`, value: gap, maxLength: 20, spellcheck: false, readOnly: ok });
         box.setAttribute('aria-label', `Gap in line ${i + 1} / ${i + 1}-qatordagi bo'sh joy`);
         for (const a of ['autocapitalize', 'autocorrect', 'autocomplete']) box.setAttribute(a, 'off');
         box.oninput = () => {
@@ -176,7 +177,7 @@ export async function startHelp({ quiz, field, begin, art, section, read, keep, 
       el('div', { className: 'row' }, ok ? onward : ready, ...(!ok && tries > 1 ? [show] : []), ...(done && (!ok || more) ? [alone] : []))];
   };
   const lastCard = () => [tx(el('h3'), last.title), tx(el('p'), last.text),
-    el('div', { className: 'win' }, el('pre', {}, ...colored(filled(steps[last.like], gaps[last.like]).join('\n')))), tx(el('p', { className: 'say right' }), last.say)];
+    ...(steps[last.like] ? [el('div', { className: 'win' }, el('pre', {}, ...colored(filled(steps[last.like], gaps[last.like]).join('\n'))))] : []), tx(el('p', { className: 'say right' }), last.say)];
   const paint = () => {
     fill(card, tx(el('p', { className: 'goal' }), goal), goals(), ...(at < steps.length ? stepCard() : lastCard()), tx(el('p', { className: 'told' }), UI.told));
     marks();

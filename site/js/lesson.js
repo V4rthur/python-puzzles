@@ -14,6 +14,7 @@ import { codeBox, colored } from './highlight.js';
 import { advice, markLine, showStop } from './errors.js';
 import { loadOwn, askOwn, ownCard } from './own-question.js';
 import { PATH, solvedIn, after, skillUrl, goalOf } from './skills.js';
+import { betterLine } from './better.js';
 import { storage, getStudent, load, save, progressRows, continueTarget, loadRun, saveRun, reviewUrl, loadSeen, saveSeen, loadChecks, saveCheck, saveSkill } from './store.js';
 import { T, el, tx, tabLabel, indentAfter, makeId, startSync, startChecks, tooLong, heading, panelState, panelText, fill, CODE_KEYS, typeKey } from './ui.js';
 
@@ -363,6 +364,9 @@ async function start() {
     const hints = (q.hints || []).map((hint, i) => el('details', { hidden: i > 0 },
       tx(el('summary'), T(`Hint ${i + 1}`, `Maslahat ${i + 1}`)), tx(el('p'), hint)));
     hints.forEach((h, i) => h.addEventListener('toggle', () => {
+      // How many were opened goes with the answer (better.js). After a reload they are closed again, so the number never falls.
+      const count = hints.filter(x => x.open).length, name = `${q.id}.hints`;
+      if (!idea && count > Number(load(id).answers[name] ?? 0) && isMe()) keep(data => { data.answers[name] = String(count); });
       if (h.open && hints[i + 1]) hints[i + 1].hidden = false;
       if (hints.every(x => x.open)) more.hidden = true;
     }));
@@ -426,6 +430,7 @@ async function start() {
             const name = `${qid}.${byHand ? 'hand' : 'help'}`, told = (steps || byHand) && load(id).answers[name];
             if (told) state.answers[name] = told;
           }
+          if (hints.length) state.answers[`${q.id}.hints`] = load(id).answers[`${q.id}.hints`] ?? '0';
           sub = { id: makeId(), group_code: student.code, name: student.name, quiz: quiz.id, part: part.id, ...state, checked_at };
           // Queued first, under the student who pressed Check, whatever happens to this page next.
           const queued = sync.add(sub);
@@ -454,6 +459,13 @@ async function start() {
         const state = panelState(results[q.id], messages[q.id]);
         openResult(state, hand ? hand.add(state, messages[q.id]) : messages[q.id], cheer);
         feedback.append(...advice({ stop, names }, answer));
+        if (sub && !reviewing && state === 'right' && q.type === 'code') {
+          const title = feedback.firstChild; // gone when the student has moved on before the other lessons are loaded
+          Promise.resolve(quizzes || loadQuizzes()).then(all => {
+            const line = title.isConnected && betterLine(all, load, id, q.id);
+            if (line) feedback.append(tx(el('span', { className: 'when' }), line));
+          });
+        }
         if (stop) markLine(field, stop.line);
         if (reviewing && results[q.id] != null)
           feedback.append(tx(el('span', { className: 'when' }), record(q, idea, results[q.id] === pointsOf(q), sub ? [...before, sub] : before)));

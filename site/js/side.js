@@ -40,13 +40,13 @@ export async function beside(id) {
   };
   const look = () => {
     const open = app.querySelector('.stage:not([hidden])');
-    side.classList.toggle('gone', !open || open.querySelector('.art').childNodes.length > 0);
+    side.classList.toggle('gone', !open || open.querySelector('.art').childNodes.length > 0 || open.classList.contains('with-outs')); // the card of by-hand.js stands there
     if (open && open.querySelector('.panel.right')) grow();
   };
   // Only these: watching the whole page would count all answers again at every key a student presses.
   const watch = new MutationObserver(look);
   for (const stage of app.querySelectorAll('.stage')) {
-    watch.observe(stage, { attributes: true, attributeFilter: ['hidden'] });
+    watch.observe(stage, { attributes: true, attributeFilter: ['hidden', 'class'] });
     watch.observe(stage.querySelector('.panel'), { attributes: true, attributeFilter: ['class'] });
     watch.observe(stage.querySelector('.art'), { childList: true });
   }

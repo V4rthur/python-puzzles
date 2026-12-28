@@ -52,12 +52,18 @@ export function questionName(quiz, qid) {
 }
 
 // "I don't know where to start" (start-help.js): the steps finished before the first right answer, or until the latest check of that level.
+// "What should come out?" (by-hand.js): the results that were wrong at the first try.
 function startedWith(quiz, subs) {
   return quiz.parts.flatMap(part => {
     const own = subs.filter(s => s.part === part.id).sort((a, b) => Date.parse(a.checked_at) - Date.parse(b.checked_at));
-    return own.length ? part.items.filter(q => q.begin).flatMap(q => {
-      const steps = (own.find(s => s.results?.[q.id] >= pointsOf(q)) ?? own[own.length - 1]).answers?.[`${q.id}.help`];
-      // Anyone can send any value: only a number the lesson page writes counts.
+    return own.length ? part.items.filter(q => q.begin || q.byHand).flatMap(q => {
+      const { answers } = own.find(s => s.results?.[q.id] >= pointsOf(q)) ?? own[own.length - 1];
+      // Anyone can send any value: only names of the question and a number the lesson page writes count.
+      if (q.byHand) {
+        const sent = answers?.[`${q.id}.hand`], off = typeof sent === 'string' ? q.byHand.filter(name => sent.split(' ').includes(name)) : [];
+        return off.length ? [`${questionName(quiz, q.id)}: by hand, ${off.join(', ').replace(/, (?!.*, )/, ' and ')} ${off.length > 1 ? 'were' : 'was'} wrong at first`] : [];
+      }
+      const steps = answers?.[`${q.id}.help`];
       if (typeof steps !== 'string' || !/^[1-9]$/.test(steps) || steps > q.begin.length) return [];
       return [`${questionName(quiz, q.id)}: started with the lines (${q.begin.slice(0, steps).join(', ')})`];
     }) : [];

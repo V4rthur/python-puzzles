@@ -190,6 +190,8 @@ async function start() {
     let coming, askedDone = false;
     // "I don't know where to start" (start-help.js): an extra, so without its files there is no button.
     let starting;
+    // "What should come out?" (by-hand.js): the results worked out by hand, compared with the program's. An extra too.
+    let hand;
     const begin = el('div', { className: 'begin' }), extra = name => `${q.id}.${name}`; // saved beside the answers
     const retry = tx(el('button', { type: 'button', hidden: true }), UI.again);
     const more = tx(el('button', { type: 'button', hidden: true }), UI.more);
@@ -316,7 +318,7 @@ async function start() {
         checks.forEach(b => { b.disabled = true; });
         showWait(out, runner, UI.running);
         try {
-          const shown = await runCode(q, source, runner);
+          let shown = await runCode(q, source, runner);
           if (shown.stop) {
             out.hidden = true;
             if (field.value !== source) return; // edited meanwhile
@@ -324,6 +326,7 @@ async function start() {
             tx(out, T(shown.printed, shown.printed));
             return showStop(stopped, field, shown.stop);
           }
+          if (hand) shown = await hand.compare(source, shown) || shown;
           tx(out, shown);
           if (shown.image) out.append(el('img', { src: `data:image/png;base64,${shown.image}`, alt: 'Your chart / Diagrammangiz', className: 'chart' }));
           reveal(out);
@@ -345,9 +348,11 @@ async function start() {
         return key;
       }));
       task.append(begin, keys, out, stopped); // outside the label, which would pass taps on to the field
+      const extras = { read: name => load(id).answers[extra(name)], keep: (name, text) => { if (isMe()) keep(data => { data.answers[extra(name)] = text; }); } };
+      if (q.byHand && !reviewing) import('./by-hand.js').then(m => m.byHand({ quiz: id, q, field, runner, begin, section, art, again, ...extras, solved: () => built().has(q.id) }))
+        .then(card => { hand = card; }).catch(error => console.warn('No answers by hand:', error));
       if (q.begin && !reviewing) import('./start-help.js').then(m => m.startHelp({
-        quiz: id, field, begin, art, section, again, solved: !again && built().has(q.id),
-        read: name => load(id).answers[extra(name)], keep: (name, text) => { if (isMe()) keep(data => { data.answers[extra(name)] = text; }); },
+        quiz: id, field, begin, art, section, again, solved: !again && built().has(q.id), ...extras,
         rest: () => { panel.revealed = false; fill(art, ...(skill ? [] : [tower(quiz, built())])); },
       })).then(help => { starting = help; }).catch(error => console.warn('No start help:', error));
     }
@@ -416,10 +421,10 @@ async function start() {
         if (!idea) {
           const state = levelState(before, part.id, part.items.map(i => i.id), q.id, answer, results[q.id]);
           if (tooLong(state.answers)) return void tx(feedback, UI.tooLong);
-          // The teacher sees how many steps of the start help were finished. After the size check: these few characters may never stop an answer.
-          for (const { id: qid, begin: steps } of part.items) {
-            const finished = steps && load(id).answers[`${qid}.help`];
-            if (finished) state.answers[`${qid}.help`] = finished;
+          // The teacher sees how many steps of the start help were finished, and what was wrong at first by hand. After the size check: these few characters may never stop an answer.
+          for (const { id: qid, begin: steps, byHand } of part.items) {
+            const name = `${qid}.${byHand ? 'hand' : 'help'}`, told = (steps || byHand) && load(id).answers[name];
+            if (told) state.answers[name] = told;
           }
           sub = { id: makeId(), group_code: student.code, name: student.name, quiz: quiz.id, part: part.id, ...state, checked_at };
           // Queued first, under the student who pressed Check, whatever happens to this page next.
@@ -438,6 +443,7 @@ async function start() {
         } else if (!isMe()) return;
         // After saving: the question is an extra, and null if there is none.
         const facts = q.own && !reviewing && !askedDone && results[q.id] === pointsOf(q) ? await askOwn(q, answer, runner) : null;
+        if (hand && results[q.id] != null) await hand.compare(answer, messages[q.id]);
         if (field.value !== answer) return close(); // edited during the check
         const { stop, names } = messages[q.id] ?? {};
         if (stop && results[q.id] === null) { // the program stopped by itself: no result, and Check stays
@@ -445,7 +451,8 @@ async function start() {
           halted = pressed;
           return showStop(stopped, field, stop);
         }
-        openResult(panelState(results[q.id], messages[q.id]), messages[q.id], cheer);
+        const state = panelState(results[q.id], messages[q.id]);
+        openResult(state, hand ? hand.add(state, messages[q.id]) : messages[q.id], cheer);
         feedback.append(...advice({ stop, names }, answer));
         if (stop) markLine(field, stop.line);
         if (reviewing && results[q.id] != null)

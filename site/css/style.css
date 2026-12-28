@@ -972,3 +972,76 @@ body.eight { padding: 0; }
   .oslot .gap { width: 5ch; }
   .oslot .undo { min-width: 30px; }
 }
+
+/* "What should come out?" (by-hand.js): beside the drawing on a wide screen, under the data on a phone. First three fields, later the table that compares. */
+.outs { max-width: 560px; margin: 16px auto 12px; padding: 16px 20px; box-sizing: border-box; }
+.outs h3 { margin: 0 0 4px; }
+.outs > p { margin: 0; color: var(--ink-2); }
+.outs .told { margin: 10px 0 0; }
+.outs table { width: 100%; margin: 0; border-collapse: collapse; table-layout: fixed; }
+.outs > p + table { margin-top: 12px; }
+.outs th, .outs td { padding: 8px 6px 8px 0; border: 0; border-top: 1px solid var(--rule); background: none; font-weight: 400; text-align: left; vertical-align: middle; }
+.outs thead td { border-top: 0; }
+.outs thead th { padding-top: 0; border-top: 0; color: var(--ink-2); font: 15px/1.4 var(--code); font-variant-ligatures: none; }
+.outs tr > :first-child { width: 20%; }
+.outs thead th:nth-child(3) { width: 32%; }
+.outs tbody th { color: var(--ink-2); font-size: 15px; }
+.outs tr:nth-child(2) > * { padding-bottom: 0; }
+.outs td { overflow-wrap: anywhere; font: 600 17px/1.4 var(--code); font-variant-ligatures: none; }
+.outs td i { margin-left: 6px; font-style: normal; }
+.outs .same { white-space: nowrap; }
+.outs .same i { color: var(--right); }
+.outs .other { color: var(--bad); }
+.outs td.wait { color: var(--ink-2); font: 400 15px/1.4 Figtree, sans-serif; }
+.outs input { width: 100%; min-height: 44px; margin: 0; padding: 6px 10px; border: 2px solid var(--ink-2); border-radius: 12px; background: var(--field); color: var(--ink); font: 17px/1.4 var(--code); font-variant-ligatures: none; }
+.outs input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+.outs input.good { border-color: var(--right); }
+.outs input.bad { border-color: var(--bad); }
+.outs .result { margin: 8px 0 0; }
+.outs .result.right, .outs .result.wrong { padding: 10px 10px 6px 14px; border-radius: 16px; background: var(--ok-wash); }
+.outs .result.wrong { background: var(--no-wash); }
+.outs .result p { margin: 0; font-size: 15px; }
+.outs .result p > * { display: block; }
+.outs .result strong { font-size: 1.15rem; font-weight: 600; }
+.student .outs .result.wrong .row button:not(.go) { border: 1px solid var(--rule); color: var(--ink); }
+/* Until the answers are there or the step is skipped, nothing stands under the data. */
+.by-hand .task > label, .by-hand .task > .keys, .by-hand .task > .out, .by-hand .task > .halt, .by-hand .task > .panel, .by-hand .task > details { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .task > label.comes { animation: comes .5s cubic-bezier(.22, 1, .36, 1); }
+  .outs .new { animation: comes .5s cubic-bezier(.22, 1, .36, 1) backwards; }
+  .outs .new:nth-child(3) { animation-delay: .12s; }
+  .outs .new:nth-child(4) { animation-delay: .24s; }
+}
+@keyframes comes { from { opacity: 0; transform: translateY(8px); } }
+@media (min-width: 900px) {
+  .lesson .stage.with-outs:not([hidden]) { grid-template-rows: auto minmax(0, 1fr); }
+  .with-outs .task { grid-column: 1; grid-row: 1 / span 2; }
+  .with-outs > .outs { grid-column: 2; grid-row: 1; margin: -82px auto 0; padding: 20px 24px; }
+  .lesson .stage.with-outs .art { grid-row: 2; min-height: 0; margin: 16px 0 0; padding-top: 0; justify-content: flex-start; }
+  .lesson .with-outs .art .figure { max-height: 340px; }
+  .lesson .stage.by-hand .art { display: none; }
+}
+@media (min-width: 900px) and (max-width: 1100px) {
+  .outs tr > :first-child { width: 18%; }
+  .outs thead th:nth-child(3) { width: 37%; }
+  .outs input { padding: 6px 7px; }
+}
+@media (max-width: 899px) { .outs .row button { flex: 1 1 30%; } .outs .row button.go { flex-basis: 100%; } }
+@media (max-width: 640px) {
+  .outs { padding: 14px; }
+  .outs tr > :first-child { width: 20%; }
+  .outs thead th:nth-child(3) { width: 34%; }
+  .outs thead th, .outs tbody th { font-size: 14px; }
+  .outs td { font-size: 15px; }
+  .outs td i { margin-left: 3px; }
+  .outs input { padding: 6px 7px; font-size: 16px; }
+}
+@media (max-width: 359px) {
+  .outs { padding: 14px 10px; }
+  .outs th, .outs td { padding-right: 4px; }
+  .outs tr > :first-child { width: 19%; }
+  .outs thead th:nth-child(3) { width: 36%; }
+  .outs tbody th { font-size: 12px; }
+  .outs td { font-size: 14px; }
+  .outs input { padding: 6px 4px; }
+}

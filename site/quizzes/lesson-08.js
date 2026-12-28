@@ -61,6 +61,7 @@ export default {
     ]},
     { id: 'l3', title: T('Level 3: build the shop tools (4 points)', "3-bosqich: do'kon vositalarini yarating (4 ball)"), cls: 'c3', items: [
       { id: 'shop', type: 'code',
+        begin: ['discount', 'cheapest'], // "I don't know where to start" (start-help.js, starts/lesson-08.js): what each step gives, for the teacher page
         prompt: T('Write three functions:\n• discount(prices, percent=10): a new list with each price reduced by percent, rounded to 2 decimals; prices must not change\n• cheapest(prices): the smallest price, or None for an empty list\n• summary(*prices): a tuple (how many, their sum)\n(3 points, one for each)',
           "Uchta funksiya yozing:\n• discount(prices, percent=10): har bir narx percent foizga kamaytirilgan, 2 xonagacha yaxlitlangan yangi ro'yxat; prices o'zgarmasligi kerak\n• cheapest(prices): eng kichik narx, bo'sh ro'yxat uchun None\n• summary(*prices): kortej (soni, yig'indisi)\n(3 ball, har biri uchun bittadan)"),
         hints: [T('Write and test one function at a time with Run.', "Funksiyalarni birma-bir yozib, Ishga tushirish bilan sinang."),

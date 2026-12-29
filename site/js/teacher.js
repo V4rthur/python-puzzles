@@ -1,5 +1,6 @@
 // Teacher page. English only. Database text only ever goes in as text (el, textContent).
 import { signIn, rest, fetchAll } from './api.js';
+import { unsigned } from './account.js';
 import { hardest, nameKey } from './core.js';
 import { LESSONS, EXTRA, LEARN } from './lessons.js';
 import { QUIZ as LEARNING, learningOf } from './learn-report.js';
@@ -205,18 +206,20 @@ async function loadReport() {
   const box = clear(document.getElementById('report'));
   box.append(el('p', { textContent: 'Loading…' }));
   const filter = where({ group_code: group, quiz: quiz.id });
-  let subs, marks;
+  let subs, marks, names;
   try {
-    [subs, marks] = await Promise.all([
+    [subs, marks, names] = await Promise.all([
       fetchAll(`submissions?${filter}&order=checked_at,id`, token),
       fetchAll(`marks?${filter}&order=name_key,qid`, token),
+      // Only for a small mark: without db/accounts.sql, or when it fails, the report shows without it. 401 is an ended sign-in.
+      fetchAll(`person_names?${where({ group_code: group })}&order=name_key`, token).catch(e => { if (e.status === 401) throw e; return []; }),
     ]);
   } catch (e) {
     if (mine === view) clear(box).append(el('p', { textContent: 'The results did not load. Press Refresh.' }));
     throw e;
   }
   if (mine !== view) return;
-  showReport(clear(box), quiz, subs, marks);
+  showReport(clear(box), quiz, subs, marks, unsigned(subs, names));
 }
 
 async function loadOverview() {
@@ -344,7 +347,7 @@ function showLearning(box, list) {
         el('td', { className: 'sum', textContent: `${counted.filter(l => s.lessons[l.quiz.id]?.done).length} of ${counted.length}` })))))));
 }
 
-function showReport(box, quiz, subs, marks) {
+function showReport(box, quiz, subs, marks, noKey) {
   const code = group;
   const list = students(subs).map(s => ({ ...s, row: studentRow(quiz, s, marks) }));
   if (!list.length) return box.append(el('p', { textContent: 'No answers for this lesson yet.' }));
@@ -377,6 +380,7 @@ function showReport(box, quiz, subs, marks) {
     const r = student.row;
     const name = el('th', { scope: 'row', textContent: r.name });
     if (r.unchecked) name.append(el('span', { className: 'flag', textContent: 'code not checked' }));
+    if (noKey.has(student.key)) name.append(el('span', { className: 'flag', textContent: 'sent without signing in' }));
     for (const line of r.started ?? []) name.append(el('span', { className: 'flag', textContent: line })); // ??: an older report.js for some minutes after a release
     // The label names the number where the phone layout has no column headings.
     const cell = (label, textContent) => {
@@ -528,7 +532,7 @@ function studentCodes(code) {
 
 async function deleteStudent(student) {
   const code = group;
-  if (!confirm(`Delete ${student.name} from group ${code}?\n\nThis removes all of this student's answers, marks and code, in every lesson. It cannot be undone. Close the group first to stop new answers.`)) return;
+  if (!confirm(`Delete ${student.name} from group ${code}?\n\nThis removes all of this student's answers, marks, code and progress, in every lesson. It cannot be undone. Close the group first to stop new answers.`)) return;
   const filter = where({ group_code: code, name_key: student.key });
   // Submissions last: if a request fails, the student is still listed and can be deleted again.
   await rest(`marks?${filter}`, { method: 'DELETE' }, token);
@@ -537,6 +541,10 @@ async function deleteStudent(student) {
     if (!noStudents(error)) throw error;
   }
   try { await rest(codeRow(code, student), { method: 'DELETE' }, token); } catch (error) {
+    if (!noStudents(error)) throw error;
+  }
+  // The person, their device keys and solved exercises go with the name.
+  try { await rest(`person_names?${filter}`, { method: 'DELETE' }, token); } catch (error) {
     if (!noStudents(error)) throw error;
   }
   await rest(`submissions?${filter}`, { method: 'DELETE' }, token);

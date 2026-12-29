@@ -1,6 +1,7 @@
 import { pointsOf, MAX_ANSWERS } from './core.js';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
-import { submit, submitCheck } from './api.js';
+import { submitCheck } from './api.js';
+import { send } from './account.js';
 import { createQueue } from './queue.js';
 
 export const T = (en, uz) => ({ en, uz });
@@ -44,7 +45,7 @@ export const statusText = ({ waiting, rejected, unsaved }) =>
 // Sends queued answers on page load, when the connection returns, and when called after a check.
 export function startSync(node, storage) {
   // Without a project address a request would look like a refusal, so nothing is sent.
-  const queue = createQueue(storage, configured ? submit : () => Promise.reject(new Error('not configured')));
+  const queue = createQueue(storage, configured ? send : () => Promise.reject(new Error('not configured')));
   const flush = async (report = false) => {
     const had = queue.status().waiting;
     if (report || had) tx(node, T('Sending…', 'Yuborilmoqda…'));

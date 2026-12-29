@@ -4,7 +4,6 @@ import { T, el, fill, tx } from './ui.js';
 import { LESSONS } from './lessons.js';
 import { PATH, skillUrl } from './skills.js';
 import { LEVELS } from './levels.js';
-import { GOLD_SKILLS } from './gold-model.js';
 import { storage, getStudent, dataKey } from './store.js';
 import { keyed } from './account.js';
 import { blossom, letGo } from './hero.js';
@@ -51,8 +50,7 @@ function words() {
       moon.setAttribute('aria-label', moon.title);
       return moon;
     }), ...(s.held[l] ? [tx(el('em'), T('yours', 'sizniki'))] : [])))),
-    el('p', { className: 'note' }, link('', `#${s.id}`, T('How it works', 'Qanday ishlaydi'))),
-    tx(el('p', { className: 'note later' }), GOLD_SKILLS.includes(skill) ? T('', '') : T('Gold questions for this skill come later.', "Bu ko'nikmaning oltin savollari keyinroq qo'shiladi."))]);
+    el('p', { className: 'note' }, link('', `#${s.id}`, T('How it works', 'Qanday ishlaydi')))]);
   const ways = [...(next >= 0 ? [[skillUrl(skill, skill.exercises[next]), T('Solve the next one', 'Keyingisini yechish')]] : []),
     ...(mine && mine.ready ? [['gold.html', T(`Turn one gold (${mine.ready} ready)`, `Bittasini oltin qiling (${mine.ready} ta tayyor)`)]] : [])];
   if (!ways.length) ways.push([skillUrl(skill, skill.exercises[s.rows.flat()[0]]), T('Practise this skill again', "Bu ko'nikmani yana mashq qilish")]);

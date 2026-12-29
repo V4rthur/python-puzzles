@@ -5,7 +5,7 @@ import { colored } from './highlight.js';
 import { LEVELS } from './levels.js';
 import { getStudent } from './store.js';
 import { keyed } from './account.js';
-import { exerciseOf, dateText, daysAgo, GOLD_SKILLS } from './gold-model.js';
+import { exerciseOf, dateText, daysAgo } from './gold-model.js';
 import { moon } from './moon.js';
 
 const TIME = 600, app = document.getElementById('app'), who = document.getElementById('who'), student = getStudent();
@@ -47,11 +47,10 @@ async function load() {
   if (!state) return signIn();
   if (state.open) return ask(state.open);
   if (state.ready.length) return offer(state.ready[0]);
-  const [a, b] = GOLD_SKILLS.map(s => s.name), next = state.next && dateText(new Date(state.next));
+  const next = state.next && dateText(new Date(state.next));
   front(T('No gold question now', "Hozir oltin savol yo'q"), [
     ...(next ? [T(`The next one is ready on ${next.en}.`, `Keyingisi ${next.uz} tayyor bo'ladi.`)] : []),
-    T(`There are gold questions for two skills so far: "${a.en}" and "${b.en}". An exercise you solve there gets its question 7 days later.`,
-      `Hozircha oltin savollar ikkita ko'nikma uchun bor: "${a.uz}" va "${b.uz}". U yerda yechgan mashqingiz 7 kundan keyin savolini oladi.`)],
+    T('Every exercise you solve gets its gold question 7 days later.', "Yechgan har bir mashqingiz 7 kundan keyin oltin savolini oladi.")],
   link(T('Solve something new', 'Yangi mashq yechish'), './', 'btn go'));
 }
 

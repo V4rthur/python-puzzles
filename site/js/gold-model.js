@@ -3,7 +3,7 @@ import { T } from './ui.js';
 import { PATH, skillUrl } from './skills.js';
 import { levelOf } from './levels.js';
 
-// The skills that have questions so far.
+// Not used any more: every skill has questions. A browser may still hold an older page file that asks for it.
 export const GOLD_SKILLS = PATH.filter(s => ['add', 'count'].includes(s.id));
 
 // 'lesson-20.report' as { skill, level, url }, or null when this browser's list does not have it.

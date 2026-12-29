@@ -935,7 +935,6 @@ body.eight { padding: 0; overflow-x: hidden; } /* the arms turn wider than a pho
 .rank-skill .m.gold i { border-color: var(--gold-b); background: radial-gradient(circle at 40% 35%, var(--gold-a), var(--gold-b)); }
 .rank-skill .m.next i { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--warm); }
 .rank-skill .note { min-height: 21px; margin: 9px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.4; }
-.rank-skill .note + .note { min-height: 21px; margin-top: 2px; }
 .rank-skill .note a { color: var(--ink-2); text-underline-offset: 3px; }
 .rank-skill .note a:hover { color: var(--ink); }
 .rank-acts { display: flex; flex-direction: column; align-items: flex-start; min-height: 108px; margin-top: 12px; }

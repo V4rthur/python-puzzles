@@ -7,9 +7,9 @@ import { LEVELS } from './levels.js';
 import { GOLD_SKILLS } from './gold-model.js';
 import { storage, getStudent, dataKey } from './store.js';
 import { keyed } from './account.js';
-import { flight, letGo } from './hero.js';
+import { blossom, letGo } from './hero.js';
 import { readMe, skillsOf, nextOf, rankOf, newGold, remember, recall } from './rank-model.js';
-import { mount, show, pick, unfold, renew, gild, rest, middle } from './orbit.js';
+import { mount, show, pick, unfold, renew, gild, rest, middle, petals } from './orbit.js';
 
 const root = document.documentElement, link = (className, href, text) => tx(el('a', { className, href }), text);
 const orbit = el('div', { className: 'orbit' }), now = el('p', { className: 'rank-now' }), choice = el('div', { className: 'rank-pick' }), panel = el('section', { className: 'rank-skill' });
@@ -129,17 +129,19 @@ export function openRank(from) {
   }
   draw();
   scrollTo(0, 0);
-  const { x, y, r } = middle(), star = flight(x, y, r);
+  const star = blossom(middle(), petals());
   if (!star) { ready = unfold(); if (news) refresh(); return; }
-  // After a sign-in the star comes down here, and the flower opens out of it. Everything is drawn already, so nothing holds the star up.
+  // After a sign-in the star comes down here, and turns into the flower. Everything is drawn already, so nothing holds the star up.
   orbit.classList.add('or-waiting');
   ready = new Promise(done => {
-    let began, opened = false;
+    let past = 0, began, last, opened = false;
     requestAnimationFrame(function tick(time) {
       if (id !== turn) return done();
-      if (began === undefined) began = time;
-      const { k, over } = star(time - began);
-      if (k && !opened) { opened = true; orbit.classList.remove('or-waiting'); unfold().then(done); }
+      if (began === undefined) began = last = time;
+      past = Math.max(past + Math.min(50, time - last), time - began - 1200); // a weak computer stops now and then: the star waits and does not jump, but not longer than this in all
+      last = time;
+      const { opens, over } = star(past);
+      if (opens && !opened) { opened = true; orbit.classList.remove('or-waiting'); unfold(true).then(done); }
       if (!over) requestAnimationFrame(tick);
     });
   });

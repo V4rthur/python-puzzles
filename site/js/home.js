@@ -1,4 +1,4 @@
-import { LESSONS, LEARN, loadQuizzes } from './lessons.js';
+import { LESSONS, LEARN, loadQuizzes, rowOf } from './lessons.js';
 import { checkGroup, claim, signInClaim, history, reviewHistory } from './api.js';
 import { schedule, dueNow, coming, daysUntil } from './review.js';
 import { nextTwin, dayOf } from './twins.js';
@@ -190,7 +190,7 @@ const gaps = loaded => schedule(loaded, quizId => load(quizId).subs, loadChecks(
 
 function gapName(item, loaded) {
   if (item.kind === 'idea') return IDEAS[item.concept].title;
-  const lesson = LESSONS.find(l => l.quiz === item.quiz), at = autoItems(loaded[item.quiz]).findIndex(q => q.id === item.qid) + 1;
+  const lesson = rowOf(item.quiz), at = autoItems(loaded[item.quiz]).findIndex(q => q.id === item.qid) + 1;
   return T(`${lesson.title.en}: question ${at}`, `${lesson.title.uz}: ${at}-savol`);
 }
 
@@ -213,7 +213,7 @@ function gapsScreen(loaded) {
   const list = (rows, note) => el('ul', { className: 'gaps' }, ...rows.map(item =>
     el('li', {}, tx(el('span'), gapName(item, loaded)), tx(el('span', { className: 'note' }), note(item)))));
   const lesson = item => {
-    const row = LESSONS.find(l => l.quiz === item.quiz);
+    const row = rowOf(item.quiz);
     return row.number ? T(`Lesson ${row.number}`, `${row.number}-dars`) : row.title;
   };
   const when = item => {

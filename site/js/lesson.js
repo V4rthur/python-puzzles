@@ -1,4 +1,4 @@
-import { LESSONS, loadQuizzes } from './lessons.js';
+import { LESSONS, EXTRA, rowOf, loadQuizzes } from './lessons.js';
 import { isFilled, pointsOf, levelState, summarize, autoMax, earned, nextRun, firstTries } from './core.js';
 import { tower, EXPLAIN } from './figures.js';
 import { board, piecesOf, isTopic } from './logo.js';
@@ -51,7 +51,7 @@ const student = getStudent();
 const home = () => location.replace('./');
 
 // Only ids from the lesson list are loaded.
-if (!student || !LESSONS.some(l => l.quiz && l.quiz === id)) home();
+if (!student || !id || !rowOf(id)) home();
 else start();
 
 // False (and back to the home page) once someone else is signed in, so work is never saved under the wrong name.
@@ -108,6 +108,7 @@ async function start() {
     return twin ? [{ part: twinPart(twin), q: twin, idea: i.idea }] : [];
   });
   const reviewing = here.length > 0, alone = reviewing || Boolean(skill); // alone: outside the lesson, so no tower and no levels
+  if (!alone && id === EXTRA.quiz) return home(); // these are no lesson
   const questions = reviewing ? here : skill ? skill.exercises.filter(e => e.quiz === id).flatMap(e => all.filter(x => x.q.id === e.qid)) : all;
   if (!reviewing && all.some(({ q }) => q.own)) loadOwn();
   document.title = reviewing ? UI.daily.en : skill ? skill.name.en : quiz.title.en;
@@ -150,7 +151,7 @@ async function start() {
     const days = item && daysUntil(item.due, dayOf(now));
     const when = !item ? UI.leaves : days <= 1 ? T('Comes back tomorrow.', 'Ertaga qaytadi.')
       : T(`Comes back in ${days} days.`, `${days} kundan keyin qaytadi.`);
-    const lesson = LESSONS.find(l => l.quiz === quiz.id);
+    const lesson = rowOf(quiz.id);
     const named = lesson.number ? T(`Lesson ${lesson.number}, ${lesson.title.en}`, `${lesson.number}-dars, ${lesson.title.uz}`) : lesson.title;
     return T(`${named.en} · ${when.en}`, `${named.uz} · ${when.uz}`);
   };

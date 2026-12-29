@@ -3,7 +3,7 @@
 // Everything but the hills is ordinary text and links. Nothing is drawn while the page is still.
 import { T, el, fill, tx } from './ui.js';
 import { coloredLines } from './highlight.js';
-import { LESSONS } from './lessons.js';
+import { LESSONS, rowOf } from './lessons.js';
 import { PATH, skillUrl } from './skills.js';
 import { LEVELS, SAYS, rowsOf, isOver, firstIn, onward, loadLevel, saveLevel } from './levels.js';
 import { SCENES } from './skill-scenes.js';
@@ -73,7 +73,7 @@ function card(id) {
 }
 function progress(id) {
   const it = skill(id), solved = data.solved[id], level = loadLevel(), i = start(id), rows = rowsOf(it, level), n = rows.length, at = rows.indexOf(i) + 1;
-  const over = isOver(it, level, solved), to = over ? onward(it, level, solved) : -1, { number } = LESSONS.find(l => l.quiz === it.exercises[i].quiz);
+  const over = isOver(it, level, solved), to = over ? onward(it, level, solved) : -1, { number } = rowOf(it.exercises[i].quiz);
   const choose = next => { saveLevel(next); progress(id); steps.querySelectorAll('.levels button')[next].focus(); };
   const tabs = el('div', { className: 'levels' }, ...LEVELS.map((name, k) => {
     const mine = rowsOf(it, k), parts = el('span', { className: 'parts' }, ...mine.map(j => el('i', { className: solved[j] ? 'y' : j === i ? 'next' : '' })));

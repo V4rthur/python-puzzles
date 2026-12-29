@@ -1,5 +1,5 @@
 // Three levels in each of the eight skills. Design: docs/superpowers/specs/2026-12-29-levels-design.md
-import { LESSONS } from './lessons.js';
+import { EXTRA, rowOf } from './lessons.js';
 import { after } from './skills.js';
 import { storage, getStudent, dataKey } from './store.js';
 import { T } from './ui.js';
@@ -11,7 +11,8 @@ export const SAYS = [T('Say what a short program prints', 'Qisqa dastur nima chi
 
 // p1 to p4 are read, `fix` is mended, the others are written. From lesson 10 on (classes, SQL, pandas) each is one level harder.
 export function levelOf({ quiz, qid }) {
-  const late = LESSONS.find(l => l.quiz === quiz).no >= 10;
+  if (quiz === EXTRA.quiz) return qid.startsWith('easy-') ? 0 : qid.startsWith('mid-') ? 1 : 2; // its ids name the level
+  const late = rowOf(quiz).no >= 10;
   return /^p\d$/.test(qid) ? Number(late) : qid === 'fix' && !late ? 1 : 2;
 }
 // The places of a level's exercises in the skill's list.

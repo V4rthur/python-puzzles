@@ -1,7 +1,7 @@
 // Teacher page. English only. Database text only ever goes in as text (el, textContent).
 import { signIn, rest, fetchAll } from './api.js';
 import { hardest, nameKey } from './core.js';
-import { LESSONS, LEARN } from './lessons.js';
+import { LESSONS, EXTRA, LEARN } from './lessons.js';
 import { QUIZ as LEARNING, learningOf } from './learn-report.js';
 import { el, configured } from './ui.js';
 import { cleanCode, where, students, studentRow, markItems, markRows, csvText, createDrafts, overview, noStudents, newCode, questionName, nextToMark } from './report.js';
@@ -96,9 +96,9 @@ async function start() {
     return clear(app).append(el('h2', { textContent: 'No access' }),
       el('p', { textContent: 'This account is not a teacher account.' }), button('Sign out', () => signOut()));
   }
-  // The hidden lessons come last.
-  lessons = await Promise.all([...LESSONS.filter(l => !l.hidden), ...LESSONS.filter(l => l.hidden)].map(async l => ({
-    number: l.number, hidden: l.hidden, label: l.hidden ? `${l.title.en} (hidden)` : `${l.number}. ${l.title.en}`, quiz: (await import(`../quizzes/${l.quiz}.js`)).default,
+  // The hidden lessons come last, then the exercises that show only in the skills.
+  lessons = await Promise.all([...LESSONS.filter(l => !l.hidden), ...LESSONS.filter(l => l.hidden), EXTRA].map(async l => ({
+    number: l.number, hidden: l.hidden, label: l === EXTRA ? 'Skill exercises' : l.hidden ? `${l.title.en} (hidden)` : `${l.number}. ${l.title.en}`, quiz: (await import(`../quizzes/${l.quiz}.js`)).default,
   })));
   if (mine !== view) return;
   await loadGroups();
@@ -312,7 +312,7 @@ function showOverview(box, { students: list, toMark, reteach }) {
     el('h3', { textContent: 'Students and lessons' }),
     el('p', { className: 'note', textContent: 'Those furthest behind come first. A square shows the best score; press it to open the answers. ' +
       'Filled: finished. Outlined: started. Thick line underneath: needs marking.' +
-      (columns.some(l => l.hidden) ? ' A dot at the top: a hidden lesson; point at it to see which. It does not count as finished.' : '') }),
+      (columns.some(l => l.hidden) ? ' A dot at the top: a hidden lesson, or the exercises that show only in the skills; point at it to see which. It does not count as finished.' : '') }),
     el('div', { className: 'scroll' }, el('table', { className: 'grid' },
       el('thead', {}, el('tr', {}, el('th', { scope: 'col', textContent: 'Name' }),
         ...columns.map(l => el('th', { scope: 'col', textContent: l.number ?? '•', title: l.label })),

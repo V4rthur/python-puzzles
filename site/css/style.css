@@ -700,10 +700,12 @@ body.student::before { display: none; }
 .leaving .welcome > * { opacity: 0; transition: opacity .16s; }
 .leaving .welcome > .logo { visibility: hidden; transition: none; }
 .arriving .prefs .brand, .arriving .head { animation: appear .6s .8s backwards; }
+.arriving .rank-words > * { animation: appear .6s .8s backwards; }
+.arriving .rank-foot { animation: appear .5s 1.15s backwards; }
 .arriving .names a, .arriving .foot { animation: appear .5s 1.15s backwards; }
 
 /* The main page: the flower of eight skills. */
-body.eight { padding: 0; }
+body.eight { padding: 0; overflow-x: hidden; } /* the arms turn wider than a phone while they open */
 .eight .prefs { padding: 0 max(40px, calc(50vw - 648px)); }
 .eight .status { margin: 0; padding: 6px 16px 14px; color: var(--ink-2); font-size: 15px; font-weight: 400; text-align: center; }
 .eight .status:empty { display: none; }
@@ -904,6 +906,124 @@ body.eight { padding: 0; }
 @media (max-width: 519px) { .me summary { max-width: 45vw; } }
 @media (max-width: 380px) { .work .code { font-size: 11.6px; } .eight .head h1 { font-size: 32px; } }
 @media (prefers-reduced-motion: reduce) { .eight *, .eight *::after { transition: none !important; animation: none !important; } }
+
+/* The first screen of the main page: the rank scene (orbit.js the picture, rank-view.js the words). `--edge`: one left and right edge for everything. */
+.eight.ranked .prefs { padding: 0 max(40px, calc(50vw - 680px)); }
+/* `ranked` tells it from the flower that stood here before; the flower's rules can go with the next release. */
+.ranked [data-view="flower"] .names, .ranked [data-view="flower"] .picture, [data-view="skill"] .rank, [data-view="class"] .rank { display: none; }
+.eight.ranked #app[data-view="flower"] { height: auto; min-height: 0; padding: 0; overflow: visible; }
+.rank { --edge: max(40px, calc(50vw - 680px)); --way: #8b988c; --orbit: #d3cfbd; --seg: #b9b8a4; --night-a: #f9f6ec; --night-b: #e3dfcf; --rim: #71857a; --lit-a: #17382d; --lit-b: #17382d; --gold-a: #f0a050; --gold-b: #a8430f; --rust: #7c2410; --warm: #a8430f; --glow-a: #e08a3c55; --glow-0: #e08a3c00; --pool: #e08a3c1c; }
+:root[data-theme="dark"] .rank { --way: #7f9488; --orbit: #2a4137; --seg: #40574b; --night-a: #1c352c; --night-b: #050d0b; --rim: #8fa398; --lit-a: #ffffff; --lit-b: #b9bca9; --gold-a: #ffe0a8; --gold-b: #d98534; --rust: #b9702c; --warm: #ffc877; --glow-a: #f6b25e80; --glow-0: #f6b25e00; --pool: #f6b25e30; }
+.rank { position: relative; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; min-height: calc(100vh - 64px); padding: 0 var(--edge) 56px; }
+.rank-words { position: relative; z-index: 2; width: 350px; }
+.rank h1 { margin: 0; white-space: pre-line; font-size: 44px; line-height: 1; letter-spacing: -.036em; }
+.rank-now { margin: 14px 0 0; color: var(--ink-2); font-size: 17px; line-height: 1.45; }
+.rank-now .said { display: block; min-height: 2.9em; text-wrap: balance; }
+.rank-now b { color: var(--warm); font-weight: 700; }
+.rank-now .wait { visibility: hidden; } /* its place is kept until the database has answered */
+.rank-now .no { display: block; margin-bottom: 4px; color: var(--ink); font-size: 24px; font-weight: 600; letter-spacing: -.01em; }
+.rank-skill { margin-top: 24px; }
+.rank-skill h2 { margin: 0 0 10px; font-size: 26px; line-height: 1.15; letter-spacing: -.02em; }
+.rank-skill ul { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--rule); }
+.rank-skill li { display: flex; align-items: center; min-height: 42px; border-top: 1px solid var(--rule); }
+.rank-skill li > span { width: 74px; color: var(--ink-2); font-size: 16px; }
+.rank-skill li > em { margin-left: auto; color: var(--warm); font-size: 15px; font-style: normal; font-weight: 600; }
+.rank-skill .m { display: block; padding: 11px 4px; border-radius: 6px; }
+.rank-skill .m i { display: block; width: 15px; height: 15px; border: 1px solid var(--rim); border-radius: 50%; }
+.rank-skill .m:hover i { box-shadow: 0 0 0 3px var(--rule); }
+.rank-skill .m.half i { background: linear-gradient(90deg, transparent 50%, var(--lit-a) 50%); }
+.rank-skill .m.gold i { border-color: var(--gold-b); background: radial-gradient(circle at 40% 35%, var(--gold-a), var(--gold-b)); }
+.rank-skill .m.next i { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--warm); }
+.rank-skill .note { min-height: 21px; margin: 9px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.4; }
+.rank-skill .note + .note { min-height: 21px; margin-top: 2px; }
+.rank-skill .note a { color: var(--ink-2); text-underline-offset: 3px; }
+.rank-skill .note a:hover { color: var(--ink); }
+.rank-acts { display: flex; flex-direction: column; align-items: flex-start; min-height: 108px; margin-top: 12px; }
+.rank-acts a + a { margin-top: 10px; }
+.rank-foot { position: absolute; z-index: 2; bottom: 14px; left: var(--edge); right: var(--edge); margin: 0; padding: 0; }
+.rank-foot a, .eight .rank-foot .review { display: inline; min-height: 0; margin: 0 22px 0 0; padding: 0; background: none; color: var(--ink-2); font-size: 15px; text-decoration: none; }
+.eight .rank-foot .review.due { color: var(--go); font-weight: 600; }
+.rank-foot a:hover, .eight .rank-foot .review:hover { background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+/* The picture. */
+.orbit { position: absolute; top: calc(50% - 28px); right: calc(var(--edge) - 12px); width: min(calc(100% - 2 * var(--edge) - 370px), 146vh); transform: translateY(-50%); }
+/* While the star is on its way (rank-view.js). */
+.or-waiting { visibility: hidden; }
+.orbit svg { position: relative; display: block; width: 100%; height: auto; overflow: visible; }
+.orbit .or-dial { position: absolute; top: 0; left: 0; width: 100%; }
+.orbit .or-dust, .orbit .or-bloom, .orbit .or-plane { position: absolute; pointer-events: none; }
+.orbit .or-plane { overflow: hidden; } /* the corners of the turning picture would widen a phone's page */
+.orbit .or-arms { position: relative; transform-origin: 50.238% 50.824%; } /* the middle of the flower */
+.or-opening .or-arms { animation: or-unwind 2.2s cubic-bezier(.16, 1, .3, 1); }
+.or-opening .or-bloom { animation: or-rise 1.4s ease-out; }
+@keyframes or-unwind { from { opacity: 0; transform: scale(.7) scaleY(.5592) rotate(-55deg) scaleY(1.7883); } 45% { opacity: 1; } to { opacity: 1; transform: scale(1) scaleY(.5592) rotate(0deg) scaleY(1.7883); } }
+@keyframes or-rise { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+.orbit .or-plane canvas { display: block; width: 100%; height: 100%; position: absolute; top: 0; left: 0; animation: or-wheel 200s linear infinite; }
+.orbit .or-plane .or-near { animation-duration: 95s; }
+.orbit .or-plane .or-beam { animation-duration: 18s; }
+.or-wave { position: absolute; top: 0; right: 0; bottom: 0; left: 0; border: 2px solid var(--warm); border-radius: 50%; opacity: 0; animation: or-wave 7s cubic-bezier(.2, .5, .5, 1) infinite; }
+@keyframes or-wave { 0% { opacity: 0; transform: scale(.46); } 12% { opacity: .5; } 75%, 100% { opacity: 0; transform: scale(.97); } }
+.or-sparks { position: absolute; top: 0; left: 0; pointer-events: none; }
+.or-sparks i { position: absolute; top: -3px; left: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--lit-a); box-shadow: 0 0 10px 3px var(--glow-a); opacity: 0; will-change: transform; }
+.or-sparks .or-on { top: -5px; left: -5px; width: 10px; height: 10px; background: var(--warm); box-shadow: 0 0 18px 6px var(--glow-a); }
+.or-breath .or-bloom { transform-origin: 50% 60%; animation: or-breath 7s ease-in-out infinite; }
+@keyframes or-breath { 50% { transform: scaleY(.95); } }
+@keyframes or-wheel { to { transform: rotate(360deg); } }
+.orbit path, .orbit ellipse, .orbit circle { vector-effect: non-scaling-stroke; }
+.or-orbit { fill: none; stroke: var(--orbit); }
+.or-level { fill: var(--low); font: 15px "JetBrains Mono", monospace; text-anchor: middle; paint-order: stroke; stroke: var(--paper); stroke-width: 5px; }
+.or-seg { fill: none; stroke: var(--seg); transition: fill .5s, stroke .5s; }
+.or-seg.or-held { fill: var(--warm); stroke: var(--warm); }
+.or-seg.or-fresh { animation: or-flash 1.6s ease-out; }
+@keyframes or-flash { 0% { stroke-width: 16; stroke-opacity: .7; } 100% { stroke-width: 1; stroke-opacity: 1; } }
+.or-arm { cursor: pointer; }
+.or-arm:focus:not(:focus-visible) { outline: none; } /* an older Safari knows neither, and keeps its own mark */
+.or-arm:focus-visible { outline: none; }
+.or-grab { fill: none; stroke: #000; stroke-opacity: 0; stroke-width: 44; }
+.or-way { fill: none; stroke: var(--way); stroke-opacity: .75; }
+.or-arm .or-name { fill: var(--ink-2); font: 500 21px Figtree, sans-serif; paint-order: stroke; stroke: var(--paper); stroke-width: 7px; stroke-linejoin: round; }
+.or-arm:hover .or-name { fill: var(--ink); }
+.or-arm:focus-visible .or-name { fill: var(--ink); }
+.or-arm:hover .or-way { stroke: var(--ink); }
+.or-arm:focus-visible .or-name { text-decoration: underline; }
+.or-arm.or-on .or-name { fill: var(--warm); font-weight: 650; }
+.or-arm.or-on .or-way { stroke: var(--warm); stroke-opacity: 1; stroke-width: 1.7; }
+.or-dark { stroke: var(--rim); }
+.or-pit { fill: var(--rust); opacity: .45; }
+.or-ring { fill: none; stroke: var(--warm); stroke-width: 1.7; }
+.or-sparks b { position: absolute; box-sizing: border-box; border: 1.6px solid var(--warm); border-radius: 50%; animation: or-call 2.8s ease-out infinite; }
+.or-beam { transition: opacity 1.2s; }
+.or-opening .or-beam { opacity: 0; transition: none; }
+.or-opening .or-wave, .or-opening .or-sparks b { display: none; }
+@keyframes or-call { from { transform: scale(1); opacity: .8; } to { transform: scale(2.1); opacity: 0; } }
+.or-comet { position: absolute; top: -6px; left: -6px; width: 12px; height: 12px; border-radius: 50%; background: var(--warm); box-shadow: 0 0 18px 6px var(--glow-a); opacity: 0; pointer-events: none; will-change: transform; }
+.rank-letter .wrote { margin: 2px 0 0; }
+.rank-letter .wrote summary { margin-left: -12px; }
+.home .rank-letter .wrote .letter { top: auto; bottom: 44px; left: 0; width: 560px; max-width: 80vw; margin: 0; }
+.rank-pick { display: none; }
+@media (max-height: 720px) and (min-width: 860px) { .rank { padding-bottom: 44px; } .rank-skill { margin-top: 14px; } .rank-skill li { min-height: 38px; } .rank-skill .m { padding: 9px 4px; } }
+@media (min-width: 860px) and (max-width: 1099px) { .rank-words { width: 290px; } .rank h1 { font-size: 40px; } .orbit { width: calc(100% - 2 * var(--edge) - 296px); } }
+@media (max-width: 859px) {
+  .eight.ranked .prefs { padding: 0 16px; }
+  .rank { --edge: 16px; justify-content: flex-start; min-height: 0; padding: 0 16px 20px; }
+  .rank-words { display: contents; }
+  .rank h1 { order: 0; margin-top: 10px; font-size: 36px; }
+  .rank-now { order: 1; margin-top: 10px; }
+  .rank-now .said { min-height: 0; }
+  .orbit { position: relative; order: 2; top: 0; right: 0; width: calc(100% + 32px); margin: 4px -16px 0; transform: none; }
+  .orbit .or-name, .orbit .or-level { display: none; }
+  .rank-pick { display: flex; flex-wrap: wrap; order: 3; margin: 8px -4px 0; }
+  .rank-pick button { min-height: 44px; margin: 0 4px 8px; padding: 8px 14px; border: 1px solid var(--rule); border-radius: 22px; background: none; color: var(--ink-2); font-size: 15px; }
+  .rank-pick button[aria-pressed="true"] { border-color: var(--warm); color: var(--warm); font-weight: 600; }
+  .rank-skill { order: 4; margin-top: 14px; }
+  .rank-skill .m { padding: 14px 5px; }
+  .rank-acts { order: 5; min-height: 0; }
+  .rank-acts a { width: 100%; text-align: center; }
+  .rank-foot { position: static; order: 7; margin-top: 20px; }
+  .rank-foot a, .eight .rank-foot .review { display: inline-block; min-height: 44px; padding: 10px 0; }
+  .rank-letter { order: 6; }
+  .home .rank-letter .wrote .letter { width: auto; max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) { .orbit .or-plane .or-beam { display: none; } }
 
 /* "My gaps" (home.js) and the daily review (lesson.js). */
 .gapscreen { max-width: 660px; }

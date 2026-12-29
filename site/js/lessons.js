@@ -31,9 +31,13 @@ export const LESSONS = [
   L(24, 'Overall Practice', 'Umumiy amaliyot', 'review-all-v2'),
 ];
 
+// Exercises that belong to no lesson and show only in the skills. A row like a hidden lesson's, so whatever names an exercise can name these.
+export const EXTRA = { no: null, number: null, title: { en: 'More practice', uz: "Qo'shimcha mashqlar" }, quiz: 'skills-1', hidden: true };
+export const rowOf = quiz => [...LESSONS, EXTRA].find(l => l.quiz === quiz);
+
 // Quiz ids that also have a learning lesson in site/learn/.
 export const LEARN = ['lesson-01', 'lesson-02', 'lesson-03', 'lesson-04','lesson-05', 'lesson-06', 'lesson-18', 'lesson-19', 'lesson-20', 'lesson-17', 'lesson-22', 'lesson-13', 'lesson-16', 'lesson-08', 'lesson-09', 'lesson-10', 'lesson-11', 'lesson-14', 'lesson-15', 'lesson-23'];
 
 // Every puzzle by id; a file that fails to load is null, which only costs its lesson the score.
-export const loadQuizzes = () => Promise.all(LESSONS.filter(l => l.quiz).map(l =>
+export const loadQuizzes = () => Promise.all([...LESSONS.filter(l => l.quiz), EXTRA].map(l =>
   import(`../quizzes/${l.quiz}.js`).then(m => [l.quiz, m.default], () => [l.quiz, null]))).then(Object.fromEntries);

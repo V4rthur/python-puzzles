@@ -1,5 +1,5 @@
 // After a sign-in the star does not disappear with the form: it travels to the main page, lies down there and opens into the flower.
-// home.js calls takeOff() before the sign-in screen goes and letGo() when the new screen stands; skills-page.js draws the flower on the star's clock.
+// home.js calls takeOff() before the sign-in screen goes and letGo() when the new screen stands; rank-view.js opens the flower on the star's clock.
 // The whole logo moves and fades as one, so the arms are never seen without the star.
 import { mark } from './logo.js';
 import { SLOPE } from './turn.js';

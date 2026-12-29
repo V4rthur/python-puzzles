@@ -1,0 +1,67 @@
+<!doctype html>
+<!-- An exam in class, opened by the teacher's link only: exam.html?g=GROUP. The page is js/exam.js, the tasks are in exams/cinema.js,
+     and exams/record.js says what is sent to the teacher's "Exam" tab. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Exam</title>
+<link rel="icon" href="data:,">
+<script src="js/prefs-early.js"></script>
+<script>
+// A student's link opens in Uzbek until they choose a language themselves.
+(function () {
+  var chosen = null;
+  try { chosen = localStorage.getItem('pz:lang'); } catch (e) {}
+  if (!chosen) document.documentElement.setAttribute('data-lang', 'uz');
+})();
+</script>
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/prefs.js"></script>
+<script type="module" src="js/exam.js"></script>
+<style>
+.bar { display: flex; align-items: center; }
+.bar .steps { flex: 1; }
+.clock { flex: none; margin-left: 20px; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.clock.late { color: var(--gold); }
+.front { width: 100%; max-width: 520px; margin: 0 auto; padding-top: 24px; }
+.front h1 { margin: 0 0 4px; font-size: 34px; letter-spacing: -.025em; }
+.front .lead { margin: 0 0 20px; color: var(--ink-2); }
+.front ul { margin: 0 0 24px; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.front li { padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.front li strong { display: block; font-weight: 600; }
+.front li > span { color: var(--ink-2); }
+.front label { display: block; max-width: 340px; }
+.front input { padding: 11px; }
+.front .msg { min-height: 24px; margin: 8px 0; }
+.front .score { margin: 16px 0 20px; font-size: 56px; font-weight: 600; line-height: 1.1; letter-spacing: -.03em; }
+.front li.line { display: flex; justify-content: space-between; }
+.front li.line > span:first-child { color: var(--ink); }
+.away { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin: 8px 0 0; padding: 10px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); font-size: 15px; }
+.away button { margin: 0; padding: 4px; background: none; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+.exam h2 { margin: 6px 0 4px; font-size: 26px; line-height: 1.15; letter-spacing: -.025em; }
+.exam h2:focus { outline: none; }
+.exam .work { width: 100%; max-width: none; margin: 0; justify-self: stretch; }
+.exam label, .exam .codebox, .exam .codebox textarea.code { width: 100%; max-width: none; }
+.exam .codebox textarea.code { border-radius: 12px; }
+.exam .given { margin-top: 12px; }
+.exam .send { margin: 12px 0 0; padding: 16px 20px; border: 1px solid var(--rule); border-radius: 16px; background: var(--surface); }
+.exam .send p { margin: 0 0 8px; }
+.exam .send strong { font-weight: 600; }
+.front .other { margin-top: 32px; }
+@media (min-width: 900px) {
+  /* Task on the left, the student's code on the right. */
+  .lesson .exam.stage:not([hidden]) { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  .lesson .bar, .lesson .away, .lesson .crumb { width: auto; }
+}
+@media (max-width: 899px) { .exam.stage .work { display: flex; flex-direction: column; flex: 1 0 auto; } }
+</style>
+</head>
+<body class="lesson student">
+<header hidden></header>
+<span id="who" hidden></span>
+<main id="app"></main>
+<noscript data-html2canvas-ignore><p><span class="en">Turn on JavaScript to use this site.</span><span class="uz" lang="uz">Saytdan foydalanish uchun JavaScript'ni yoqing.</span></p></noscript>
+</body>
+</html>

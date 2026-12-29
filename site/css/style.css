@@ -906,6 +906,10 @@ body.eight { padding: 0; }
 .meter i { flex: 1; margin: 0 3px; }
 
 /* The "Trial page" tab: what the results mean, and the nine tasks of one student. */
+/* Exam tab: what a student did besides writing, then each program. */
+#panel h4 { margin: 24px 0 4px; font-size: 17px; font-weight: 600; }
+.log { margin: 8px 0; padding: 0; list-style: none; }
+.log li { padding: 6px 0; border-bottom: 1px solid var(--rule); }
 .means { margin: 16px 0 24px; padding: 14px 16px; border-radius: 12px; background: var(--surface); }
 .means h3 { margin: 0 0 4px; }
 .means p { margin: 0; color: var(--ink-2); }

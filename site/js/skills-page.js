@@ -5,6 +5,7 @@ import { T, el, fill, tx } from './ui.js';
 import { coloredLines } from './highlight.js';
 import { LESSONS } from './lessons.js';
 import { PATH, skillUrl } from './skills.js';
+import { LEVELS, SAYS, rowsOf, isOver, firstIn, onward, loadLevel, saveLevel } from './levels.js';
 import { SCENES } from './skill-scenes.js';
 import { flight, letGo } from './hero.js';
 import { turning, reach, FLAT, SLOPE } from './turn.js';
@@ -30,9 +31,11 @@ foot.append(link('more', '#class', T(`${count} lessons from class`, `${count} ta
 // What home.js gives: { solved: { cut: [true, false, …], … }, last (a skill id or null), note, gaps (nodes or null), lessons() (the list as a node) }.
 let data, chosen, now = null;
 const skill = id => PATH.find(s => s.id === id), done = id => data.solved[id].filter(Boolean).length, share = id => done(id) / data.solved[id].length;
-// Continue: the first exercise that is not solved; in a finished skill the first one.
-const start = id => Math.max(0, data.solved[id].indexOf(false));
+// Continue: the first exercise of the level that is not solved; in a finished level the first one.
+const start = id => firstIn(skill(id), loadLevel(), data.solved[id]);
 const open = id => skillUrl(skill(id), skill(id).exercises[start(id)]);
+// From the flower: a finished level opens the skill, which offers the next level.
+const onto = id => share(id) < 1 && isOver(skill(id), loadLevel(), data.solved[id]) ? `#${id}` : open(id);
 
 /* The eight names. */
 const ROWS = {};
@@ -69,13 +72,25 @@ function card(id) {
   fill(marks, ...tags.flatMap(t => [t.big, t.name]), ...(now.hoop ? [el('i', { className: 'hoop', textContent: now.hoop.text })] : []));
 }
 function progress(id) {
-  const solved = data.solved[id], n = solved.length, k = done(id), i = start(id), { number } = LESSONS.find(l => l.quiz === skill(id).exercises[i].quiz);
-  const ticks = el('div', { className: 'ticks' }, ...solved.map((yes, j) => el('i', { className: yes ? 'y' : j === i ? 'next' : '' })));
-  ticks.setAttribute('aria-hidden', 'true'); // the line under the links says how far it is
-  fill(steps, ticks, el('div', { className: 'acts' },
-    link('cta', open(id), k === n ? T('Practise again', 'Yana mashq qilish') : k ? T('Continue', 'Davom etish') : T('Start', 'Boshlash')),
-    link('plain', skill(id).learn, T('Learn', "O'rganish"))),
-  tx(el('p', { className: 'where' }), k === n ? T(`All ${n} solved`, `${n} tasi ham yechilgan`) : T(`Exercise ${i + 1} of ${n}${number ? ` · from lesson ${number}` : ''}`, `${n} ta mashqdan ${i + 1}-si${number ? ` · ${number}-darsdan` : ''}`)));
+  const it = skill(id), solved = data.solved[id], level = loadLevel(), i = start(id), rows = rowsOf(it, level), n = rows.length, at = rows.indexOf(i) + 1;
+  const over = isOver(it, level, solved), to = over ? onward(it, level, solved) : -1, { number } = LESSONS.find(l => l.quiz === it.exercises[i].quiz);
+  const choose = next => { saveLevel(next); progress(id); steps.querySelectorAll('.levels button')[next].focus(); };
+  const tabs = el('div', { className: 'levels' }, ...LEVELS.map((name, k) => {
+    const mine = rowsOf(it, k), parts = el('span', { className: 'parts' }, ...mine.map(j => el('i', { className: solved[j] ? 'y' : j === i ? 'next' : '' })));
+    const tab = el('button', { type: 'button', onclick: () => choose(k) },
+      el('span', { className: 'name' }, tx(el('span'), name), el('em', { textContent: `${mine.filter(j => solved[j]).length}/${mine.length}` })), parts);
+    tab.setAttribute('aria-pressed', String(k === level));
+    return tab;
+  }));
+  tabs.setAttribute('role', 'group');
+  tabs.setAttribute('aria-label', 'Level / Daraja');
+  const where = tx(el('p', { className: 'where' }), !over ? T(`Exercise ${at} of ${n}${number ? ` · from lesson ${number}` : ''}`, `${n} ta mashqdan ${at}-si${number ? ` · ${number}-darsdan` : ''}`)
+    : n > 1 ? T(`All ${n} solved. `, `${n} tasi ham yechilgan. `) : T('Solved. ', 'Yechilgan. '));
+  if (to >= 0) where.append(link('', open(id), T('Practise again', 'Yana mashq qilish')));
+  fill(steps, tabs, tx(el('p', { className: 'says' }), SAYS[level]), el('div', { className: 'acts' },
+    to >= 0 ? tx(el('button', { type: 'button', className: 'cta', onclick: () => choose(to) }), T(`Go on to ${LEVELS[to].en}`, `${LEVELS[to].uz} darajaga o'tish`))
+      : link('cta', open(id), over ? T('Practise again', 'Yana mashq qilish') : at > 1 ? T('Continue', 'Davom etish') : T('Start', 'Boshlash')),
+    link('plain', it.learn, T('Learn', "O'rganish"))), where);
 }
 const back = () => { const node = link('back', '#', T('All eight skills', "Sakkizala ko'nikma")); node.prepend(icon('M14.5 5.5L8 12l6.5 6.5')); return node; };
 again.onclick = () => play(false);
@@ -94,7 +109,7 @@ function title() {
   fill(head, tx(el('h1'), over ? T('All eight skills are yours.', "Sakkizala ko'nikma sizniki.") : T('Where are you stuck?', 'Qayerda qiynalyapsiz?')),
     tx(el('p', { className: 'soft' }), over ? T('Choose one to practise it again.', 'Yana mashq qilish uchun birini tanlang.') : T('Choose what your program has to do.', 'Dasturingiz nima qilishi kerakligini tanlang.')),
     el('div', { className: 'two' },
-      ...(last ? [link('cta', open(last), share(last) < 1 ? T(`Continue: ${skill(last).name.en}`, `Davom etish: ${skill(last).name.uz}`) : T(`Practise: ${skill(last).name.en}`, `Mashq: ${skill(last).name.uz}`))] : []),
+      ...(last ? [link('cta', onto(last), share(last) < 1 ? T(`Continue: ${skill(last).name.en}`, `Davom etish: ${skill(last).name.uz}`) : T(`Practise: ${skill(last).name.en}`, `Mashq: ${skill(last).name.uz}`))] : []),
       link(last ? 'outline' : 'cta', 'try-stuck.html', T('Not sure? Find my skill', "Bilmayapsizmi? Ko'nikmamni topish"))),
     ...(wrote ? [wrote] : []));
 }

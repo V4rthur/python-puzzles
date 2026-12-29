@@ -13,7 +13,8 @@ import { runView } from './run-view.js';
 import { codeBox, colored } from './highlight.js';
 import { advice, markLine, showStop } from './errors.js';
 import { loadOwn, askOwn, ownCard } from './own-question.js';
-import { PATH, solvedIn, after, skillUrl, goalOf } from './skills.js';
+import { PATH, solvedIn, skillUrl, goalOf } from './skills.js';
+import { LEVELS, levelOf, rowsOf, isOver, firstIn, nextIn, onward, loadLevel, saveLevel } from './levels.js';
 import { betterLine } from './better.js';
 import { storage, getStudent, load, save, progressRows, continueTarget, loadRun, saveRun, reviewUrl, loadSeen, saveSeen, loadChecks, saveCheck, saveSkill } from './store.js';
 import { T, el, tx, tabLabel, indentAfter, makeId, startSync, startChecks, tooLong, heading, panelState, panelText, fill, CODE_KEYS, typeKey } from './ui.js';
@@ -65,9 +66,12 @@ async function start() {
   const sync = startSync($('status'), storage);
   let quiz;
   try { quiz = (await import(`../quizzes/${id}.js`)).default; } catch { return void tx($('app'), UI.noLoad); }
-  // A walk through one of the eight skills: only its exercises, which lie in several lessons. `again`: it was finished before.
+  // A walk through one of the eight skills: only its exercises, which lie in several lessons.
   const skill = params.has('review') ? null : PATH.find(s => s.id === params.get('skill') && s.exercises.some(e => e.quiz === id));
-  const quizzes = skill && await loadQuizzes(), solved = () => solvedIn(skill, quizzes, load), again = Boolean(skill) && solved().every(Boolean);
+  const quizzes = skill && await loadQuizzes(), solved = () => solvedIn(skill, quizzes, load), before = skill && solved();
+  const spot = qid => skill.exercises.findIndex(e => e.quiz === id && e.qid === qid), levelAt = qid => levelOf({ quiz: id, qid });
+  // Its level was finished when the page opened: it is walked through once more.
+  const redo = qid => Boolean(skill) && isOver(skill, levelAt(qid), before);
   const runner = createRunner(), saved = load(id).answers, checks = [];
   // A lesson that names its ideas explains each result in the panel.
   const tagged = quiz.parts.some(p => p.items.some(q => q.concepts));
@@ -121,15 +125,14 @@ async function start() {
   const scored = questions.filter(({ part, q }) => part.id !== 'warmup' && q.type !== 'written' && pointsOf(q) > 0);
   const built = () => earned(quiz, load(id).subs);
   const place = qid => queue.findIndex(i => i.quiz === id && i.qid === qid);
-  const spot = qid => skill.exercises.findIndex(e => e.quiz === id && e.qid === qid);
   // Outside the lesson the question buttons would name its levels: one pill per item shows how far along it is.
-  const meter = el('div', { className: 'meter' }, ...(skill ? skill.exercises : queue).map(() => el('i')));
+  const meter = el('div', { className: 'meter' }, ...queue.map(() => el('i'))); // in a skill show() puts in the pills of the level
   meter.setAttribute('aria-hidden', 'true'); // the line under it says the same in words
   if (alone) fill($('steps-bar'), meter);
   document.body.classList.toggle('reviewing', reviewing);
   const answered = () => {
     const got = skill && solved(), done = queue.filter(i => typeof i.right === 'boolean').length;
-    [...meter.children].forEach((pill, i) => pill.classList.toggle('on', got ? got[i] : i < done));
+    [...meter.children].forEach((pill, i) => pill.classList.toggle('on', got ? got[rowsOf(skill, loadLevel())[i]] : i < done));
   };
 
   // Saves one review answer and says when the item comes back.
@@ -153,6 +156,7 @@ async function start() {
   };
 
   const panels = questions.map(({ part, q, idea }, index) => {
+    const again = redo(q.id);
     const step = el('button', { type: 'button' });
     const name = tabLabel(part.title);
     step.setAttribute('aria-label', `${name.en} / ${name.uz}: ${part.items.indexOf(q) + 1}`);
@@ -205,9 +209,10 @@ async function start() {
     const next = tx(el('button', { type: 'button', className: 'next' }), index === questions.length - 1 ? UI.finish : UI.next);
     next.onclick = () => {
       if (skill) {
-        const to = skill.exercises[after(solved(), spot(q.id), again)];
-        if (to?.quiz === id) location.hash = to.qid;
-        else location.href = to ? skillUrl(skill, to) : './';
+        const got = solved(), to = skill.exercises[nextIn(skill, got, spot(q.id), again)];
+        if (to) goTo(to);
+        else if (isOver(skill, levelAt(q.id), got)) location.hash = 'level';
+        else location.href = `./#${skill.id}`; // one was left out: the skill page says which
         return;
       }
       if (!reviewing) return void (location.hash = questions[index + 1]?.q.id ?? 'done');
@@ -586,6 +591,21 @@ async function start() {
     else choices.insertBefore(onward, lessons);
   };
 
+  const goTo = to => { if (to.quiz === id) location.hash = to.qid; else location.href = skillUrl(skill, to); };
+  // The end of a level: on to the next one that has something left, or to another skill.
+  const levelEnd = () => {
+    const level = loadLevel(), got = solved(), to = onward(skill, level, got), name = LEVELS[level];
+    const button = (text, onclick, className = '') => tx(el('button', { type: 'button', className, onclick }), text), home = () => { location.href = './'; };
+    if (to < 0) return fill(finish, tx(el('h2'), T(`${skill.name.en}: all solved`, `${skill.name.uz}: hammasi yechildi`)), el('div', { className: 'choices' }, button(UI.skills, home, 'go')));
+    const next = LEVELS[to], n = rowsOf(skill, to).filter(i => !got[i]).length, many = `${n} ${n === 1 ? 'exercise' : 'exercises'}`;
+    const lead = to > level ? T(`Next is ${next.en}: ${many}.`, `Keyingisi ${next.uz} daraja: ${n} ta mashq.`) : T(`${next.en} still has ${many}.`, `${next.uz} darajada hali ${n} ta mashq bor.`);
+    fill(finish, tx(el('h2'), T(`${name.en} is finished`, `${name.uz} daraja tugadi`)),
+      tx(el('p'), T(`${lead.en} You can also stay on ${name.en} and choose another skill.`,
+        `${lead.uz} ${name.uz} darajada qolib, boshqa ko'nikmani tanlashingiz ham mumkin.`)),
+      el('div', { className: 'choices' }, button(T(`Go on to ${next.en}`, `${next.uz} darajaga o'tish`), () => goTo(skill.exercises[firstIn(skill, to, got)]), 'go'),
+        button(T('Another skill', "Boshqa ko'nikma"), home)));
+  };
+
   const reviewResult = async () => {
     fill(finish);
     const quizzes = await loadQuizzes();
@@ -611,7 +631,8 @@ async function start() {
   // The open question is kept in the address, so a reload stays on it.
   const show = () => {
     const reviewed = reviewing && location.hash === '#reviewed';
-    const ended = reviewed || (!alone && location.hash === '#done');
+    const level = Boolean(skill) && location.hash === '#level' && isOver(skill, loadLevel(), solved());
+    const ended = reviewed || level || (!alone && location.hash === '#done');
     // In a review or a skill `panels` holds only its own questions.
     const open = ended ? null : panels.find(p => `#${p.q.id}` === location.hash) ?? panels[0];
     for (const p of panels) {
@@ -619,12 +640,21 @@ async function start() {
       if (p === open) p.step.setAttribute('aria-current', 'step');
       else p.step.removeAttribute('aria-current');
     }
+    if (skill) {
+      if (open) saveLevel(levelAt(open.q.id));
+      const rows = rowsOf(skill, loadLevel());
+      fill(meter, ...rows.map(() => el('i')));
+    }
     finish.hidden = !ended;
     intro.hidden = alone || open !== panels[0];
     paint();
     if (reviewed) {
       tx(crumb, UI.daily);
       return reviewResult();
+    }
+    if (level) {
+      tx(crumb, T(`${skill.name.en} · ${LEVELS[loadLevel()].en}`, `${skill.name.uz} · ${LEVELS[loadLevel()].uz}`));
+      return levelEnd();
     }
     if (ended) {
       tx(crumb, quiz.title);
@@ -642,12 +672,12 @@ async function start() {
       return;
     }
     if (skill) {
-      const at = spot(open.q.id), many = skill.exercises.length;
-      tx(crumb, T(`${skill.name.en} · ${at + 1} of ${many}`, `${skill.name.uz} · ${at + 1}/${many}`));
-      tx(open.next, after(solved(), at, again) < 0 ? UI.skills : UI.next);
-      [...meter.children].forEach((pill, i) => pill.classList.toggle('now', i === at));
+      const at = spot(open.q.id), mine = levelAt(open.q.id), rows = rowsOf(skill, mine), nth = rows.indexOf(at), name = LEVELS[mine], got = solved();
+      tx(crumb, T(`${skill.name.en} · ${name.en} · ${nth + 1} of ${rows.length}`, `${skill.name.uz} · ${name.uz} · ${nth + 1}/${rows.length}`));
+      tx(open.next, nextIn(skill, got, at, redo(open.q.id)) < 0 && rows.some(i => i !== at && !got[i]) ? UI.skills : UI.next);
+      [...meter.children].forEach((pill, i) => pill.classList.toggle('now', i === nth));
     } else tx(crumb, T(`${quiz.title.en} · ${part.title.en}`, `${quiz.title.uz} · ${part.title.uz}`));
-    if ((!again && built().has(open.q.id)) || open.box.matches('.right, .saved')) open.over();
+    if ((!redo(open.q.id) && built().has(open.q.id)) || open.box.matches('.right, .saved')) open.over();
     if (!open.revealed && !skill) fill(open.art, tower(quiz, built()));
   };
   show();

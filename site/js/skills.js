@@ -13,7 +13,7 @@ export const PATH = [
   S('cut', 2, '2.p1 2.p2 7.p2 9.p3 12.p2 13.p3 14.p1 15.table', T('Cut it', 'Kesing')), // the check "Where are you stuck?" does not ask for this one
   S('clean', 2, '1.p4 2.p4 2.fix 2.decode 13.fix 18.fix'),
   S('keep', 5, '5.p2 5.fix 6.p3 7.fix 17.p2 19.p1 19.p2 19.p4 19.fix 24.p2'),
-  S('add', 6, '4.p4 6.p1 6.fix 8.p3 8.fix 14.p4 17.p4 21.p3'),
+  S('add', 6, '4.p4 6.p1 6.fix 8.p3 8.fix 11.route 14.p4 17.p4 21.p3'),
   S('count', 'try-count.html', '2.p3 7.p4 12.p4 20.p1 20.p2 20.p4 21.p4 24.p1 20.report'),
   S('best', 3, '3.p2 3.fix 6.diary 8.shop 16.p2 16.p4 18.p1 18.p4 18.rank'),
   S('look', 4, '4.p1 4.p2 4.fix 7.day 21.office 22.p2 22.p3 22.p4 22.join'),

@@ -700,8 +700,8 @@ body.student::before { display: none; }
 .leaving .welcome > * { opacity: 0; transition: opacity .16s; }
 .leaving .welcome > .logo { visibility: hidden; transition: none; }
 .arriving .prefs .brand, .arriving .head { animation: appear .6s .8s backwards; }
-.arriving .rank-words > * { animation: appear .6s .8s backwards; }
-.arriving .rank-foot { animation: appear .5s 1.15s backwards; }
+.arriving .rank-words > * { animation: appear .7s 1.25s backwards; }
+.arriving .rank-foot { animation: appear .5s 1.6s backwards; }
 .arriving .names a, .arriving .foot { animation: appear .5s 1.15s backwards; }
 
 /* The main page: the flower of eight skills. */
@@ -947,7 +947,8 @@ body.eight { padding: 0; overflow-x: hidden; } /* the arms turn wider than a pho
 /* The picture. */
 .orbit { position: absolute; top: calc(50% - 28px); right: calc(var(--edge) - 12px); width: min(calc(100% - 2 * var(--edge) - 370px), 146vh); transform: translateY(-50%); }
 /* While the star is on its way (rank-view.js). */
-.or-waiting { visibility: hidden; }
+.orbit.or-waiting { opacity: .001; } /* drawn already: to show it from nothing would stop the star */
+.or-landing.or-opening { animation: appear .6s; }
 .orbit svg { position: relative; display: block; width: 100%; height: auto; overflow: visible; }
 .orbit .or-dial { position: absolute; top: 0; left: 0; width: 100%; }
 .orbit .or-dust, .orbit .or-bloom, .orbit .or-plane { position: absolute; pointer-events: none; }
@@ -955,6 +956,7 @@ body.eight { padding: 0; overflow-x: hidden; } /* the arms turn wider than a pho
 .orbit .or-arms { position: relative; transform-origin: 50.238% 50.824%; } /* the middle of the flower */
 .or-opening .or-arms { animation: or-unwind 2.2s cubic-bezier(.16, 1, .3, 1); }
 .or-opening .or-bloom { animation: or-rise 1.4s ease-out; }
+.or-landing .or-bloom { animation: appear .5s .8s backwards; } /* the star is the flower until then */
 @keyframes or-unwind { from { opacity: 0; transform: scale(.7) scaleY(.5592) rotate(-55deg) scaleY(1.7883); } 45% { opacity: 1; } to { opacity: 1; transform: scale(1) scaleY(.5592) rotate(0deg) scaleY(1.7883); } }
 @keyframes or-rise { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
 .orbit .or-plane canvas { display: block; width: 100%; height: 100%; position: absolute; top: 0; left: 0; animation: or-wheel 200s linear infinite; }

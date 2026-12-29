@@ -265,7 +265,7 @@ export function turning(canvas) {
   }
   // From our own bytes: reading them back from the canvas would make every later picture slower.
   function copy(other) { other.width = w; other.height = h; other.getContext('2d', { alpha: false }).putImageData(picture, 0, 0); }
-  return { fit, draw, copy, where, scale: () => u };
+  return { fit, draw, copy, where, scale: () => u, petals: () => petals }; // `petals` after a drawing: [{ lines: [x, z, height, ...], lit }], from the middle, in CSS pixels
 }
 
 // How far the flower reaches up and down on the screen, in parts of its size: its ring, or the back petal when that is higher.

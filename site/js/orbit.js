@@ -45,6 +45,8 @@ export function middle() {
   return { x: left + X * k, y: top + Y * k, r: R * k };
 }
 
+export const petals = () => painter.petals();
+
 // What lies in the plane of the orbits: the far dust with the dial's marks, the near dust, which turns faster, and a beam of light.
 // Each is drawn once; the browser only turns it.
 function paintPlane() {
@@ -261,16 +263,19 @@ function judge() {
 }
 // The arms turn into place as one finished picture, drawn by `show` before. Only on a quick computer are the petals drawn again and again
 // while they rise; elsewhere they fade in. The answer comes when everything stands, or false when something else began.
-export async function unfold() {
+// `landing`: the star turns into the petals itself (hero.js); the drawn ones only appear behind it when it is done.
+export async function unfold(landing) {
   if (still() || document.hidden) return true;
   stop();
-  host.offsetWidth; // so that the animation starts again
+  if (!landing) host.offsetWidth; // so that the animation starts again
   host.classList.add('or-opening');
+  host.classList.toggle('or-landing', Boolean(landing));
   first = performance.now() + 2200;
   flow();
   host.classList.remove('or-breath'); // else it would stand in for the fading in
-  if (quick) paintBloom(0);
-  const over = await play(2200, t => { if (quick) paintBloom(Math.min(1, soft(t) * 1.02)); });
+  const grow = quick && !landing;
+  if (grow) paintBloom(0);
+  const over = await play(2200, t => { if (grow) paintBloom(Math.min(1, soft(t) * 1.02)); });
   if (over) breathe();
   return over;
 }

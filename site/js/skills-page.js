@@ -8,6 +8,9 @@ import { PATH, skillUrl } from './skills.js';
 import { LEVELS, SAYS, rowsOf, isOver, firstIn, onward, loadLevel, saveLevel } from './levels.js';
 import { SCENES } from './skill-scenes.js';
 import { flight, letGo } from './hero.js';
+import { getStudent, dataKey } from './store.js';
+import { keyed } from './account.js';
+import { goldCount } from './gold-model.js';
 import { turning, reach, FLAT, SLOPE } from './turn.js';
 
 const root = document.documentElement, phone = matchMedia('(max-width: 859px)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -110,8 +113,25 @@ function title() {
     tx(el('p', { className: 'soft' }), over ? T('Choose one to practise it again.', 'Yana mashq qilish uchun birini tanlang.') : T('Choose what your program has to do.', 'Dasturingiz nima qilishi kerakligini tanlang.')),
     el('div', { className: 'two' },
       ...(last ? [link('cta', onto(last), share(last) < 1 ? T(`Continue: ${skill(last).name.en}`, `Davom etish: ${skill(last).name.uz}`) : T(`Practise: ${skill(last).name.en}`, `Mashq: ${skill(last).name.uz}`))] : []),
-      link(last ? 'outline' : 'cta', 'try-stuck.html', T('Not sure? Find my skill', "Bilmayapsizmi? Ko'nikmamni topish"))),
+      link(last ? 'outline' : 'cta', 'try-stuck.html', T('Not sure? Find my skill', "Bilmayapsizmi? Ko'nikmamni topish")),
+      ...(gold ? [goldLink()] : [])),
     ...(wrote ? [wrote] : []));
+}
+
+/* Gold questions that wait for this student. The page does not wait for the reply: the button comes last in the row when it is there. */
+let gold = 0, goldOf = '';
+const goldLink = () => link('outline', 'gold.html', T(`Turn one gold (${gold} ready)`, `Bittasini oltin qiling (${gold} ta tayyor)`));
+function askGold(fresh) {
+  const student = getStudent(), who = student ? dataKey(student, 'gold') : '';
+  if (who === goldOf && !fresh) return;
+  gold = 0;
+  goldOf = who;
+  if (who) goldCount(() => keyed('me')).then(n => {
+    if (!n || gold || goldOf !== who) return;
+    gold = n;
+    head.querySelector('.two').append(goldLink());
+    settle(); // the row may have become higher
+  });
 }
 
 /* Drawing. `shot`: what is on the screen; `ghost`: a copy of what it was before, which fades out; `view`: 1 from straight above, 0 from the side. */
@@ -291,6 +311,7 @@ export function showSkills(app, next) {
   data = next;
   for (const { id } of PATH) { const k = done(id), n = data.solved[id].length; tx(ROWS[id].lastChild, T(`${k} of ${n}`, `${n} tadan ${k}`)); }
   fill(gaps, ...(data.gaps ? [data.gaps] : []));
+  askGold(fresh);
   title();
   if (fresh) { fill(app, picture, head, heading, work, names, foot, turn); shot = null; chosen = undefined; go(); }
   else if (chosen === 'class') classes();
